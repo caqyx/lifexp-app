@@ -26,6 +26,9 @@
 
   var P = WT.lifexpPatches = { missionsLive: true, eventsLive: true };
 
+  // Inside LifeXP's game frame: its "Zakończ" button floats in the top-left corner, the CSS makes room.
+  try { if (root.document && root.top !== root.self) root.document.documentElement.classList.add('lx-framed'); } catch (e) { /* not framed */ }
+
   // ===========================================================================
   // 1. Missions checked as soon as their inputs change
   // ===========================================================================
@@ -227,6 +230,8 @@
       });
     });
     body.appendChild(box);
+    // "Powiadomienia: Wszystkie / Ważne / Tylko decyzje" (lifexp-island.js), above the events.
+    if (WT.lifexpIsland && WT.lifexpIsland.mountSettings) WT.lifexpIsland.mountSettings(box);
   }
 
   reload();

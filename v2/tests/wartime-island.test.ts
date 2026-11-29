@@ -7,12 +7,16 @@ import { beforeAll, describe, expect, test } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any -- the game is untyped plain JS */
 type Root = Record<string, any>;
 let createModel: (clock?: () => number) => Root;
+let digest: (lines: Root[] | string[], opts?: Root) => Root;
+let classify: (text: string, player?: string) => Root;
 
 beforeAll(() => {
   const scope: Root = { WT: {} };
   const code = readFileSync(join(__dirname, '..', 'public', 'games', 'wartime', 'lifexp-island.js'), 'utf8');
   new Function('window', code)(scope);
   createModel = scope.WT.lifexpIsland.createModel;
+  digest = scope.WT.lifexpIsland.digest;
+  classify = scope.WT.lifexpIsland.classify;
 });
 
 function clock() {
@@ -139,5 +143,50 @@ describe('decisions', () => {
     expect(m.view().decisions).toHaveLength(1);
     m.setDecisions([]);
     expect(m.view()).toMatchObject({ mode: 'note', item: { text: 'news' } });
+  });
+});
+
+describe('the news of a turn (fewer notifications)', () => {
+  const routine = Array.from({ length: 10 }, (_, i) => `Ukończono: Fabryka (poz. 1) w Moskiewski ${i}.`);
+
+  test('important: war, peace, rebellions, missions, a lost province; routine: buildings, battles, a province taken', () => {
+    expect(classify('Japonia wypowiada wojnę: Rosja!').important).toBe(true);
+    expect(classify('Misja wykonana: Posiadaj 6 prowincji. Nagroda: 5 mld $.').important).toBe(true);
+    expect(classify('Bunt! Litwa ogłasza niepodległość (Wileński) i walczy z: Polska.').important).toBe(true);
+    expect(classify('Ukraina zajmuje: Kurski.', 'Rosja').important).toBe(true);
+    expect(classify('Rosja zajmuje: Charkowski.', 'Rosja')).toEqual({ key: 'occupy', important: false });
+    expect(classify('Ukończono: Fabryka (poz. 1) w Moskiewski.')).toEqual({ key: 'build', important: false });
+    expect(classify('Bitwa: Kurski — Ukraina (20k) atakuje Rosja (40k). Zwycięstwo: Rosja.').key).toBe('battle');
+  });
+
+  test('"Ważne" (default): ten finished buildings make no banner, they are grouped; at most two banners', () => {
+    const d = digest(routine, { playerName: 'Rosja' });
+    expect(d.level).toBe('important');
+    expect(d.banners).toEqual([]);
+    expect(d.groups).toEqual([{ key: 'build', items: expect.any(Array) }]);
+    expect(d.groups[0].items).toHaveLength(10);
+    expect(d.routine).toBe(10);
+    const wars = ['Japonia wypowiada wojnę: Rosja!', 'Litwa wypowiada wojnę: Rosja!', 'Łotwa wypowiada wojnę: Rosja!'];
+    const w = digest([...routine, ...wars], { playerName: 'Rosja', turn: 3 });
+    expect(w.banners).toHaveLength(2);
+    expect(w.banners[1]).toMatchObject({ more: 2 });
+    expect(w.important).toHaveLength(3);
+  });
+
+  test('"Wszystkie": one banner per group, still at most two; "Tylko decyzje": none', () => {
+    const lines = [...routine, 'Bitwa: Kurski — Ukraina (20k) atakuje Rosja (40k).', 'Chiny przekazuje 2 mld $ wsparcia dla: Rosja.'];
+    const all = digest(lines, { level: 'all', playerName: 'Rosja' });
+    expect(all.banners).toHaveLength(2);
+    expect(all.banners[0]).toMatchObject({ group: 'build', count: 10 });
+    expect(all.banners[1].more).toBe(2);
+    expect(digest(lines, { level: 'decisions' }).banners).toEqual([]);
+  });
+
+  test('the same important message again within ten turns (bankruptcy every turn) is not a banner again', () => {
+    const shown = {};
+    const line = 'Bankructwo! Skarb pusty — demobilizacja 10% wojska.';
+    expect(digest([line], { turn: 1, shown }).banners).toHaveLength(1);
+    expect(digest(['Bankructwo! Skarb pusty — demobilizacja 12% wojska.'], { turn: 2, shown }).banners).toHaveLength(0);
+    expect(digest([line], { turn: 12, shown }).banners).toHaveLength(1);
   });
 });

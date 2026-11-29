@@ -33,12 +33,18 @@ export interface GameDef {
    * keeps the names it was written with.
    */
   pastNames?: readonly string[];
+  /**
+   * Where GameHost's floating "Zakończ" sits (default top-right, away from the titles of
+   * LifeXP's own games). Gridlock keeps its coins top-right; Wartime makes room for it in its
+   * top bar (docs/v2/VENDOR-PATCHES.md).
+   */
+  exitCorner?: 'top-left' | 'top-right';
 }
 
 export const GAMES: readonly GameDef[] = [
   { id: 'flappy-bird', sessionName: 'Flappy Bird', icon: Bird, src: 'games/flappy/index.html' },
-  { id: 'wartime', sessionName: 'Wartime', icon: Swords, src: 'games/wartime/index.html', landscape: true, downloads: true },
-  { id: 'gridlock', sessionName: 'Gridlock', icon: Grid3x3, src: 'games/gridlock/index.html' },
+  { id: 'wartime', sessionName: 'Wartime', icon: Swords, src: 'games/wartime/index.html', landscape: true, downloads: true, exitCorner: 'top-left' },
+  { id: 'gridlock', sessionName: 'Gridlock', icon: Grid3x3, src: 'games/gridlock/index.html', exitCorner: 'top-left' },
   { id: 'quick-math', sessionName: 'Szybkie liczenie', icon: Calculator, src: 'games/quick-math/index.html' },
   // One game with its modes (Wave, Ship, Flip Rush): the picker is its first screen
   // (games/rush/); each mode keeps its own page, progress and storage keys.

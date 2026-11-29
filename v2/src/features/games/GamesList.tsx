@@ -2,6 +2,7 @@
 import { Clock, Play } from 'lucide-preact';
 import { minutesByGame } from '@/domain/gaming';
 import { t } from '@/i18n';
+import { enterFullscreen, PHONE_QUERY } from '@/lib/fullscreen';
 import type { GamingDayState } from '@/stores/gaming';
 import { formatDuration } from '@/features/shared/activity';
 import { ButtonLink } from '@/ui/components/ButtonLink';
@@ -34,7 +35,7 @@ function GameCard({ game, minutes }: { game: GameDef; minutes: number | undefine
           <Clock aria-hidden="true" />
           {todayText(minutes)}
         </p>
-        <ButtonLink variant="primary" href={`#/games/${game.id}`} label={t('games.playNamed', { name })}>
+        <ButtonLink variant="primary" href={`#/games/${game.id}`} label={t('games.playNamed', { name })} onClick={startFullscreenOnPhone}>
           <Play aria-hidden="true" />
           {t('games.play')}
         </ButtonLink>
@@ -42,6 +43,11 @@ function GameCard({ game, minutes }: { game: GameDef; minutes: number | undefine
       </Card>
     </li>
   );
+}
+
+/** On a phone a game starts full screen (wt-phone2); elsewhere, and where the browser cannot, nothing changes. */
+function startFullscreenOnPhone() {
+  if (window.matchMedia?.(PHONE_QUERY).matches) void enterFullscreen(document);
 }
 
 /** Today's minutes of a game, under its name now and the names it had (Rush's modes). */

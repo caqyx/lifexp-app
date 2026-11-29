@@ -2,7 +2,7 @@
   "game": "wartime",
   "source": "https://github.com/szymonrogalski098-collab/Wartime",
   "commit": "4f2eef23f710c57b410974cab17a161b9ca2c0dc",
-  "vendoredAt": "2026-11-29T15:02:51.954Z",
+  "vendoredAt": "2026-11-29T16:33:55.146Z",
   "dirty": false,
   "include": [
     "index.html",
@@ -34,6 +34,7 @@
     "js/ui/ui.js: Ruch wojsk tylko przeciąganiem: podpowiedź po zaznaczeniu armii.",
     "js/ui/ui.js: Ruch wojsk tylko przeciąganiem: podpowiedź w panelu armii.",
     "js/ui/ui.js: Ruch wojsk tylko przeciąganiem: podpowiedź w dymku armii.",
+    "js/ui/ui.js: Mniej powiadomień: wiadomości z końca tury (gra pokazywała do 4 pasków i „+N”) idą do wyspy jako jedna karta podsumowania z ważnymi na górze i resztą w grupach, albo najwyżej dwa banery; reszta trafia do dziennika (kropka z liczbą).",
     "lifexp-island.js: Wyspa (skrypt LifeXP): powiadomienia, podsumowanie tury i decyzje w jednym miejscu u góry ekranu, w kolejce, bez zasłaniania mapy.",
     "index.html: Wpina lifexp-island.js przed js/main.js.",
     "lifexp-patches.js: Łatki LifeXP (skrypt): misje zaliczane od razu (zmiana właściciela prowincji, pokój, aneksja, wasal, wczytanie zapisu) i ustawienia wydarzeń losowych (WT.lifexpEvents).",

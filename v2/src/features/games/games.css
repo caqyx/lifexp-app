@@ -82,9 +82,7 @@
 }
 
 .game-card__today svg,
-.game-card__foot .ui-button svg,
-.game-host__bar .ui-button svg,
-.game-host__hint svg {
+.game-card__foot .ui-button svg {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
@@ -93,6 +91,8 @@
 
 /* ── The host: the whole screen, above the shell, inside the safe areas ── */
 
+/* The game has the whole viewport (wt-phone2): no bar or rail. "Zakończ" and "Pełny ekran"
+   float small in the top-left corner (44 px targets) and fade back after a few seconds. */
 .game-host {
   position: fixed;
   z-index: var(--z-dialog);
@@ -111,34 +111,73 @@
   }
 }
 
-.game-host__bar {
+.game-host__frame {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--color-bg);
+}
+
+.game-host__controls {
+  position: absolute;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + var(--space-1));
   display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  transition: opacity var(--duration-enter) var(--ease-out);
+}
+
+.game-host__controls--top-left {
+  left: calc(env(safe-area-inset-left) + var(--space-1));
+  align-items: flex-start;
+}
+
+.game-host__controls--top-right {
+  right: calc(env(safe-area-inset-right) + var(--space-1));
+  align-items: flex-end;
+}
+
+.game-host__controls--quiet {
+  opacity: 0.55;
+}
+
+.game-host__controls:hover,
+.game-host__controls:focus-within {
+  opacity: 1;
+}
+
+/* A compact pill, its target still 44 px tall. */
+.game-host__controls .ui-button {
+  min-height: 44px;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  box-shadow: var(--shadow-1);
+  font-size: var(--font-size-xs);
+}
+
+.game-host__controls .ui-button svg,
+.game-host__hint svg {
   flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  width: 16px;
+  height: 16px;
 }
 
-.game-host__title {
-  overflow: hidden;
-  min-width: 0;
-  margin: 0;
-  font-weight: var(--font-weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Only for a game that wants the phone sideways, and only while it is held upright. */
+/* Only for a game that wants the phone sideways, and only while it is held upright: a strip
+   under the game (the game shrinks a little, nothing of it is covered) until dismissed. */
 .game-host__hint {
   display: none;
   flex-shrink: 0;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  background: var(--color-accent-soft);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
   color: var(--color-text);
   font-size: var(--font-size-sm);
 }
@@ -151,47 +190,5 @@
 @media (orientation: portrait) and (max-width: 719px) {
   .game-host__hint {
     display: flex;
-  }
-}
-
-.game-host__frame {
-  display: block;
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  border: 0;
-  background: var(--color-bg);
-}
-
-/* A phone held sideways has little height: the bar becomes a narrow rail on the left,
-   so the game keeps the full height (Wartime's menu needs ~350 px). */
-@media (orientation: landscape) and (max-height: 500px) {
-  .game-host {
-    flex-direction: row;
-  }
-
-  .game-host__bar {
-    flex-direction: column;
-    justify-content: flex-start;
-    padding: var(--space-2);
-    border-right: 1px solid var(--color-border);
-    border-bottom: 0;
-  }
-
-  .game-host__bar .ui-button {
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-2);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-xs);
-  }
-
-  .game-host__title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
   }
 }

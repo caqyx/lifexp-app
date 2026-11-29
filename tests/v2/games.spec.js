@@ -100,6 +100,30 @@ test.describe('on a phone', () => {
     await expect(page).toHaveURL(/#\/games$/);
   });
 
+  test('the game has the whole screen: Zakończ floats small in the corner and leads back; Pełny ekran goes full screen where the browser can', async ({ page, account }) => {
+    const host = await openGame(page, account);
+    await host.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    // No bar or rail: the frame is the whole host.
+    expect(await host.locator('iframe').boundingBox()).toMatchObject({ x: 0, y: 0, width: PHONE.width, height: PHONE.height });
+    const exit = host.getByRole('button', { name: 'Zakończ' });
+    const box = await exit.boundingBox();
+    expect(PHONE.width - (box.x + box.width)).toBeLessThan(12); // top-right by default (GameDef.exitCorner)
+    expect(box.y).toBeLessThan(12);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeLessThan(140);
+    const full = host.getByRole('button', { name: 'Pełny ekran' });
+    if (await page.evaluate(() => document.fullscreenEnabled)) {
+      await full.click();
+      await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+      await expect(full).toHaveCount(0); // in full screen there is nothing more to offer
+    } else {
+      await expect(full).toHaveCount(0); // unsupported (iPhone): not offered
+    }
+    await exit.click();
+    await expect(page).toHaveURL(/#\/games$/);
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+  });
+
   test('play time counts only while visible and is written as v1 logs gaming, with no points', async ({ page, account }) => {
     const before = await gamingState(account.uid);
     const host = await openGame(page, account);
@@ -350,11 +374,11 @@ test.describe('Wartime', () => {
     const problems = await watchProblems(page);
     await page.clock.install();
     const { host, game } = await playFromList(page, account, 'Wartime');
-    // Held sideways, the host bar is a rail on the left and the game has the full height.
+    // Held sideways, the game has the whole screen: no bar or rail (wt-phone2), Zakończ floats in the corner.
     await host.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     const frame = await host.locator('iframe').boundingBox();
     expect(frame.height).toBe(360);
-    expect(frame.width).toBeGreaterThan(680);
+    expect(frame.width).toBe(800);
     await expect(host.getByRole('note')).toBeHidden(); // no "turn your phone" while sideways
 
     await game.locator('#start-search').fill('Polska');
@@ -457,6 +481,83 @@ test.describe('Wartime', () => {
   });
 
 
+  // wt-phone2 (docs/v2/VENDOR-PATCHES.md, Wartime 8–10): the island below the top bar, quieter
+  // notifications, more room on a phone held sideways.
+  for (const [layout, viewport] of [['upright', { width: 412, height: 915 }], ['sideways', { width: 915, height: 412 }], ['wide sideways', { width: 1000, height: 450 }]]) {
+    test.describe(`phone held ${layout} (${viewport.width}×${viewport.height})`, () => {
+      test.use({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+
+      test('the treasury and date stay readable while a notification shows; ten routine ones make at most two banners and a dot on the log', async ({ page, account }) => {
+        test.setTimeout(120000);
+        const problems = await watchProblems(page);
+        const { host, game } = await playFromList(page, account, 'Wartime');
+        if (layout === 'upright') await host.getByRole('note').getByRole('button', { name: 'OK' }).tap();
+        await game.locator('#start-search').fill('Rosja');
+        await game.locator('#start-results .country-item[data-cc="RUS"]').tap();
+        await game.locator('#btn-start').tap();
+        await expect(game.locator('#topbar')).toBeVisible({ timeout: 30000 });
+        await game.locator('#tut-skip').tap();
+        // No rail: the game has the whole width and height; Zakończ floats over its corner without hiding the country.
+        const frameBox = await host.locator('iframe').boundingBox();
+        expect(frameBox).toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height });
+        const exitBox = await host.getByRole('button', { name: 'Zakończ' }).boundingBox();
+        const countryBox = await game.locator('#tb-country').boundingBox();
+        const apart = countryBox.x >= exitBox.x + exitBox.width - 1 || countryBox.y >= exitBox.y + exitBox.height - 1;
+        expect(apart, 'Zakończ next to or above the country, not over it').toBe(true);
+        const frame = page.frames().find((f) => f.url().includes('/games/wartime/'));
+        await page.waitForTimeout(1600); // past the last tap: what follows is news, not an answer to a tap
+
+        // An important notification: a banner below the top bar, the treasury and date visible.
+        await frame.evaluate(() => WT.ui.toast('Japonia wypowiada wojnę: Rosja!', 'war', 4000)); /* global WT */
+        const island = game.locator('#lx-island');
+        await expect(island).toHaveAttribute('data-mode', 'note');
+        const banner = await island.locator('.lx-isl-shell').boundingBox();
+        for (const id of ['#tb-treasury', '#tb-date']) {
+          const stat = await game.locator(id).boundingBox();
+          expect(stat.width, id).toBeGreaterThan(0);
+          expect(stat.y + stat.height <= banner.y || stat.y >= banner.y + banner.height, `${id} under the island`).toBe(true);
+        }
+        await expect(island).toHaveAttribute('data-mode', 'hidden', { timeout: 8000 });
+
+        // Ten routine ones (buildings finished): no banner in the default "Ważne", a dot with 10 on the log.
+        await frame.evaluate(() => {
+          window.lxBanners = 0;
+          new MutationObserver(() => { if (document.getElementById('lx-island').dataset.mode === 'note') window.lxBanners++; })
+            .observe(document.getElementById('lx-island'), { attributes: true, attributeFilter: ['data-mode'] });
+          for (let i = 0; i < 10; i++) WT.ui.toast(`Ukończono: Fabryka (poz. 1) w Moskiewski ${i}.`, 'ok', 4000);
+        });
+        await page.waitForTimeout(500);
+        expect(await frame.evaluate(() => window.lxBanners)).toBeLessThanOrEqual(2);
+        await expect(game.locator('#log-head')).toHaveAttribute('data-unread', '10');
+        // A real end of turn: its news in one summary card (or at most two banners).
+        await frame.evaluate(() => { window.lxBanners = 0; });
+        const week = await game.locator('#tb-date').textContent();
+        await game.locator('#btn-endturn').tap();
+        await expect(game.locator('#tb-date')).not.toHaveText(week, { timeout: 30000 });
+        await page.waitForTimeout(800);
+        expect(await frame.evaluate(() => window.lxBanners)).toBeLessThanOrEqual(2);
+        // Opening the log clears the dot.
+        await answerWartimeDialogs(page, game);
+        await game.locator('#log-head').tap();
+        await expect(game.locator('#log-head')).not.toHaveClass(/lx-unread/);
+
+        // The setting: "Tylko decyzje" keeps even important news off the island.
+        if (!(await game.locator('#btn-menu').isVisible())) await game.locator('#btn-more').tap();
+        await game.locator('#btn-menu').tap();
+        await game.locator('#menu [data-act="settings"]').tap();
+        await game.getByRole('radio', { name: 'Tylko decyzje' }).tap();
+        await expect(game.getByRole('radio', { name: 'Tylko decyzje' })).toHaveAttribute('aria-checked', 'true');
+        expect(JSON.parse(await page.evaluate(() => localStorage.getItem('wartime_lifexp_notify')))).toEqual({ v: 1, level: 'decisions' });
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(1600);
+        await frame.evaluate(() => { window.lxBanners = 0; WT.ui.toast('Litwa wypowiada wojnę: Rosja!', 'war', 4000); });
+        await page.waitForTimeout(400);
+        expect(await frame.evaluate(() => window.lxBanners)).toBe(0);
+        expect(problems).toEqual([]);
+      });
+    });
+  }
+
   // LifeXP's patches for phones (docs/v2/VENDOR-PATCHES.md, Wartime 6–7): notifications and
   // decisions in the island at the top, armies move only by dragging.
   for (const [layout, viewport] of [['upright', { width: 412, height: 915 }], ['sideways', { width: 915, height: 412 }]]) {
@@ -482,7 +583,10 @@ test.describe('Wartime', () => {
         await expect(island).toHaveAttribute('data-mode', 'note');
         const banner = await island.locator('.lx-isl-shell').boundingBox();
         expect(banner.height).toBeLessThan(80);
-        expect(banner.y - frameBox.y).toBeLessThan(40);
+        // just below the game's top bar (wt-phone2), not over it
+        const bar = await game.locator('#topbar').boundingBox();
+        expect(banner.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+        expect(banner.y - (bar.y + bar.height)).toBeLessThan(24);
         await expect(island).toHaveAttribute('data-mode', 'hidden', { timeout: 8000 });
 
         // Two decisions at once: both in the island, each answered there.
@@ -519,10 +623,16 @@ test.describe('Wartime', () => {
             .filter((o) => free(o.at[0], o.at[1]) && free(o.at[0] - 20, o.at[1]) && free(o.at[0] + 20, o.at[1]) && !R.pickUnitAt(o.at[0], o.at[1], 26))[0];
           return { army: army.id, at, target: near };
         });
-        let s = await spot();
+        // the map may still be settling: look again until the army and a free neighbour are on screen
+        const spotted = async () => {
+          let found = null;
+          await expect.poll(async () => { found = await spot(); return Boolean(found.at && found.target); }, { timeout: 10000 }).toBe(true);
+          return found;
+        };
+        let s = await spotted();
         await page.touchscreen.tap(frameBox.x + s.at[0], frameBox.y + s.at[1]);
         await expect.poll(() => frame.evaluate(() => (WT.render.view.sel || {}).id)).toBe(s.army);
-        s = await spot(); // the army's panel may now cover part of the map
+        s = await spotted(); // the army's panel may now cover part of the map
         // A tap on another province: its panel, no march order.
         await page.touchscreen.tap(frameBox.x + s.target.at[0], frameBox.y + s.target.at[1]);
         await expect(game.locator('#province-panel h2')).toHaveText(s.target.name);
@@ -531,7 +641,7 @@ test.describe('Wartime', () => {
 
         // A drag from the army to the province: the order bar, and the march.
         await game.locator('#province-panel .close').tap();
-        s = await spot();
+        s = await spotted();
         const cdp = await page.context().newCDPSession(page);
         const from = [frameBox.x + s.at[0], frameBox.y + s.at[1]], to = [frameBox.x + s.target.at[0], frameBox.y + s.target.at[1]];
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from[0], y: from[1] }] });
@@ -564,7 +674,7 @@ test.describe('Wartime', () => {
       // The map is still settling after the start screen opens; tap until it takes it.
       await expect
         .poll(async () => {
-          await page.touchscreen.tap(map.x + map.width * 0.5, map.y + 80);
+          await page.touchscreen.tap(map.x + map.width * 0.5, map.y + map.height * 0.22);
           return card.getAttribute('class');
         }, { timeout: 15000 })
         .not.toContain('empty');

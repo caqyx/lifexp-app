@@ -231,6 +231,12 @@ export const GAMES = {
         replace: "'Przeciągnij na cel, aby wydać rozkaz' /* [lifexp] */",
       },
       {
+        file: 'js/ui/ui.js',
+        why: 'Mniej powiadomień: wiadomości z końca tury (gra pokazywała do 4 pasków i „+N”) idą do wyspy jako jedna karta podsumowania z ważnymi na górze i resztą w grupach, albo najwyżej dwa banery; reszta trafia do dziennika (kropka z liczbą).',
+        find: /( {4})mine\.slice\(0, 4\)\.forEach\(\(t\) => toast\(t, classifyText\(t\), 5000\)\);\n/,
+        replace: '$1if (WT.lifexpIsland) { WT.lifexpIsland.turnNews(mine.map((t) => ({ text: t, tone: classifyText(t) }))); return; } // [lifexp]\n$&',
+      },
+      {
         file: 'lifexp-island.js',
         why: 'Wyspa (skrypt LifeXP): powiadomienia, podsumowanie tury i decyzje w jednym miejscu u góry ekranu, w kolejce, bez zasłaniania mapy.',
         add: 'scripts/vendor-patches/wartime/lifexp-island.js',
