@@ -13,3 +13,73 @@
   .lx-ev-seg .seg-btn { height: 40px; }
   .lx-ev-lbl { width: 64px; }
 }
+
+/* ---- Island: notifications, turn summary and decisions at the top centre (lifexp-island.js) ----
+   A dark pill that grows into a banner or a card; only the island takes taps, the map stays usable.
+   Motion: transform/opacity (the game's prefers-reduced-motion rule shortens it to nothing). */
+.lx-island {
+  position: absolute; z-index: 65; left: 50%; top: calc(var(--sa-t, 0px) + 8px);
+  width: min(560px, calc(100% - 16px)); transform: translateX(-50%);
+  display: flex; justify-content: center; pointer-events: none;
+}
+.lx-isl-shell {
+  pointer-events: auto; max-width: 100%; min-width: 120px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px - var(--sa-t, 0px));
+  overflow: hidden auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  padding: 8px 14px; border-radius: 22px; background: #06090e; color: var(--text-1);
+  border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.7);
+  cursor: pointer; transform-origin: top center;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out;
+}
+.lx-island[data-mode="hidden"] .lx-isl-shell { transform: scale(0.4); opacity: 0; pointer-events: none; transition-timing-function: cubic-bezier(0.55, 0, 1, 0.45), ease-in; }
+.lx-island.open .lx-isl-shell { width: 100%; border-radius: 20px; padding: 12px 14px 14px; cursor: default; }
+.lx-island[data-mode="summary"] .lx-isl-shell { width: 100%; }
+.lx-isl-row { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+.lx-isl-text { flex: 1; min-width: 0; font-size: var(--fs-sm, 13px); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lx-isl-dot { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; --tone: var(--acc-300);
+  color: var(--tone); background: color-mix(in oklab, var(--tone) 18%, transparent); }
+.lx-isl-dot .ico { width: 14px; height: 14px; }
+.lx-isl-dot.ok, .lx-isl-dot.peace { --tone: var(--ok); }
+.lx-isl-dot.bad, .lx-isl-dot.war { --tone: var(--war); }
+.lx-isl-dot.battle { --tone: var(--warn); }
+.lx-isl-more { flex: none; font-size: 11px; font-weight: 650; color: var(--text-3); padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+.lx-isl-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; }
+.lx-isl-head b { display: inline-flex; align-items: center; gap: 6px; }
+.lx-isl-count { font-size: 11px; font-weight: 700; color: var(--bg-0, #05080d); background: var(--acc-300); border-radius: 999px; padding: 1px 7px; }
+.lx-isl-hint { margin-left: auto; font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.lx-isl-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lx-isl-list li { display: flex; align-items: center; gap: 10px; }
+.lx-isl-list .lx-isl-text { -webkit-line-clamp: 4; }
+.lx-isl-sub { margin: 10px 0 6px; font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); }
+.lx-isl-more-line { margin-top: 8px; font-size: 11px; color: var(--text-3); }
+/* The game's turn summary inside the island card */
+.lx-isl-sum .turn-summary { position: static; width: auto; max-height: none; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+.lx-island[data-mode="summary"] .lx-isl-sum .ts-tips-title,
+.lx-island[data-mode="summary"] .lx-isl-sum .ts-tips,
+.lx-island[data-mode="summary"] .lx-isl-sum .ts-off,
+.lx-island[data-mode="summary"] .lx-isl-sub,
+.lx-island[data-mode="summary"] .lx-isl-list { display: none; }
+.lx-island[data-mode="summary"] .lx-isl-more-line { display: none; }
+/* Decisions */
+.lx-isl-cards { display: flex; flex-direction: column; gap: 10px; }
+.lx-isl-card { padding: 10px 12px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.07); }
+.lx-isl-card h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: var(--fs-md, 15px); font-weight: 700; }
+.lx-isl-msg { color: var(--text-2); font-size: var(--fs-sm, 13px); line-height: 1.45; }
+.lx-isl-msg p { margin: 0 0 8px; }
+.lx-isl-opts { display: flex; gap: 8px; }
+.lx-isl-opts .btn { flex: 1; min-height: 44px; height: auto; padding: 8px 10px; }
+.lx-isl-opts.col { flex-direction: column; }
+.lx-isl-opts .lx-isl-opt { flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; }
+.lx-isl-opts:not(.col) .lx-isl-opt { align-items: center; text-align: center; }
+.lx-isl-opt small { font-weight: 400; font-size: 11.5px; color: var(--text-3); line-height: 1.3; }
+.lx-island[data-mode="decisions-pill"] .lx-isl-dot { animation: lx-isl-pulse 1.4s ease-in-out infinite; }
+@keyframes lx-isl-pulse { 50% { opacity: 0.45; } }
+/* the game's own toasts are replaced by the island */
+.lx-has-island .toasts { display: none; }
+@media (max-height: 500px) {
+  .lx-island { top: calc(var(--sa-t, 0px) + 4px); }
+  .lx-isl-shell { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
+}
+/* Computer (wide and tall): below the top bar, so the date and treasury stay readable. */
+@media (min-width: 901px) and (min-height: 501px) {
+  .lx-island { top: calc(var(--hud-gap, 10px) + var(--topbar-h, 64px) + 8px); width: min(520px, calc(100% - 16px)); }
+}

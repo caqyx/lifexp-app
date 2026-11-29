@@ -344,6 +344,7 @@
   UI.openModal = openModal;
 
   function toast(text, kind, ms) {
+    if (WT.lifexpIsland) { WT.lifexpIsland.note(text, kind, ms); return; } // [lifexp]
     const box = $('toasts');
     const el = document.createElement('div');
     el.className = 'toast ' + (kind || '');
@@ -579,9 +580,9 @@
     if (tips.length) h += '<div class="ts-tips-title">Co warto zrobić</div><ul class="ts-list ts-tips">' + tips.slice(0, 4).map((t) => '<li' + (t.prov != null ? ' data-prov="' + t.prov + '"' : '') + (t.act ? ' data-tact="' + t.act + '"' : '') + ' class="' + (t.cls || '') + '">' + icon(t.icon || 'info', 'ico-sm') + '<span>' + t.text + '</span></li>').join('') + '</ul>';
     h += '<label class="ts-off"><input type="checkbox" id="ts-off"> nie pokazuj podsumowań</label>';
     el.innerHTML = h;
-    el.classList.remove('hidden');
+    if (WT.lifexpIsland) WT.lifexpIsland.summary(el); else el.classList.remove('hidden'); // [lifexp]
     clearTimeout(S.tsTimer);
-    if (isMobile()) S.tsTimer = setTimeout(() => el.classList.add('hidden'), 7000);   // na telefonie znika sam
+    if (isMobile() && !WT.lifexpIsland) S.tsTimer = setTimeout(() => el.classList.add('hidden'), 7000);   // na telefonie znika sam
     $('ts-close').addEventListener('click', () => el.classList.add('hidden'));
     $('ts-off').addEventListener('change', (e) => { S.summaryOff = e.target.checked; if (S.summaryOff) el.classList.add('hidden'); });
     el.querySelectorAll('[data-prov]').forEach((li) => li.addEventListener('click', () => { R().centerOnProvince(+li.dataset.prov, 1.4); openProvince(+li.dataset.prov); }));
@@ -859,7 +860,7 @@
       ['Enter', 'Potwierdź rozkaz'], ['M', 'Scal armie w prowincji'], ['Esc', 'Anuluj / odznacz / zamknij']];
     if (isTouch()) rows.unshift(['1 palec', 'Przesuwanie mapy (z bezwładnością)'], ['2 palce', 'Zoom (rozsuń / zsuń) i przesuwanie'],
       ['Stuknięcie', 'Wybór prowincji / armii'], ['Podwójne stuknięcie', 'Przybliżenie ×2'], ['Przytrzymanie', 'Informacje o prowincji'],
-      ['Przeciągnij armię', 'Rozkaz ruchu'], ['Armia zaznaczona + stuknij cel', 'Rozkaz ruchu (pasek z suwakiem)']);
+      ['Przeciągnij armię', 'Rozkaz ruchu (pasek z suwakiem)'], ['Stuknięcie prowincji przy zaznaczonej armii', 'Informacje o prowincji, bez ruchu']); // [lifexp]
     openModal({ title: isTouch() ? 'Sterowanie' : 'Skróty klawiszowe', body: '<div class="shortcuts">' + rows.map((r) => '<kbd>' + esc(r[0]) + '</kbd><span>' + esc(r[1]) + '</span>').join('') + '</div>' });
   }
   function bindTopbar() {
@@ -922,7 +923,7 @@
       // Telefon: panel prowincji zwinięty do nagłówka, żeby było widać mapę do wskazania celu.
       if (isMobile()) $('province-panel').classList.add('sheet-collapsed');
       if (isTouch() && obj.owner === me() && (S.touchHints = (S.touchHints || 0) + 1) <= 2)
-        toast('Stuknij prowincję docelową albo przeciągnij jednostkę na cel', '', 2600);
+        toast('Przeciągnij jednostkę na prowincję docelową, żeby wydać rozkaz', '', 2600); // [lifexp]
     }
     R().requestDraw();
   }
@@ -1264,7 +1265,7 @@
         (selA.path && selA.path.length ? '<button class="btn btn-sm" data-act="cancel">Zatrzymaj</button>' : '') +
         (selA.embarked || !has('diplomacy.giveTroops') ? '' : '<button class="btn btn-sm" data-act="give">Przekaż armię…</button>') +
         '<button class="btn btn-sm btn-danger" data-act="disband">Rozwiąż</button></div>' +
-        '<div class="hint">' + (isTouch() ? 'Przeciągnij armię na cel lub stuknij prowincję docelową, aby wydać rozkaz.' : 'Przeciągnij armię na mapie lub kliknij PPM na cel, aby wydać rozkaz.') + '</div>';
+        '<div class="hint">' + (isTouch() ? 'Przeciągnij armię na prowincję docelową, aby wydać rozkaz.' /* [lifexp] */ : 'Przeciągnij armię na mapie lub kliknij PPM na cel, aby wydać rozkaz.') + '</div>';
     } else if (myCount > 1) h += '<div class="row-actions"><button class="btn btn-sm" data-act="merge">Scal armie <kbd>M</kbd></button></div>';
     return h + '</div>';
   }
@@ -2143,6 +2144,7 @@
   // ===========================================================================
   function endTurn() {
     if (!S.inGame || S.busy || !G()) return;
+    if (WT.lifexpIsland && WT.lifexpIsland.blockEndTurn()) return; // [lifexp]
     if (S.modals.length) { toast('Najpierw odpowiedz na otwarte okno', '', 2000); return; }
     S.busy = true;
     closeOrderBar(); R().view.preview = null;
@@ -2268,6 +2270,7 @@
     return t;
   }
   function checkProposals() {
+    if (WT.lifexpIsland && WT.lifexpIsland.decisions()) return; // [lifexp]
     const g = G(); if (!g || !S.inGame || S.proposalOpen) return;
     const pr = (g.proposals || []).find((x) => x.to === g.player && !S.answered[x.id]);
     if (!pr) return;
@@ -2288,8 +2291,10 @@
     });
   }
   UI.checkProposals = checkProposals;
+  UI.lifexp = { S: S, refreshAll: refreshAll, proposalText: proposalText, PROPOSAL_TITLES: PROPOSAL_TITLES, call: call, icon: icon }; // [lifexp]
   /** Wydarzenia świata dla gracza (WT.world): okno z opcjami do wyboru. */
   function checkEvents() {
+    if (WT.lifexpIsland && WT.lifexpIsland.decisions()) return; // [lifexp]
     const g = G(); if (!g || !S.inGame || S.proposalOpen || !WT.world) return;
     const e = WT.world.pending()[0]; if (!e) { checkProposals(); return; }
     const v = WT.world.view(e);
@@ -2317,7 +2322,7 @@
       const u = unit.type === 'army' ? (G().armies || {})[unit.id] : (G().fleets || {})[unit.id];
       if (u) {
         if (unit.type === 'army') return '<div class="tt-title">' + swatch(u.owner) + ' Armia: ' + esc(countryName(u.owner)) + '</div><div class="tt-row">Żołnierze: <b class="num">' + fmtInt(u.size) + '</b></div><div class="tt-row">' + esc(armyStatus(u)) + '</div>' + armyTooltipExtra(u) +
-          (u.owner === me() ? '<div class="tt-row faint">' + (isTouch() ? 'Przeciągnij na cel lub stuknij armię, potem cel' : 'Przeciągnij na cel lub kliknij i PPM na cel') + '</div>' : '');
+          (u.owner === me() ? '<div class="tt-row faint">' + (isTouch() ? 'Przeciągnij na cel, aby wydać rozkaz' /* [lifexp] */ : 'Przeciągnij na cel lub kliknij i PPM na cel') + '</div>' : '');
         return '<div class="tt-title">' + swatch(u.owner) + ' Flota: ' + esc(countryName(u.owner)) + '</div><div class="tt-row">Eskadry: <b class="num">' + fmtInt(u.ships) + '</b></div>' +
           ((u.cargo || []).length ? '<div class="tt-row">Ładunek: <b>' + u.cargo.length + ' ' + plural(u.cargo.length, 'armia', 'armie', 'armii') + '</b></div>' : '');
       }
@@ -2838,13 +2843,8 @@
     if (S.multi) { if (at >= 0) toggleMulti(at); return; }
     if (S.airSel) { doRaid(at); return; }
     if (S.shellSel) { doShell(at); return; }
-    const selU = unitObj(S.sel);
-    if (unit) {
-      if (unit.owner === me() || !selU || selU.owner !== me()) { onUnitClick(unit); return; }
-      prov = unit.prov;
-    }
-    const t = unit ? prov : orderTarget(prov, sea);
-    if (selU && selU.owner === me() && t >= 0 && t !== selU.prov) { openOrderBar(t); return; }
+    // [lifexp] a tap never orders a march: own army = select it, anything else = its info; move by dragging
+    if (unit) { onUnitClick(unit); return; }
     onMapClick(prov, null, sea);
   }
   // Dotyk: przytrzymanie = tooltip z informacjami (zamiast hovera), nad palcem.
@@ -2862,8 +2862,8 @@
   function onDragCancel() { R().view.preview = null; R().requestDraw(); }
   function onDragDrop(u, prov, sea) {
     const t = prov >= 0 ? prov : (u.type === 'fleet' && sea >= 0 ? sea : -1);
-    if (t >= 0 && S.sel) openOrderBar(t);
-    else R().view.preview = null;
+    if (t >= 0 && S.sel && t !== u.prov) openOrderBar(t); // [lifexp] dropped back on the start = cancel
+    else { R().view.preview = null; R().requestDraw(); }
   }
   // Ruch kursora: podgląd rejsu floty także nad strefą morską, potem tooltip
   function onHover(id, sx, sy, unit, sea) {

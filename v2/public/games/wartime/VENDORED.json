@@ -2,7 +2,7 @@
   "game": "wartime",
   "source": "https://github.com/szymonrogalski098-collab/Wartime",
   "commit": "4f2eef23f710c57b410974cab17a161b9ca2c0dc",
-  "vendoredAt": "2026-11-25T15:54:01.455Z",
+  "vendoredAt": "2026-11-29T15:02:51.954Z",
   "dirty": false,
   "include": [
     "index.html",
@@ -22,11 +22,25 @@
     "js/core/world.js: Ustawienia wydarzeń: wydarzenia historyczne — wyłączenie (pominięte nie wracają po włączeniu, jak w grze).",
     "js/ui/ui.js: Błąd: po wczytaniu zapisu wydarzenie czekające na decyzję nie pokazywało się aż do końca następnej tury (i do tego czasu blokowało nowe). Wejście do gry sprawdza teraz wydarzenia (checkEvents, które potem sprawdza propozycje), a nie tylko propozycje.",
     "js/ui/ui.js: Ustawienia wydarzeń w oknie „Ustawienia gry”.",
+    "js/ui/ui.js: Wyspa: zwykłe powiadomienia (toast) trafiają do wyspy u góry zamiast pasków na mapie.",
+    "js/ui/ui.js: Wyspa: podsumowanie tury jako karta wyspy (z powiadomieniami tej tury), bez osobnego okna i bez znikania po 7 s na telefonie.",
+    "js/ui/ui.js: Wyspa: propozycje dyplomatyczne jako decyzje w wyspie (wszystkie naraz), nie okno na cały ekran.",
+    "js/ui/ui.js: Wyspa: wydarzenia świata (decyzje) w wyspie razem z propozycjami.",
+    "js/ui/ui.js: Wyspa: decyzje dalej wstrzymują koniec tury (jak wcześniej okna) — koniec tury rozwija je w wyspie.",
+    "js/ui/ui.js: Wyspa: karty decyzji potrzebują stanu UI, odświeżania i tekstu propozycji (UI.lifexp).",
+    "js/ui/ui.js: Ruch wojsk tylko przeciąganiem: stuknięcie innej prowincji albo obcej armii przy zaznaczonej armii nie otwiera rozkazu marszu — pokazuje panel prowincji (stuknięcie własnej armii ją zaznacza).",
+    "js/ui/ui.js: Ruch wojsk przeciąganiem: upuszczenie na prowincji startowej anuluje (wcześniej otwierało rozkaz do tej samej prowincji).",
+    "js/ui/ui.js: Ruch wojsk tylko przeciąganiem: podpowiedzi gry (stuknięcie celu) zgodne z nowym sterowaniem — pomoc „Sterowanie”.",
+    "js/ui/ui.js: Ruch wojsk tylko przeciąganiem: podpowiedź po zaznaczeniu armii.",
+    "js/ui/ui.js: Ruch wojsk tylko przeciąganiem: podpowiedź w panelu armii.",
+    "js/ui/ui.js: Ruch wojsk tylko przeciąganiem: podpowiedź w dymku armii.",
+    "lifexp-island.js: Wyspa (skrypt LifeXP): powiadomienia, podsumowanie tury i decyzje w jednym miejscu u góry ekranu, w kolejce, bez zasłaniania mapy.",
+    "index.html: Wpina lifexp-island.js przed js/main.js.",
     "lifexp-patches.js: Łatki LifeXP (skrypt): misje zaliczane od razu (zmiana właściciela prowincji, pokój, aneksja, wasal, wczytanie zapisu) i ustawienia wydarzeń losowych (WT.lifexpEvents).",
     "lifexp-patches.css: Łatki LifeXP (styl): sekcja ustawień wydarzeń, wygodna na telefonie.",
     "index.html: Wpina lifexp-patches.css po stylach gry.",
     "index.html: Wpina lifexp-patches.js po skryptach gry, przed js/main.js (start)."
   ],
   "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'",
-  "files": 29
+  "files": 30
 }
