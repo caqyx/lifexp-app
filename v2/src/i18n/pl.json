@@ -1734,7 +1734,8 @@
     "saveFailed": "Nie udało się zapisać czasu grania.",
     "loadFailed": "Nie udało się wczytać dzisiejszego czasu grania.",
     "notFound": "Nie ma takiej gry.",
-    "back": "Wszystkie gry"
+    "back": "Wszystkie gry",
+    "fullscreen": "Pełny ekran"
   },
   "reader": {
     "library": {

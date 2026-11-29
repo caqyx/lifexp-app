@@ -11,15 +11,17 @@ interface ButtonLinkProps {
   block?: boolean;
   /** A fuller name than the visible text, e.g. "Graj: Wartime" for a "Graj" among several. */
   label?: string;
+  /** Runs before the link is followed (e.g. asking for full screen while the tap still counts as a gesture). */
+  onClick?: () => void;
   children: ComponentChildren;
 }
 
-export function ButtonLink({ href, variant = 'secondary', size = 'md', block = false, label, children }: ButtonLinkProps) {
+export function ButtonLink({ href, variant = 'secondary', size = 'md', block = false, label, onClick, children }: ButtonLinkProps) {
   const classes = ['ui-button', `ui-button--${variant}`, `ui-button--${size}`, block ? 'ui-button--block' : '']
     .filter(Boolean)
     .join(' ');
   return (
-    <a class={classes} href={href} aria-label={label}>
+    <a class={classes} href={href} aria-label={label} onClick={onClick}>
       {children}
     </a>
   );

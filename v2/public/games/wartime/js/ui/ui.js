@@ -2180,6 +2180,7 @@
     const fresh = (g.log || []).filter((e) => !beforeSet.has(e));
     let mine = fresh.filter((e) => e.cc === p || (e.text || '').indexOf(pname) >= 0).map((e) => e.text);
     if (!fresh.length && res && Array.isArray(res.events)) mine = res.events.filter((t) => typeof t === 'string' && t.indexOf(pname) >= 0);
+    if (WT.lifexpIsland) { WT.lifexpIsland.turnNews(mine.map((t) => ({ text: t, tone: classifyText(t) }))); return; } // [lifexp]
     mine.slice(0, 4).forEach((t) => toast(t, classifyText(t), 5000));
     if (mine.length > 4) toast('+' + (mine.length - 4) + ' innych zdarzeń — zobacz dziennik', '', 4000);
   }

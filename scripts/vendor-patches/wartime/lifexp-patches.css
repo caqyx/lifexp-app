@@ -75,11 +75,75 @@
 @keyframes lx-isl-pulse { 50% { opacity: 0.45; } }
 /* the game's own toasts are replaced by the island */
 .lx-has-island .toasts { display: none; }
-@media (max-height: 500px) {
-  .lx-island { top: calc(var(--sa-t, 0px) + 4px); }
-  .lx-isl-shell { max-height: calc(100vh - 12px); max-height: calc(100dvh - 12px); }
-}
+
 /* Computer (wide and tall): below the top bar, so the date and treasury stay readable. */
 @media (min-width: 901px) and (min-height: 501px) {
   .lx-island { top: calc(var(--hud-gap, 10px) + var(--topbar-h, 64px) + 8px); width: min(520px, calc(100% - 16px)); }
+}
+
+/* ---- Phones: the island sits just below the top bar (never over the treasury or the date), smaller ---- */
+@media (max-width: 900px), (max-height: 500px) {
+  .lx-island { top: calc(var(--tb-top, 6px) + var(--topbar-h, 50px) + 6px); width: min(440px, calc(100% - 16px)); }
+  .lx-isl-shell { padding: 5px 12px; border-radius: 18px; max-height: calc(100vh - var(--tb-top, 6px) - var(--topbar-h, 50px) - 14px); max-height: calc(100dvh - var(--tb-top, 6px) - var(--topbar-h, 50px) - 14px); }
+  .lx-island.open .lx-isl-shell { padding: 10px 12px 12px; }
+  .lx-isl-row { min-height: 24px; gap: 8px; }
+  .lx-isl-text { font-size: 12.5px; }
+  .lx-isl-dot { width: 20px; height: 20px; }
+  .lx-isl-dot .ico { width: 12px; height: 12px; }
+}
+
+/* ---- Turn summary card: important lines first, the rest grouped and folded ---- */
+.lx-isl-important { margin-top: 8px; }
+.lx-isl-groups { display: flex; flex-direction: column; gap: 4px; }
+.lx-isl-group summary { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border-radius: 10px; cursor: pointer; list-style: none; background: rgba(255, 255, 255, 0.04); }
+.lx-isl-group summary::-webkit-details-marker { display: none; }
+.lx-isl-group summary::after { content: ""; width: 7px; height: 7px; margin-left: 4px; border: solid var(--text-3); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--dur-1) ease-out; }
+.lx-isl-group[open] summary::after { transform: rotate(-135deg); }
+.lx-isl-group ul { margin: 6px 0 4px 8px; }
+.lx-island[data-mode="summary"] .lx-isl-groups,
+.lx-island[data-mode="summary"] .lx-isl-important li:nth-child(n+3) { display: none; }
+.lx-island[data-mode="summary"] .lx-isl-sub { display: none; }
+.lx-island[data-mode="summary"] .lx-isl-list.lx-isl-important { display: flex; }
+
+/* ---- Event log button: a dot with how many messages went there silently ---- */
+#log-head.lx-unread { position: relative; }
+#log-head.lx-unread::after {
+  content: attr(data-unread); position: absolute; top: 3px; right: 3px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: var(--war); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 18px; text-align: center;
+  box-shadow: 0 0 0 2px rgba(6, 9, 14, 0.9);
+}
+
+/* ---- Inside LifeXP's game frame: room for its "Zakończ" button in the top-left corner ---- */
+html.lx-framed .topbar { left: calc(var(--hud-gap, 10px) + 112px); }
+html.lx-framed .start-panel { padding-top: 56px; }
+@media (max-width: 900px), (max-height: 500px) {
+  html.lx-framed .topbar { left: calc(6px + var(--sa-l, 0px) + 112px); }
+  html.lx-framed .start-hint { left: calc(8px + 112px); }
+}
+@media (orientation: portrait) and (max-width: 900px) {
+  /* Upright there is height to spare but little width: the top bar moves below the button instead. */
+  html.lx-framed { --tb-top: calc(max(6px, var(--sa-t, 0px)) + 48px); }
+  html.lx-framed .topbar { left: calc(6px + var(--sa-l, 0px)); }
+  html.lx-framed .start-panel { padding-top: 12px; }
+  html.lx-framed .start-hint { top: calc(8px + 48px); left: calc(8px + var(--sa-l, 0px)); }
+}
+
+/* ---- Phone held sideways: more map. Lower top bar, thinner bottom bars, the log as an icon, zoom by pinch ---- */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --topbar-h: 46px; }
+  .tb-country { height: 40px; font-size: 13px; }
+  .topbar > .tb-stat:not(.tb-secondary) { height: 34px; }
+  .btn-endturn { height: 40px; min-height: 40px; padding: 0 12px; font-size: 13.5px; }
+  .tb-more { height: 40px; min-height: 40px; }
+  .mapmodes { padding: 2px; gap: 0; }
+  .mm-btn { min-width: 40px; min-height: 40px; }
+  .log.collapsed .log-head { min-width: 44px; min-height: 44px; padding: 0 12px; justify-content: center; }
+  .log.collapsed .log-head > span:first-child { flex: none; font-size: 0; max-width: none; }
+  .log.collapsed .log-head > span:first-child .ico { width: 18px; height: 18px; }
+  .log.collapsed .log-toggle { display: none; }
+  .zoom-ctrl, body.in-game .zoom-ctrl { bottom: calc(60px + var(--sa-b, 0px)); }
+  .panel, .panel-left, .panel-right, .panel-wide { width: min(360px, 46vw); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  #zc-in, #zc-out { display: none; }   /* two fingers or a double tap zoom the map */
 }

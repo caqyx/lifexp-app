@@ -1734,7 +1734,8 @@
     "saveFailed": "Could not save the playing time.",
     "loadFailed": "Could not load today's playing time.",
     "notFound": "There is no such game.",
-    "back": "All games"
+    "back": "All games",
+    "fullscreen": "Full screen"
   },
   "reader": {
     "library": {

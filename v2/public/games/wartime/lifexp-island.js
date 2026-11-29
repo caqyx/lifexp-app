@@ -46,10 +46,12 @@
       open = false;
       current = queue.shift() || null;
     }
-    function note(text, kind, ms) {
+    function note(text, kind, ms, extra) {
       text = String(text == null ? '' : text);
       if (!text || text === lastText()) return;
-      queue.push({ kind: 'note', text: text, tone: kind || '', at: now(), ms: Math.min(NOTE_MAX_MS, Math.max(2200, ms || NOTE_MS)) });
+      var item = { kind: 'note', text: text, tone: kind || '', at: now(), ms: Math.min(NOTE_MAX_MS, Math.max(2200, ms || NOTE_MS)) };
+      if (extra && extra.details) { item.details = extra.details; item.label = extra.label || ''; }
+      queue.push(item);
       while (queue.length > QUEUE_MAX) queue.shift();
       if (!current) advance();
     }
@@ -96,7 +98,7 @@
       var notesWaiting = queue.filter(function (x) { return x.kind === 'note'; });
       if (current.kind === 'note') {
         return open
-          ? { mode: 'notes', item: current, list: [current].concat(notesWaiting), timeout: null }
+          ? { mode: 'notes', item: current, list: current.details ? current.details.concat(notesWaiting) : [current].concat(notesWaiting), timeout: null }
           : { mode: 'note', item: current, more: queue.length, timeout: current.ms };
       }
       return { mode: open ? 'summary-full' : 'summary', item: current, more: queue.length, timeout: open ? null : current.ms };
@@ -104,17 +106,120 @@
     return { note: note, summary: summary, dropSummary: dropSummary, setDecisions: setDecisions, tap: tap, expire: expire, fold: fold, unfold: unfold, view: view };
   }
 
+
+  // ===========================================================================
+  // News of a turn: what is important, what is routine, grouped (no DOM)
+  // ===========================================================================
+  var LEVELS = ['all', 'important', 'decisions'];
+  // The game's own Polish log lines; the first matching group wins.
+  var GROUPS = [
+    { key: 'war', important: true, re: /wypowiada wojnę|wypowiedzenie wojny|koalicj|inwazj|desant/i },
+    { key: 'peace', important: true, re: /pok[oó]j|rozejm|kapitulac|traktat/i },
+    { key: 'unrest', important: true, re: /^Bunt|Rewolucja|powstani|niepodległość/i },
+    { key: 'goals', important: true, re: /^Misja wykonana|^Osiągnięcie/i },
+    { key: 'state', important: true, re: /Nowa stolica|przestał[oa]? istnieć|Bankructwo|wasal/i },
+    { key: 'occupy', re: /zajmuje:|wyzwala:/ },
+    { key: 'battle', re: /^Bitwa/ },
+    { key: 'build', re: /^Ukończono|^Zbudowano|budow/i },
+    { key: 'science', re: /Odkryto|technologi|nauk/i },
+    { key: 'army', re: /rekrut|armi|wojsk|flot|eskadr|dywizjon/i },
+    { key: 'money', re: /mld \$|handl|wsparci|pomoc|reparacj/i },
+    { key: 'other', re: /[\s\S]/ }
+  ];
+  /** One line: its group and whether it deserves a banner. Losing a province is important, taking one is not. */
+  function classify(text, playerName) {
+    var g = GROUPS.filter(function (x) { return x.re.test(text); })[0];
+    var important = !!g.important;
+    if (g.key === 'occupy' && playerName && text.indexOf(playerName + ' ') !== 0) important = true;
+    return { key: g.key, important: important };
+  }
+  /** Strips numbers, so "Bankructwo… 12%" and "… 15%" count as the same message. */
+  function sameKey(text) { return String(text).replace(/[\d\s.,%]+/g, ' ').trim(); }
+  /**
+   * A turn's lines → { important: [...], groups: [{ key, items }], banners: [...] }. Banners: at most
+   * two — the important lines (Ważne), or one per group (Wszystkie), none (Tylko decyzje). An
+   * important message repeated within `quietTurns` turns (e.g. bankruptcy every turn) is not a banner again.
+   */
+  function digest(lines, opts) {
+    opts = opts || {};
+    var level = LEVELS.indexOf(opts.level) >= 0 ? opts.level : 'important';
+    var shown = opts.shown || {}, turn = opts.turn || 0, quiet = opts.quietTurns == null ? 10 : opts.quietTurns;
+    var important = [], groups = {}, order = [];
+    (lines || []).forEach(function (l) {
+      var text = typeof l === 'string' ? l : l.text, tone = typeof l === 'string' ? '' : l.tone || '';
+      var c = classify(text, opts.playerName);
+      var item = { text: text, tone: c.important && !tone ? 'war' : tone, key: c.key };
+      if (c.important) important.push(item);
+      else { if (!groups[c.key]) { groups[c.key] = []; order.push(c.key); } groups[c.key].push(item); }
+    });
+    var fresh = important.filter(function (i) { var k = sameKey(i.text); return !(shown[k] != null && turn - shown[k] < quiet); });
+    fresh.forEach(function (i) { shown[sameKey(i.text)] = turn; });
+    var banners = [];
+    if (level === 'important') {
+      banners = fresh.slice(0, 2);
+      if (fresh.length > 2) banners[1] = { text: banners[1].text, tone: banners[1].tone, more: fresh.length - 1, details: fresh.slice(1) };
+    } else if (level === 'all') {
+      var all = [];
+      if (fresh.length) all.push({ text: fresh[0].text, tone: fresh[0].tone, more: fresh.length - 1, details: fresh });
+      order.forEach(function (k) { var it = groups[k]; all.push({ text: it[0].text, tone: it[0].tone, group: k, count: it.length, details: it }); });
+      banners = all.slice(0, 2);
+      if (all.length > 2) banners[1] = { text: banners[1].text, tone: banners[1].tone, more: all.length - 1, details: all.slice(1).reduce(function (a, b) { return a.concat(b.details || [b]); }, []) };
+    }
+    return { level: level, important: important, groups: order.map(function (k) { return { key: k, items: groups[k] }; }), banners: banners,
+      routine: order.reduce(function (n, k) { return n + groups[k].length; }, 0) };
+  }
+
   // ===========================================================================
   // Screen
   // ===========================================================================
   var EN = /(?:^|[?&])lang=en\b/.test((root.location && root.location.search) || '');
   var T = EN
-    ? { decisions: 'Decisions', decision: 'Decision', fold: 'Fold', answerFirst: 'Answer the decisions first', more: 'more', notes: 'Notifications', close: 'Close', turn: 'Turn', reject: 'Reject', accept: 'Accept', events: 'This turn' }
-    : { decisions: 'Decyzje', decision: 'Decyzja', fold: 'Zwiń', answerFirst: 'Najpierw odpowiedz na decyzje', more: 'więcej', notes: 'Powiadomienia', close: 'Zamknij', turn: 'Tura', reject: 'Odrzuć', accept: 'Przyjmij', events: 'W tej turze' };
+    ? { decisions: 'Decisions', decision: 'Decision', fold: 'Fold', answerFirst: 'Answer the decisions first', more: 'more', notes: 'Notifications', close: 'Close', turn: 'Turn', reject: 'Reject', accept: 'Accept', events: 'This turn',
+      level: 'Notifications', levels: { all: 'All', important: 'Important', decisions: 'Decisions only' },
+      levelHint: 'Important: war, peace, rebellions, lost provinces, missions. The rest goes to the turn summary and the event log (dot on its button).',
+      unread: 'unread in the event log',
+      groups: { war: 'War', peace: 'Peace', unrest: 'Unrest', goals: 'Goals', state: 'State', occupy: 'Provinces taken', battle: 'Battles', build: 'Buildings', science: 'Science', army: 'Army', money: 'Money and trade', other: 'Other' } }
+    : { decisions: 'Decyzje', decision: 'Decyzja', fold: 'Zwiń', answerFirst: 'Najpierw odpowiedz na decyzje', more: 'więcej', notes: 'Powiadomienia', close: 'Zamknij', turn: 'Tura', reject: 'Odrzuć', accept: 'Przyjmij', events: 'W tej turze',
+      level: 'Powiadomienia', levels: { all: 'Wszystkie', important: 'Ważne', decisions: 'Tylko decyzje' },
+      levelHint: 'Ważne: wojna, pokój, bunty, utracone prowincje, misje. Reszta trafia do podsumowania tury i dziennika (kropka na jego przycisku).',
+      unread: 'nieprzeczytane w dzienniku',
+      groups: { war: 'Wojna', peace: 'Pokój', unrest: 'Niepokoje', goals: 'Cele', state: 'Państwo', occupy: 'Zajęte prowincje', battle: 'Bitwy', build: 'Budowy', science: 'Nauka', army: 'Wojsko', money: 'Pieniądze i handel', other: 'Inne' } };
   var TONE_ICON = { ok: 'check', bad: 'alert', war: 'swords', battle: 'swords', peace: 'handshake' };
 
   var model = createModel();
   var el = null, shell = null, body = null, timer = 0, lastKey = '', summaryEl = null, observer = null;
+  var pendingNews = null, shownImportant = {}, unread = 0, lastInput = 0, answered = 0;
+
+  // ----- how many notifications: Wszystkie / Ważne (default) / Tylko decyzje, kept in this browser -----
+  var LEVEL_KEY = 'wartime_lifexp_notify';
+  function storage() { try { return root.localStorage || null; } catch (e) { return null; } }
+  function level() {
+    try { var v = JSON.parse((storage() && storage().getItem(LEVEL_KEY)) || 'null'); if (v && v.v === 1 && LEVELS.indexOf(v.level) >= 0) return v.level; } catch (e) { /* default */ }
+    return 'important';
+  }
+  function setLevel(v) {
+    if (LEVELS.indexOf(v) < 0) return;
+    try { storage().setItem(LEVEL_KEY, JSON.stringify({ v: 1, level: v })); } catch (e) { /* not kept */ }
+  }
+  function playerName() { var g = WT.G, c = g && g.countries && g.countries[g.player]; return c ? c.name : ''; }
+  // A note right after a tap or key is the answer to it (e.g. "Brak środków"): always shown.
+  if (typeof root.addEventListener === 'function') {
+    ['pointerup', 'keydown', 'click'].forEach(function (t) { root.addEventListener(t, function () { lastInput = Date.now(); answered = 0; }, true); });
+  }
+  /** The event log's button gets a dot with the number of messages that went there silently. */
+  function addUnread(n) {
+    unread += n;
+    var head = doc() && doc().getElementById('log-head');
+    if (!head) return;
+    head.classList.toggle('lx-unread', unread > 0);
+    head.setAttribute('data-unread', unread > 99 ? '99+' : String(unread));
+    if (unread > 0) head.setAttribute('aria-label', (head.textContent || '').trim() + ' — ' + unread + ' ' + T.unread);
+    else head.removeAttribute('aria-label');
+    if (!head.lxBound) {
+      head.lxBound = true;
+      head.addEventListener('click', function () { setTimeout(function () { var log = doc().getElementById('log'); if (log && !log.classList.contains('collapsed')) { unread = 0; addUnread(0); } }, 0); });
+    }
+  }
 
   function doc() { return root.document; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
@@ -134,7 +239,7 @@
     var host = doc().getElementById('toasts');
     (host && host.parentNode ? host.parentNode : doc().body).appendChild(el);
     shell.addEventListener('click', function (e) {
-      if (e.target.closest('button, input, label, a, [data-prov], [data-tact]')) return;
+      if (e.target.closest('button, input, label, a, summary, details ul, [data-prov], [data-tact]')) return;
       model.tap(); render();
     });
     return true;
@@ -166,9 +271,14 @@
       h = '<div class="lx-isl-head"><b>' + T.notes + '</b><span class="lx-isl-count">' + v.list.length + '</span><span class="lx-isl-hint">' + T.close + '</span></div><ul class="lx-isl-list">' +
         v.list.map(function (n) { return '<li>' + noteHtml(n) + '</li>'; }).join('') + '</ul>';
     } else if (v.mode === 'summary' || v.mode === 'summary-full') {
-      var it = v.item;
-      h = '<div class="lx-isl-sum"></div>' + (it.notes.length ? '<div class="lx-isl-sub">' + T.events + '</div><ul class="lx-isl-list">' +
-        it.notes.map(function (n) { return '<li>' + noteHtml(n) + '</li>'; }).join('') + '</ul>' : '') +
+      var it = v.item, news = (it.data && it.data.news) || { important: [], groups: [] };
+      var seenText = {}, important = news.important.concat(it.notes).filter(function (n) { if (seenText[n.text]) return false; seenText[n.text] = 1; return true; });
+      h = '<div class="lx-isl-sum"></div>' +
+        (important.length ? '<ul class="lx-isl-list lx-isl-important">' + important.map(function (n) { return '<li>' + noteHtml({ text: n.text, tone: n.tone || 'war' }) + '</li>'; }).join('') + '</ul>' : '') +
+        (news.groups.length ? '<div class="lx-isl-sub">' + T.events + '</div><div class="lx-isl-groups">' + news.groups.map(function (g) {
+          return '<details class="lx-isl-group"><summary><span class="lx-isl-text">' + esc(T.groups[g.key] || g.key) + '</span><span class="lx-isl-more">' + g.items.length + '</span></summary><ul class="lx-isl-list">' +
+            g.items.map(function (n) { return '<li>' + noteHtml(n) + '</li>'; }).join('') + '</ul></details>';
+        }).join('') + '</div>' : '') +
         (v.more ? '<div class="lx-isl-more-line">+' + v.more + ' ' + T.more + '</div>' : '');
     } else if (v.mode === 'decisions') {
       h = '<div class="lx-isl-head"><b>' + icon('flame') + (v.decisions.length > 1 ? T.decisions : T.decision) + '</b>' + (v.decisions.length > 1 ? '<span class="lx-isl-count">' + v.decisions.length + '</span>' : '') +
@@ -226,7 +336,32 @@
   }
 
   // ----- the game's side -----
-  function note(text, kind, ms) { model.note(text, kind, ms); render(); }
+  function note(text, kind, ms) {
+    // the first two notes after a tap answer it; more are news
+    var answer = Date.now() - lastInput < 1500 && answered++ < 2;
+    if (!answer) {
+      var lv = level(), c = classify(String(text), playerName());
+      if (lv === 'decisions' || (lv === 'important' && !c.important)) { addUnread(1); return; }
+      var k = sameKey(text), turn = (WT.G && WT.G.turn) || 0;
+      if (c.important && shownImportant[k] != null && turn - shownImportant[k] < 10) return;
+      if (c.important) shownImportant[k] = turn;
+    }
+    model.note(text, kind, ms);
+    render();
+  }
+  /** The end of a turn: its lines (the game showed up to 4 toasts + "N more") → one card or at most two banners. */
+  function turnNews(lines) {
+    var u = ui();
+    var d = digest(lines, { level: level(), playerName: playerName(), turn: (WT.G && WT.G.turn) || 0, shown: shownImportant });
+    addUnread(d.routine + (d.level === 'decisions' ? d.important.length : 0));
+    var summaryFollows = d.level !== 'decisions' && !(u && u.S && u.S.summaryOff);
+    if (summaryFollows) { pendingNews = d; return; }
+    d.banners.forEach(function (b) {
+      var text = (b.count > 1 ? (T.groups[b.group] || '') + ' (' + b.count + '): ' : '') + b.text + (b.more ? ' · +' + b.more : '');
+      model.note(text, b.tone, 4500, b.details && b.details.length > 1 ? { details: b.details } : null);
+    });
+    render();
+  }
 
   function summary(node) {
     if (!node) return;
@@ -241,7 +376,9 @@
         observer.observe(node, { attributes: true, attributeFilter: ['class'] });
       }
     }
-    model.summary({ turn: (WT.G && WT.G.turn) || 0 });
+    if (level() === 'decisions') { pendingNews = null; return; }
+    model.summary({ turn: (WT.G && WT.G.turn) || 0, news: pendingNews });
+    pendingNews = null;
     render();
   }
 
@@ -306,5 +443,22 @@
     return true;
   }
 
-  WT.lifexpIsland = { createModel: createModel, note: note, summary: summary, decisions: decisions, blockEndTurn: blockEndTurn, answer: answer, view: function () { return model.view(); } };
+  /** The "Powiadomienia" row in the game's settings window, just before `box` (the random-event settings). */
+  function mountSettings(box) {
+    if (!box || !box.ownerDocument || !box.parentNode) return;
+    var row = box.ownerDocument.createElement('div');
+    row.className = 'lx-ev lx-notify';
+    var cur = level();
+    row.innerHTML = '<div class="section-title">' + esc(T.level) + '</div><div class="seg lx-ev-seg" role="radiogroup" aria-label="' + esc(T.level) + '">' +
+      LEVELS.map(function (v) { return '<button type="button" class="seg-btn' + (v === cur ? ' on' : '') + '" role="radio" aria-checked="' + (v === cur) + '" data-level="' + v + '">' + esc(T.levels[v]) + '</button>'; }).join('') +
+      '</div><p class="hint lx-ev-hint">' + esc(T.levelHint) + '</p>';
+    row.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-level]'); if (!b) return;
+      setLevel(b.getAttribute('data-level'));
+      row.querySelectorAll('[data-level]').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+    });
+    box.parentNode.insertBefore(row, box);
+  }
+
+  WT.lifexpIsland = { createModel: createModel, digest: digest, classify: classify, level: level, setLevel: setLevel, mountSettings: mountSettings, turnNews: turnNews, note: note, summary: summary, decisions: decisions, blockEndTurn: blockEndTurn, answer: answer, view: function () { return model.view(); } };
 })(typeof window !== 'undefined' ? window : globalThis);
