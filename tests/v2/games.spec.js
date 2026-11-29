@@ -326,16 +326,16 @@ async function endAndExpectSession(page, account, name) {
 }
 
 /**
- * After a Wartime turn the game can ask things (a world event, a diplomatic proposal) in a
- * dialog that cannot be dismissed, and opens the next one 150 ms after the last closes:
+ * After a Wartime turn the game can ask things (a world event, a diplomatic proposal). With
+ * LifeXP's island (docs/v2/VENDOR-PATCHES.md) they are decision cards at the top of the screen:
  * answer each with its first choice, as a player would, until none comes for a moment.
  */
 async function answerWartimeDialogs(page, game) {
-  const dialog = game.locator('#modal-root .modal-backdrop');
+  const option = game.locator('#lx-island .lx-isl-opt');
   for (let quiet = 0; quiet < 3; ) {
-    if (await dialog.count()) {
+    if (await option.count()) {
       quiet = 0;
-      await dialog.locator('.event-opt, .modal-foot .btn').first().click();
+      await option.first().click();
     } else {
       quiet += 1;
       await page.waitForTimeout(250);
@@ -439,9 +439,9 @@ test.describe('Wartime', () => {
       await expect(game.locator('#btn-load')).toBeVisible({ timeout: 30000 });
       await game.locator('#btn-load').tap();
       await game.locator('[data-load="1"]').tap();
-      const decision = game.locator('#modal-root .modal-backdrop').filter({ hasText: 'Boom gospodarczy' });
+      const decision = game.locator('#lx-island .lx-isl-card').filter({ hasText: 'Boom gospodarczy' });
       await expect(decision).toBeVisible({ timeout: 10000 });
-      await decision.locator('.event-opt').first().tap();
+      await decision.locator('.lx-isl-opt').first().tap();
       await expect(decision).toHaveCount(0);
 
       await openSettings();
@@ -455,6 +455,98 @@ test.describe('Wartime', () => {
       expect(problems).toEqual([]);
     });
   });
+
+
+  // LifeXP's patches for phones (docs/v2/VENDOR-PATCHES.md, Wartime 6–7): notifications and
+  // decisions in the island at the top, armies move only by dragging.
+  for (const [layout, viewport] of [['upright', { width: 412, height: 915 }], ['sideways', { width: 915, height: 412 }]]) {
+    test.describe(`Pixel 7 held ${layout}`, () => {
+      test.use({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 2.625 });
+
+      test('island: a note shows and folds away over a usable map; two decisions together, both answered; a tap shows a province without moving, a drag moves', async ({ page, account }) => {
+        test.setTimeout(120000);
+        const problems = await watchProblems(page);
+        const { host, game } = await playFromList(page, account, 'Wartime');
+        if (layout === 'upright') await host.getByRole('note').getByRole('button', { name: 'OK' }).tap();
+        await game.locator('#start-search').fill('Polska');
+        await game.locator('#start-results .country-item[data-cc="POL"]').tap();
+        await game.locator('#btn-start').tap();
+        await expect(game.locator('#topbar')).toBeVisible({ timeout: 30000 });
+        await game.locator('#tut-skip').tap();
+        const frame = page.frames().find((f) => f.url().includes('/games/wartime/'));
+        const frameBox = await host.locator('iframe').boundingBox();
+        const island = game.locator('#lx-island');
+
+        // A note: a small banner at the top, the map below stays free and takes taps; then it folds away.
+        await frame.evaluate(() => WT.ui.toast('Zdobyto prowincję Lwów', 'ok', 2500)); /* global WT */
+        await expect(island).toHaveAttribute('data-mode', 'note');
+        const banner = await island.locator('.lx-isl-shell').boundingBox();
+        expect(banner.height).toBeLessThan(80);
+        expect(banner.y - frameBox.y).toBeLessThan(40);
+        await expect(island).toHaveAttribute('data-mode', 'hidden', { timeout: 8000 });
+
+        // Two decisions at once: both in the island, each answered there.
+        await frame.evaluate(() => {
+          WT.world.fire(WT.world.EVENTS.find((e) => e.id === 'boom'), WT.G.player);
+          WT.diplomacy.addProposal('DEU', WT.G.player, 'alliance');
+          WT.ui.checkEvents();
+        });
+        await expect(island).toHaveAttribute('data-mode', 'decisions');
+        const cards = island.locator('.lx-isl-card');
+        await expect(cards).toHaveCount(2);
+        await expect(island.locator('.lx-isl-count')).toHaveText('2');
+        // Not a full-screen window: the map shows beside or below it.
+        const card = await island.locator('.lx-isl-shell').boundingBox();
+        expect(card.width * card.height).toBeLessThan(frameBox.width * frameBox.height * 0.8);
+        await cards.filter({ hasText: 'Boom gospodarczy' }).locator('.lx-isl-opt').first().tap();
+        await expect(cards).toHaveCount(1);
+        await cards.filter({ hasText: 'Propozycja sojuszu' }).getByRole('button', { name: 'Przyjmij' }).tap();
+        await expect(island.locator('.lx-isl-card')).toHaveCount(0);
+        expect(await frame.evaluate(() => WT.diplomacy.allied('POL', 'DEU'))).toBe(true);
+
+        // Armies: the capital's army, its marker on screen and a neighbouring Polish province.
+        const spot = () => frame.evaluate(() => {
+          const R = WT.render, cap = WT.G.countries.POL.capital;
+          R.centerOnProvince(cap, 2.2);
+          R.forceDraw();
+          const army = WT.state.armiesIn(cap).find((a) => a.owner === 'POL');
+          const canvas = document.getElementById('map'), box = canvas.getBoundingClientRect();
+          const free = (x, y) => document.elementFromPoint(x, y) === canvas; // not under a panel or the island
+          let at = null;
+          for (let y = 60; y < box.height - 60 && !at; y += 4) for (let x = 20; x < box.width - 20 && !at; x += 4) { const u = R.pickUnitAt(x, y, 4); if (u && u.id === army.id && free(x, y)) at = [x, y]; }
+          const near = WT.state.landNeighbors(cap).filter((n) => WT.G.provinces[n].owner === 'POL')
+            .map((n) => { const p = R.mapData().provinces[n]; return { n, name: p.name, at: R.mapToScreen(p.cx, p.cy) }; })
+            .filter((o) => free(o.at[0], o.at[1]) && free(o.at[0] - 20, o.at[1]) && free(o.at[0] + 20, o.at[1]) && !R.pickUnitAt(o.at[0], o.at[1], 26))[0];
+          return { army: army.id, at, target: near };
+        });
+        let s = await spot();
+        await page.touchscreen.tap(frameBox.x + s.at[0], frameBox.y + s.at[1]);
+        await expect.poll(() => frame.evaluate(() => (WT.render.view.sel || {}).id)).toBe(s.army);
+        s = await spot(); // the army's panel may now cover part of the map
+        // A tap on another province: its panel, no march order.
+        await page.touchscreen.tap(frameBox.x + s.target.at[0], frameBox.y + s.target.at[1]);
+        await expect(game.locator('#province-panel h2')).toHaveText(s.target.name);
+        await expect(game.locator('#order-bar')).toBeHidden();
+        expect(await frame.evaluate((id) => WT.G.armies[id].path.length, s.army)).toBe(0);
+
+        // A drag from the army to the province: the order bar, and the march.
+        await game.locator('#province-panel .close').tap();
+        s = await spot();
+        const cdp = await page.context().newCDPSession(page);
+        const from = [frameBox.x + s.at[0], frameBox.y + s.at[1]], to = [frameBox.x + s.target.at[0], frameBox.y + s.target.at[1]];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from[0], y: from[1] }] });
+        for (let i = 1; i <= 12; i++) {
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from[0] + ((to[0] - from[0]) * i) / 12, y: from[1] + ((to[1] - from[1]) * i) / 12 }] });
+          await page.waitForTimeout(16);
+        }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await expect(game.locator('#order-bar')).toBeVisible();
+        await game.locator('#ob-go').tap();
+        await expect.poll(() => frame.evaluate((id) => WT.G.armies[id].path.join(','), s.army)).toBe(String(s.target.n));
+        expect(problems).toEqual([]);
+      });
+    });
+  }
 
   test.describe('on a touch phone held upright', () => {
     test.use({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true });
