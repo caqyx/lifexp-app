@@ -18,6 +18,8 @@ import { signOut } from './sign-out';
 
 const loadLoginPage = () => import('@/features/auth/LoginPage');
 const loadSetupPage = () => import('@/features/auth/SetupPage');
+const loadVerifyPage = () => import('@/features/auth/VerifyPage');
+const loadCreatingProfilePage = () => import('@/features/auth/CreatingProfilePage');
 const loadParentPage = () => import('@/features/parent/ParentPage');
 
 /**
@@ -43,10 +45,13 @@ function ParentAlone() {
   );
 }
 
-function gateTitle(gate: Gate): string {
+/** `#/signup` opens the sign-up form; any other address the login (and is kept for after it). */
+const SIGNUP_PATH = '/signup';
+
+function gateTitle(gate: Gate, path: string): string {
   switch (gate.kind) {
     case 'login':
-      return t('auth.title');
+      return t(path === SIGNUP_PATH ? 'auth.signup.title' : 'auth.title');
     case 'verify':
     case 'finishSetup':
     case 'failed':
@@ -58,26 +63,50 @@ function gateTitle(gate: Gate): string {
   }
 }
 
-function GateScreen({ gate }: { gate: Exclude<Gate, { kind: 'ready' }> }) {
+/**
+ * Each gate's screen is its own chunk. `key`: a new gate mounts a new LazyView, so the
+ * previous gate's screen never renders, even for a frame, with the next gate's props.
+ */
+function GateScreen({ gate, path }: { gate: Exclude<Gate, { kind: 'ready' }>; path: string }) {
   switch (gate.kind) {
     case 'boot':
       return <BootScreen />;
     case 'login':
-      return <LazyView load={loadLoginPage} props={{}} fallback={<BootScreen />} />;
+      return (
+        <LazyView
+          key={gate.kind}
+          load={loadLoginPage}
+          props={{
+            mode: path === SIGNUP_PATH ? ('signup' as const) : ('login' as const),
+            // Each form has its own address; back from sign-up to the login lands on Today.
+            onModeChange: (mode: 'login' | 'signup') =>
+              navigate(mode === 'signup' ? SIGNUP_PATH : DEFAULT_PATH, { replace: true }),
+          }}
+          fallback={<BootScreen />}
+        />
+      );
     case 'verify':
-      return <GatePage kind="verify" email={gate.email} onSignOut={signOut} />;
+      return (
+        <LazyView
+          key={gate.kind}
+          load={loadVerifyPage}
+          props={{ uid: gate.user.uid, email: gate.user.email, name: gate.profile.name, onSignOut: signOut }}
+          fallback={<BootScreen />}
+        />
+      );
     case 'finishSetup':
-      return <GatePage kind="finishSetup" onSignOut={signOut} />;
+      return <LazyView key={gate.kind} load={loadCreatingProfilePage} props={{ user: gate.user, onSignOut: signOut }} fallback={<BootScreen />} />;
     case 'setup':
       return (
         <LazyView
+          key={gate.kind}
           load={loadSetupPage}
           props={{ step: gate.step, uid: gate.user.uid, onSignOut: signOut }}
           fallback={<BootScreen />}
         />
       );
     case 'failed':
-      return <GatePage kind="failed" onSignOut={gate.signedIn ? signOut : undefined} />;
+      return <GatePage onSignOut={gate.signedIn ? signOut : undefined} />;
   }
 }
 
@@ -100,17 +129,19 @@ export function App() {
   // hash is kept while signed out, so login lands where the link pointed. A module
   // turned off in Settings is not opened either (v1 showPage), whatever the link.
   const off = gate.kind === 'ready' && route !== null && !featureOn(route.feature, gate.profile);
+  // #/signup is no screen of the app: it only opens the sign-up form while signed out.
+  const unknown = route === null && !(path === SIGNUP_PATH && (gate.kind === 'login' || gate.kind === 'boot'));
   useEffect(() => {
-    if (!route || off) navigate(DEFAULT_PATH, { replace: true });
-  }, [route === null, off]);
+    if (unknown || off) navigate(DEFAULT_PATH, { replace: true });
+  }, [unknown, off]);
 
-  const title = alone ? t('nav.parent') : gate.kind === 'ready' ? (route ? t(route.feature.labelKey) : '') : gateTitle(gate);
+  const title = alone ? t('nav.parent') : gate.kind === 'ready' ? (route ? t(route.feature.labelKey) : '') : gateTitle(gate, path);
   useEffect(() => {
     document.title = title ? `${title} · ${t('app.name')}` : t('app.name');
   }, [title]);
 
   if (alone) return <ParentAlone />;
-  if (gate.kind !== 'ready') return <GateScreen gate={gate} />;
+  if (gate.kind !== 'ready') return <GateScreen gate={gate} path={path} />;
   if (!route || off) return null;
 
   // A full-screen route (the reader's reading view) has no menu or bars; it brings its own Back.

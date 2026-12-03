@@ -50,6 +50,8 @@ interface TextFieldProps {
   error?: string | null;
   placeholder?: string;
   autoComplete?: string;
+  /** The on-screen keyboard, e.g. digits for a code. */
+  inputMode?: 'text' | 'numeric' | 'email';
   maxLength?: number;
   required?: boolean;
   disabled?: boolean;
