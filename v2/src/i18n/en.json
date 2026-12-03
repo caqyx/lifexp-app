@@ -1735,7 +1735,8 @@
     "loadFailed": "Could not load today's playing time.",
     "notFound": "There is no such game.",
     "back": "All games",
-    "fullscreen": "Full screen"
+    "fullscreen": "Full screen",
+    "exitLabel": "Exit the game"
   },
   "reader": {
     "library": {

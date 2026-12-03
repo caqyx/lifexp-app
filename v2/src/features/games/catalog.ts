@@ -39,13 +39,20 @@ export interface GameDef {
    * top bar (docs/v2/VENDOR-PATCHES.md).
    */
   exitCorner?: 'top-left' | 'top-right';
+  /**
+   * The game has controls in its top few pixels (a pause button, a keypad, a HUD): it starts
+   * below GameHost's tap strip instead of under it — always (true) or on the pages whose path
+   * matches (Rush: its level editors). Others (Wartime moves its own top bar,
+   * docs/v2/VENDOR-PATCHES.md) keep the whole screen.
+   */
+  reserveTop?: boolean | RegExp;
 }
 
 export const GAMES: readonly GameDef[] = [
   { id: 'flappy-bird', sessionName: 'Flappy Bird', icon: Bird, src: 'games/flappy/index.html' },
   { id: 'wartime', sessionName: 'Wartime', icon: Swords, src: 'games/wartime/index.html', landscape: true, downloads: true, exitCorner: 'top-left' },
-  { id: 'gridlock', sessionName: 'Gridlock', icon: Grid3x3, src: 'games/gridlock/index.html', exitCorner: 'top-left' },
-  { id: 'quick-math', sessionName: 'Szybkie liczenie', icon: Calculator, src: 'games/quick-math/index.html' },
+  { id: 'gridlock', sessionName: 'Gridlock', icon: Grid3x3, src: 'games/gridlock/index.html', exitCorner: 'top-left', reserveTop: true },
+  { id: 'quick-math', sessionName: 'Szybkie liczenie', icon: Calculator, src: 'games/quick-math/index.html', reserveTop: true },
   // One game with its modes (Wave, Ship, Flip Rush): the picker is its first screen
   // (games/rush/); each mode keeps its own page, progress and storage keys.
   {
@@ -56,11 +63,13 @@ export const GAMES: readonly GameDef[] = [
     landscape: true,
     downloads: true,
     pastNames: ['Wave Rush', 'Ship Rush', 'Flip Rush'],
+    // its level editors have their toolbar along the top; the runs keep the whole screen
+    reserveTop: /\/editor\.html$/,
   },
   // LifeXP's own tower defense (stage td-1), written in this repo in games/wardens/.
-  { id: 'wardens', sessionName: 'Strażnicy Doliny', icon: Castle, src: 'games/wardens/index.html' },
+  { id: 'wardens', sessionName: 'Strażnicy Doliny', icon: Castle, src: 'games/wardens/index.html', reserveTop: true },
   // LifeXP's own endless dodge game (stage gl-1), written in this repo in games/glimmer/.
-  { id: 'glimmer', sessionName: 'Świetlik', icon: Sparkles, src: 'games/glimmer/index.html' },
+  { id: 'glimmer', sessionName: 'Świetlik', icon: Sparkles, src: 'games/glimmer/index.html', reserveTop: true },
 ];
 
 /** The modes' old games (their links still work: the game Rush, opened in that mode). */

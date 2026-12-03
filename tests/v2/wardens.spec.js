@@ -133,6 +133,9 @@ test.describe('on a Pixel 7 held upright', () => {
     await expect(game.getByRole('button', { name: /^Mokradła/ })).toBeDisabled();
 
     await page.clock.fastForward('01:00');
+    // The way out shows after two taps on the strip at the top (wt-exit).
+    await page.locator('.game-host__strip').click({ position: { x: 200, y: 10 } });
+    await page.locator('.game-host__strip').click({ position: { x: 200, y: 10 } });
     await page.getByRole('button', { name: 'Zakończ' }).click();
     await expect(page).toHaveURL(/#\/games$/);
     await expect.poll(async () => (await sessionsOf(account.uid)).map((s) => s.game)).toEqual([NAME]);

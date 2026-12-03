@@ -1735,7 +1735,8 @@
     "loadFailed": "Nie udało się wczytać dzisiejszego czasu grania.",
     "notFound": "Nie ma takiej gry.",
     "back": "Wszystkie gry",
-    "fullscreen": "Pełny ekran"
+    "fullscreen": "Pełny ekran",
+    "exitLabel": "Zakończ grę"
   },
   "reader": {
     "library": {
