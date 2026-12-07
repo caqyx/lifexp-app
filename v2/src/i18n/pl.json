@@ -2090,5 +2090,31 @@
   "charts": {
     "noPoints": "Brak punktów w tych dniach.",
     "noGaming": "Bez grania w tych dniach."
+  },
+  "welcome": {
+    "overline": "Co nowego w LifeXP",
+    "skip": "Pomiń",
+    "next": "Dalej",
+    "back": "Wstecz",
+    "start": "Zaczynamy",
+    "step": "Krok {{n}} z {{total}}",
+    "slides": {
+      "look": {
+        "title": "Nowy wygląd, te same dane",
+        "body": "LifeXP ma nowy wygląd i motywy: LifeXP jasny i ciemny, iOS i Gold. Konto, punkty, pieniądze i historia są te same co wcześniej."
+      },
+      "modules": {
+        "title": "Kalendarz, Czytnik i gry",
+        "body": "Nowe moduły: Kalendarz z zadaniami i wydarzeniami, Czytnik książek i gry, w tym Rush, Strażnicy Doliny i Świetlik. Włączasz je w Ustawieniach → Moduły."
+      },
+      "assistant": {
+        "title": "Ex-us i powiadomienia",
+        "body": "Ex-us wykonuje komendy od razu, także bez internetu. Kalendarz przypomina o wydarzeniach w aplikacji, a powiadomienia push i ich godziny ustawisz w Ustawieniach → Powiadomienia."
+      },
+      "layout": {
+        "title": "Wszystko pod ręką",
+        "body": "Na telefonie najważniejsze ekrany są na dolnym pasku, a reszta w menu. Gdy wyjdzie nowa wersja, u góry pojawi się „Odśwież”. Poprzednia wersja zostaje jeszcze przez jakiś czas w menu."
+      }
+    }
   }
 }

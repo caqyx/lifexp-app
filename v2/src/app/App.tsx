@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { GatePage } from '@/features/auth/GatePage';
 import { BroadcastBanner } from '@/features/broadcasts/BroadcastBanner';
 import { DraftsReview } from '@/features/offline/DraftsReview';
@@ -15,12 +15,14 @@ import { ToastHost } from '@/ui/components/ToastHost';
 import { DEFAULT_PATH, featureOn, isBareRoute, resolveRoute } from './registry';
 import { currentPath, navigate } from './router';
 import { signOut } from './sign-out';
+import { markWelcomeSeen, welcomeSeen } from './welcome';
 
 const loadLoginPage = () => import('@/features/auth/LoginPage');
 const loadSetupPage = () => import('@/features/auth/SetupPage');
 const loadVerifyPage = () => import('@/features/auth/VerifyPage');
 const loadCreatingProfilePage = () => import('@/features/auth/CreatingProfilePage');
 const loadParentPage = () => import('@/features/parent/ParentPage');
+const loadWelcomePage = () => import('@/features/welcome/WelcomePage');
 
 /**
  * A parent needs no LifeXP profile of their own (v1 parent.html: any signed-in
@@ -135,6 +137,11 @@ export function App() {
     if (unknown || off) navigate(DEFAULT_PATH, { replace: true });
   }, [unknown, off]);
 
+  // "Co nowego" (C3): the first time v2 opens for this account on this device, before the app.
+  // Read before the first frame of the app, so the shell never flashes under it.
+  const [, setWelcomeDone] = useState(0);
+  const welcome = gate.kind === 'ready' && !alone && !welcomeSeen(gate.user.uid);
+
   const title = alone ? t('nav.parent') : gate.kind === 'ready' ? (route ? t(route.feature.labelKey) : '') : gateTitle(gate, path);
   useEffect(() => {
     document.title = title ? `${title} · ${t('app.name')}` : t('app.name');
@@ -143,6 +150,21 @@ export function App() {
   if (alone) return <ParentAlone />;
   if (gate.kind !== 'ready') return <GateScreen gate={gate} path={path} />;
   if (!route || off) return null;
+  if (welcome) {
+    return (
+      <LazyView
+        load={loadWelcomePage}
+        props={{
+          onDone: () => {
+            markWelcomeSeen(gate.user.uid);
+            setWelcomeDone((n) => n + 1);
+            navigate(DEFAULT_PATH, { replace: true });
+          },
+        }}
+        fallback={<BootScreen />}
+      />
+    );
+  }
 
   // A full-screen route (the reader's reading view) has no menu or bars; it brings its own Back.
   if (isBareRoute(route) && route.feature.view) {

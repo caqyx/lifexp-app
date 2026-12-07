@@ -1,0 +1,91 @@
+/* "Co nowego" (features/welcome): one centred column like the login, a card per step. */
+
+.welcome {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: calc(var(--space-6) + env(safe-area-inset-top)) var(--space-4)
+    calc(var(--space-6) + env(safe-area-inset-bottom));
+  background: var(--color-bg);
+}
+
+.welcome__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 440px;
+}
+
+.welcome__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-target);
+}
+
+.welcome__overline {
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* A new card slides in from the side; with reduced motion it simply appears (tokens). */
+.welcome__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  animation: welcome-card-in var(--duration-enter) var(--ease-out);
+}
+
+.welcome__title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  outline: none;
+}
+
+.welcome__body {
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.welcome__dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.welcome__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  transform: scale(0.85);
+  transition:
+    transform var(--duration-enter) var(--ease-out),
+    background-color var(--duration-enter) var(--ease-out);
+}
+
+.welcome__dot--on {
+  background: var(--color-accent);
+  transform: scale(1.25);
+}
+
+.welcome__actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+@keyframes welcome-card-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}

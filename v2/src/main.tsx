@@ -7,6 +7,7 @@ import { effect } from '@preact/signals';
 import { render } from 'preact';
 import { App } from '@/app/App';
 import { startLanguageSync } from '@/app/language';
+import { localStorageOrNull, removeSiriOus } from '@/app/legacy';
 import { afterFirstScreen, registerServiceWorker, reloadOnStaleChunk } from '@/app/pwa';
 import { watchForNewBuild } from '@/app/update';
 import { UpdateBanner } from '@/app/UpdateBanner';
@@ -31,6 +32,7 @@ startLanguageSync();
 startThemeSync();
 startRouter();
 reloadOnStaleChunk();
+removeSiriOus(localStorageOrNull());
 void startSession();
 // The first screen's code downloads while the profile loads, not after it (and not
 // alongside Firebase, which the profile needs first); the tab bar's screens once the

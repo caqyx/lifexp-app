@@ -2090,5 +2090,31 @@
   "charts": {
     "noPoints": "No points on these days.",
     "noGaming": "No gaming on these days."
+  },
+  "welcome": {
+    "overline": "What's new in LifeXP",
+    "skip": "Skip",
+    "next": "Next",
+    "back": "Back",
+    "start": "Let's go",
+    "step": "Step {{n}} of {{total}}",
+    "slides": {
+      "look": {
+        "title": "A new look, the same data",
+        "body": "LifeXP has a new look and themes: LifeXP light and dark, iOS and Gold. Your account, points, money and history are the same as before."
+      },
+      "modules": {
+        "title": "Calendar, Reader and games",
+        "body": "New modules: a Calendar with tasks and events, a book Reader and games, including Rush, Valley Wardens and Glimmer. Turn them on in Settings → Modules."
+      },
+      "assistant": {
+        "title": "Ex-us and notifications",
+        "body": "Ex-us carries out commands at once, even offline. The Calendar reminds you of events in the app, and you set push notifications and their hours in Settings → Notifications."
+      },
+      "layout": {
+        "title": "Everything at hand",
+        "body": "On a phone the main screens are on the bottom bar and the rest in the menu. When a new version is out, \"Refresh\" appears at the top. The previous version stays in the menu for a while."
+      }
+    }
   }
 }

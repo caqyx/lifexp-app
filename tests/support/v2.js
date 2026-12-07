@@ -15,6 +15,23 @@ function appUrl(hash = '') {
 const test = hermetic.extend({
   // v2's Service Worker stays out of the way; tests/v2/offline.spec.js turns it on.
   serviceWorkers: 'block',
+  /**
+   * "Co nowego" (app/welcome.ts) opens once per account on a device before the app. Specs
+   * of everything else start as on a device that has seen it; tests/v2/welcome.spec.js
+   * sets this to true.
+   */
+  showWelcome: [false, { option: true }],
+  context: async ({ context, showWelcome }, use) => {
+    if (!showWelcome) {
+      await context.addInitScript(() => {
+        const getItem = Storage.prototype.getItem;
+        Storage.prototype.getItem = function (key) {
+          return typeof key === 'string' && key.startsWith('lifexp-v2-welcome:') ? '1' : getItem.call(this, key);
+        };
+      });
+    }
+    await use(context);
+  },
   /** A ready account (verified, set up in v1) for this test only. */
   account: async ({}, use) => {
     await use(await createUser({ tag: 'v2' }));
