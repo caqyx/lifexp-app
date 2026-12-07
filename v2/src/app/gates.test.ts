@@ -54,12 +54,13 @@ describe('boot gates', () => {
     expect(signedIn(ready)).toEqual({ kind: 'ready', user, profile: ready });
   });
 
-  test('no profile document yet (first Google sign-in): v1 creates it', () => {
-    expect(signedIn(null)).toEqual({ kind: 'finishSetup' });
+  test('no profile document yet (just signed up, first Google sign-in): created for this account', () => {
+    expect(signedIn(null)).toEqual({ kind: 'finishSetup', user });
   });
 
-  test('e-mail not verified anywhere: verify in v1', () => {
-    expect(signedIn({ ...ready, emailVerified: false })).toEqual({ kind: 'verify', email: 'ala@example.com' });
+  test('e-mail not verified anywhere: the code screen, for this account', () => {
+    const unverified = { ...ready, emailVerified: false };
+    expect(signedIn(unverified)).toEqual({ kind: 'verify', user, profile: unverified });
   });
 
   test('verified in Auth only (Google): passes, as in v1', () => {

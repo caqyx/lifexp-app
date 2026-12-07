@@ -787,7 +787,7 @@
     "or": "or",
     "google": "Continue with Google",
     "noAccount": "No account yet?",
-    "register": "Create one in the current version",
+    "register": "Create an account",
     "errors": {
       "fillAll": "Fill in all fields.",
       "emailFirst": "Enter your e-mail above and we will send a link to change the password.",
@@ -800,22 +800,52 @@
       "tooManyRequests": "Too many attempts. Wait a moment and try again.",
       "network": "No internet connection.",
       "unknown": "Something went wrong. Try again.",
-      "signOutFailed": "Could not log out. Check your connection and try again."
+      "signOutFailed": "Could not log out. Check your connection and try again.",
+      "fillRequired": "Fill in the required fields.",
+      "weakPassword": "The password must have at least 6 characters.",
+      "emailInUse": "This email is already taken.",
+      "invalidParentEmail": "The parent’s email address is not valid."
     },
     "verify": {
       "title": "Confirm your email",
-      "body": "The account {{email}} is waiting for the code from the confirmation email. Enter it in the current version of LifeXP, then this version opens as usual.",
-      "action": "Confirm email"
+      "body": "We sent a 6-digit code to",
+      "code": "Code from the email",
+      "submit": "Confirm",
+      "resend": "Send again",
+      "resendIn": "Send again ({{seconds}} s)",
+      "sending": "Sending the code…",
+      "sent": "Code sent. Check your inbox (spam too).",
+      "sendFailed": "Could not send the code. Tap “Send again”.",
+      "errors": {
+        "format": "Enter the 6-digit code.",
+        "expired": "The code has expired. Send a new one.",
+        "locked": "Too many attempts. Send a new code.",
+        "wrong": "Wrong code. Attempts left: {{count}}.",
+        "saveFailed": "Could not save. Try again."
+      }
     },
     "finishSetup": {
-      "title": "Finish creating your account",
-      "body": "The account has no profile yet. The current version of LifeXP sets it up; then come back here.",
-      "action": "Finish in the current version"
+      "title": "Creating your account",
+      "body": "One moment, setting up your profile…",
+      "failed": "Could not create the profile. Check your connection and try again.",
+      "retry": "Try again"
     },
     "failed": {
       "title": "LifeXP could not start",
       "body": "Check your internet connection and try again.",
       "retry": "Try again"
+    },
+    "haveAccount": "Already have an account?",
+    "toLogin": "Log in",
+    "signup": {
+      "title": "Create an account",
+      "intro": "Earn points. Collect rewards.",
+      "name": "Name",
+      "passwordHint": "At least 6 characters.",
+      "parentEmail": "Parent’s email (optional)",
+      "parentHint": "You confirm it later in Settings → Account.",
+      "language": "Language",
+      "submit": "Create account"
     }
   },
   "comingSoon": {
@@ -1735,7 +1765,8 @@
     "loadFailed": "Could not load today's playing time.",
     "notFound": "There is no such game.",
     "back": "All games",
-    "fullscreen": "Full screen"
+    "fullscreen": "Full screen",
+    "exitLabel": "Exit the game"
   },
   "reader": {
     "library": {

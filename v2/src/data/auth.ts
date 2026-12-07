@@ -1,6 +1,7 @@
 // Firebase Auth for v2: the same accounts and the same signed-in session as v1.
 import {
   browserPopupRedirectResolver,
+  createUserWithEmailAndPassword,
   GoogleAuthProvider,
   onAuthStateChanged,
   sendEmailVerification,
@@ -8,6 +9,7 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateProfile,
   type User,
 } from 'firebase/auth';
 import type { SessionUser } from '@/domain/profile';
@@ -25,16 +27,32 @@ export async function signInWithEmail(email: string, password: string): Promise<
   await signInWithEmailAndPassword(auth, email, password);
 }
 
-/** Popup, as in v1. The profile document is created by v1 if it does not exist yet. */
-export async function signInWithGoogle(): Promise<void> {
+/** Popup, as in v1. Resolves to the account, so the caller can create its profile. */
+export async function signInWithGoogle(): Promise<SessionUser> {
   // The popup helper is loaded here, not at start (see firebase.ts).
-  await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver);
+  const credential = await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver);
+  return toSessionUser(credential.user);
+}
+
+/**
+ * v1 registerEmail(): the Auth account, signed in at once, with the typed name as its
+ * displayName. Resolves to the account; its profile is the caller's next step.
+ */
+export async function createEmailAccount(email: string, password: string, name: string): Promise<SessionUser> {
+  const credential = await createUserWithEmailAndPassword(auth, email, password);
+  await updateProfile(credential.user, { displayName: name });
+  return toSessionUser(credential.user);
 }
 
 /** Firebase's own "reset your password" e-mail, in the app's language. */
 export async function sendPasswordReset(email: string, languageCode: string): Promise<void> {
   auth.languageCode = languageCode;
   await sendPasswordResetEmail(auth, email);
+}
+
+/** The signed-in account as Auth has it now (e.g. its displayName set after sign-up); null when signed out. */
+export function currentAuthUser(): SessionUser | null {
+  return auth.currentUser ? toSessionUser(auth.currentUser) : null;
 }
 
 export function signOutUser(): Promise<void> {

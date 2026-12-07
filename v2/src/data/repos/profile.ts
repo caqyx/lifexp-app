@@ -3,13 +3,14 @@
 // server's profile so two tabs record a freeze or a badge once, and the plain
 // settings fields (stage 4), written as v1 settings.js writes them.
 import { deleteField, doc, getDocFromServer, onSnapshot, runTransaction, updateDoc } from 'firebase/firestore';
+import type { NewProfileData } from '@/domain/signup';
 import type { StoredCode } from '@/domain/parent-email';
 import type { AccountMode, Language, Profile } from '@/domain/profile';
 import { isFreezeAvailable } from '@/domain/streak';
 import { profileFromData } from '../converters/profile';
 import { db } from '../firebase';
 
-/** `null` = the document does not exist (v1 creates it on its next start). */
+/** `null` = the document does not exist yet (sign-up creates it, see createProfileIfMissing). */
 export function watchProfile(
   uid: string,
   onChange: (profile: Profile | null) => void,
@@ -131,4 +132,25 @@ export function setParentAlerts(uid: string, on: boolean): Promise<void> {
 /** v1 toggleAutoReport(). */
 export function setAutoReport(uid: string, on: boolean): Promise<void> {
   return updateDoc(doc(db, 'users', uid), { autoReport: on });
+}
+
+// ── A new account (v1 index.html createUserProfile, core.js loadProfile self-heal) ──
+
+/**
+ * users/{uid} for a new account, only if it does not exist yet: a transaction, so the
+ * sign-up and the self-heal of a second tab never overwrite each other or a profile v1
+ * already made. Resolves to whether this call wrote it.
+ */
+export function createProfileIfMissing(uid: string, data: NewProfileData): Promise<boolean> {
+  const ref = doc(db, 'users', uid);
+  return runTransaction(db, async (tx) => {
+    if ((await tx.get(ref)).exists()) return false;
+    tx.set(ref, { ...data, points: { ...data.points } });
+    return true;
+  });
+}
+
+/** v1 verify.html confirmCode(): the right code marks the address as confirmed. */
+export function markEmailVerified(uid: string): Promise<void> {
+  return updateDoc(doc(db, 'users', uid), { emailVerified: true });
 }

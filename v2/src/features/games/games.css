@@ -91,8 +91,9 @@
 
 /* ── The host: the whole screen, above the shell, inside the safe areas ── */
 
-/* The game has the whole viewport (wt-phone2): no bar or rail. "Zakończ" and "Pełny ekran"
-   float small in the top-left corner (44 px targets) and fade back after a few seconds. */
+/* The game has the whole viewport (wt-phone2): no bar or rail. Nothing of LifeXP shows over it
+   while playing (wt-exit): two taps on the strip along the top edge (or Esc, or focus) show
+   "Zakończ" and "Pełny ekran" in a corner for a few seconds; the first tap lights the rays. */
 .game-host {
   position: fixed;
   z-index: var(--z-dialog);
@@ -111,6 +112,10 @@
   }
 }
 
+.game-host {
+  --game-strip: 28px;
+}
+
 .game-host__frame {
   display: block;
   flex: 1;
@@ -127,7 +132,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  transition: opacity var(--duration-enter) var(--ease-out);
+  transition:
+    opacity var(--duration-enter) var(--ease-out),
+    transform var(--duration-enter) var(--ease-out);
 }
 
 .game-host__controls--top-left {
@@ -140,13 +147,70 @@
   align-items: flex-end;
 }
 
-.game-host__controls--quiet {
-  opacity: 0.55;
+/* Hidden while playing, but still in the tab order: focus shows them (keyboards, screen readers). */
+.game-host__controls--hidden:not(:focus-within) {
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
 }
 
-.game-host__controls:hover,
-.game-host__controls:focus-within {
+/* The tap strip: transparent, the full width of the top edge. */
+.game-host__strip {
+  position: absolute;
+  z-index: 1;
+  top: env(safe-area-inset-top);
+  right: 0;
+  left: 0;
+  height: var(--game-strip);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A game that needs its top pixels starts below the strip. */
+.game-host--reserve-top .game-host__frame {
+  margin-top: var(--game-strip);
+}
+
+/* The rays: soft light fanning down from the tapped point, in the theme's accent. */
+.game-host__rays {
+  position: absolute;
+  z-index: 1;
+  top: env(safe-area-inset-top);
+  left: calc(var(--rays-x, 50%) - 180px);
+  width: 360px;
+  height: min(55vh, 420px);
+  background: repeating-conic-gradient(
+    from 120deg at 50% 0,
+    color-mix(in srgb, var(--color-accent) 55%, transparent) 0deg 5deg,
+    transparent 5deg 15deg
+  );
+  opacity: 0;
+  transform: scaleY(0.5);
+  transform-origin: 50% 0;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 50% 100% at 50% 0, #000 10%, transparent 72%);
+  transition:
+    opacity var(--duration-exit) var(--ease-in),
+    transform var(--duration-exit) var(--ease-in);
+}
+
+.game-host__rays::before {
+  position: absolute;
+  top: -40px;
+  left: calc(50% - 40px);
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 70%, transparent), transparent 70%);
+  content: '';
+}
+
+.game-host__rays--on {
   opacity: 1;
+  transform: scaleY(1);
+  transition:
+    opacity var(--duration-enter) var(--ease-out),
+    transform var(--duration-enter) var(--ease-out);
 }
 
 /* A compact pill, its target still 44 px tall. */

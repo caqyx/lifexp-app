@@ -787,7 +787,7 @@
     "or": "albo",
     "google": "Kontynuuj z Google",
     "noAccount": "Nie masz konta?",
-    "register": "Załóż je w obecnej wersji",
+    "register": "Załóż konto",
     "errors": {
       "fillAll": "Wypełnij wszystkie pola.",
       "emailFirst": "Wpisz adres e-mail powyżej, a wyślemy link do zmiany hasła.",
@@ -800,22 +800,52 @@
       "tooManyRequests": "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.",
       "network": "Brak połączenia z internetem.",
       "unknown": "Wystąpił błąd. Spróbuj ponownie.",
-      "signOutFailed": "Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie."
+      "signOutFailed": "Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie.",
+      "fillRequired": "Wypełnij wymagane pola.",
+      "weakPassword": "Hasło musi mieć minimum 6 znaków.",
+      "emailInUse": "Ten e-mail jest już zajęty.",
+      "invalidParentEmail": "Nieprawidłowy adres e-mail rodzica."
     },
     "verify": {
       "title": "Potwierdź adres e-mail",
-      "body": "Konto {{email}} czeka na potwierdzenie kodem z e-maila. Zrobisz to w obecnej wersji LifeXP, potem ta wersja otworzy się normalnie.",
-      "action": "Potwierdź e-mail"
+      "body": "Wysłaliśmy 6-cyfrowy kod na adres",
+      "code": "Kod z e-maila",
+      "submit": "Potwierdź",
+      "resend": "Wyślij ponownie",
+      "resendIn": "Wyślij ponownie ({{seconds}} s)",
+      "sending": "Wysyłamy kod…",
+      "sent": "Kod wysłany. Sprawdź skrzynkę (także spam).",
+      "sendFailed": "Nie udało się wysłać kodu. Kliknij „Wyślij ponownie”.",
+      "errors": {
+        "format": "Wpisz 6-cyfrowy kod.",
+        "expired": "Kod wygasł. Wyślij nowy.",
+        "locked": "Za dużo prób. Wyślij nowy kod.",
+        "wrong": "Nieprawidłowy kod. Pozostało prób: {{count}}.",
+        "saveFailed": "Błąd zapisu. Spróbuj ponownie."
+      }
     },
     "finishSetup": {
-      "title": "Dokończ zakładanie konta",
-      "body": "Konto nie ma jeszcze profilu. Obecna wersja LifeXP go założy, potem wrócisz tutaj.",
-      "action": "Dokończ w obecnej wersji"
+      "title": "Zakładamy konto",
+      "body": "Chwila, przygotowujemy Twój profil…",
+      "failed": "Nie udało się założyć profilu. Sprawdź połączenie i spróbuj ponownie.",
+      "retry": "Spróbuj ponownie"
     },
     "failed": {
       "title": "Nie udało się uruchomić LifeXP",
       "body": "Sprawdź połączenie z internetem i spróbuj ponownie.",
       "retry": "Spróbuj ponownie"
+    },
+    "haveAccount": "Masz już konto?",
+    "toLogin": "Zaloguj się",
+    "signup": {
+      "title": "Załóż konto",
+      "intro": "Zarabiaj punkty. Odbieraj nagrody.",
+      "name": "Imię",
+      "passwordHint": "Co najmniej 6 znaków.",
+      "parentEmail": "E-mail rodzica (opcjonalnie)",
+      "parentHint": "Potwierdzisz go później w Ustawieniach → Konto.",
+      "language": "Język",
+      "submit": "Utwórz konto"
     }
   },
   "comingSoon": {
@@ -1735,7 +1765,8 @@
     "loadFailed": "Nie udało się wczytać dzisiejszego czasu grania.",
     "notFound": "Nie ma takiej gry.",
     "back": "Wszystkie gry",
-    "fullscreen": "Pełny ekran"
+    "fullscreen": "Pełny ekran",
+    "exitLabel": "Zakończ grę"
   },
   "reader": {
     "library": {

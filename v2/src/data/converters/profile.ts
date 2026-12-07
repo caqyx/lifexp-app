@@ -5,13 +5,14 @@
 import type { DocumentData } from 'firebase/firestore';
 import { CHORES_CARD_DEFAULT, type ChoresCardSettings } from '@/domain/chores';
 import type { Profile } from '@/domain/profile';
+import { DEFAULT_PROFILE_NAME } from '@/domain/signup';
 import { pcBuildOrNull } from '@/domain/tasks';
 import { goalsFromData } from './goals';
 import { groszeFromZloty } from '@/lib/money';
 import { dayKeyOrNull, numberOr, numberOrNull } from './fields';
 
 /** v1's name for a profile without one (index.html, core.js). */
-export const DEFAULT_NAME = 'Użytkownik';
+export const DEFAULT_NAME = DEFAULT_PROFILE_NAME;
 
 export function profileFromData(data: DocumentData): Profile {
   const name = typeof data.name === 'string' && data.name.trim() !== '' ? data.name : DEFAULT_NAME;

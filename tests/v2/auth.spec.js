@@ -1,6 +1,6 @@
-// v2 login and boot gates (docs/v2/PLAN.md 9.1, stage 1e) on the Firebase
-// emulators: the same accounts and session as v1, v1's gate order, and nothing
-// written by v2 — whatever needs a write is handed over to v1.
+// v2 login and boot gates (docs/v2/PLAN.md 9.1, stages 1e and C1) on the Firebase
+// emulators: the same accounts and session as v1, v1's gate order, each gate answered
+// in v2 (sign-up and the e-mail code: tests/v2/signup.spec.js).
 const { auth, db, readyProfile, serveCdnFromNpm, signInToApp } = require('../support/emulator');
 const { test, expect, appUrl, signIn, openSignedIn } = require('../support/v2');
 
@@ -64,7 +64,7 @@ test.describe('login', () => {
     await page.goto(appUrl('#/money'));
     await expect(loginHeading(page)).toBeVisible();
     await expect(page).toHaveTitle('Zaloguj się · LifeXP');
-    await expect(page.getByRole('link', { name: 'Załóż je w obecnej wersji' })).toHaveAttribute('href', '../index.html');
+    await expect(page.getByRole('button', { name: 'Załóż konto' })).toBeVisible();
     const historyLength = await page.evaluate(() => history.length);
 
     await signIn(page, account);
@@ -141,15 +141,15 @@ test.describe('one session with v1', () => {
   });
 });
 
-test.describe('gates handed over to v1', () => {
-  test('an unverified e-mail goes to v1 verification, and v2 opens once the profile says verified', async ({ page }) => {
+test.describe('boot gates', () => {
+  test('an unverified e-mail gets the code screen, and v2 opens once the profile says verified', async ({ page }) => {
     const account = await createAccount({ verified: false, profile: { emailVerified: false } });
     await page.goto(appUrl('#/today'));
     await signIn(page, account);
 
     await expect(page.getByRole('heading', { name: 'Potwierdź adres e-mail' })).toBeVisible();
     await expect(page.getByText(account.email)).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Potwierdź e-mail' })).toHaveAttribute('href', '../verify.html');
+    await expect(page.getByLabel('Kod z e-maila')).toBeVisible();
 
     // What v1's verify.html writes after the code; the profile is watched live.
     await db.doc(`users/${account.uid}`).update({ emailVerified: true });
@@ -179,15 +179,20 @@ test.describe('gates handed over to v1', () => {
     });
   }
 
-  test('no profile document yet (first Google sign-in) goes to v1, which creates it', async ({ page }) => {
+  test('no profile document yet: v2 creates the one v1 core.js would, then asks the first-run questions', async ({ page }) => {
     const account = await createAccount({ profile: null });
     await page.goto(appUrl('#/today'));
     await signIn(page, account);
-    await expect(page.getByRole('heading', { name: 'Dokończ zakładanie konta' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Dokończ w obecnej wersji' })).toHaveAttribute('href', '../app.html');
+    await expect(page.getByRole('heading', { name: 'Jak chcesz korzystać z LifeXP?' })).toBeVisible();
+    const profile = (await db.doc(`users/${account.uid}`).get()).data();
+    expect(profile).toMatchObject({
+      name: 'Użytkownik',
+      email: account.email,
+      parentEmail: '',
+      emailVerified: true,
+      points: { total: 0, earnedAllTime: 0, spentAllTime: 0 },
+    });
     await page.getByRole('button', { name: 'Wyloguj' }).click();
     await expect(loginHeading(page)).toBeVisible();
-    // v1 creates the profile on its next start; v2 never writes one.
-    expect((await db.doc(`users/${account.uid}`).get()).exists).toBe(false);
   });
 });

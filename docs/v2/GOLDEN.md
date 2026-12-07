@@ -351,3 +351,23 @@ a v1 pokazuje notatkę zapisaną przez v2.
 | G16.9 | adresat raportu | każdy `parentEmail` przy `autoReport` | tylko potwierdzony (`parentEmailVerifiedAt`) | kod |
 
 Pełna lista różnic: PLAN.md 9.1, wiersz 6-1.
+
+## G17. Zakładanie konta i potwierdzenie e-maila
+
+`index.html` (`registerEmail`, `loginGoogle`, `createUserProfile`), `core.js` (`loadProfile`), `verify.html`.
+Domena v2: `domain/signup.ts` (testy `domain/signup.test.ts`), serwisy `services/auth.ts`, `services/email-verify.ts`.
+
+| # | Sytuacja | v1 | v2 | Status |
+|---|---|---|---|---|
+| G17.1 | rejestracja bez imienia, e-maila albo hasła | „Wypełnij wymagane pola.” | to samo | e2e |
+| G17.2 | hasło krótsze niż 6 znaków | „Hasło musi mieć minimum 6 znaków.” | to samo | e2e |
+| G17.3 | zajęty e-mail | „Ten email jest już zajęty.” | „Ten e-mail jest już zajęty.” | e2e |
+| G17.4 | profil nowego konta | `name`, `email`, `parentEmail` (z formularza albo `''`), `createdAt` ISO, `points` 0/0/0, `emailVerified` = Auth | to samo + `lang` (v1 dopisuje je przy pierwszym starcie) | e2e |
+| G17.5 | imię | `updateProfile(displayName)`; Google: nazwa z Google, bez niej „Użytkownik” | to samo | e2e |
+| G17.6 | konto bez profilu | `loadProfile` tworzy go z danych Auth (wyścig z `index.html`) | to samo, po zapisie rejestracji (bez wyścigu) | e2e, kod |
+| G17.7 | kod e-mail | 6 cyfr, w pamięci strony, 10 min, 5 prób, ponowna wysyłka po 30 s, EmailJS | to samo | kod, e2e |
+| G17.8 | zły kod | „Nieprawidłowy kod. Pozostało prób: N.”; po 5. „Za dużo prób. Wyślij nowy kod.” | to samo | kod, e2e |
+| G17.9 | dobry kod | `emailVerified: true` w profilu, przejście do aplikacji | to samo; potem tryb konta i moduły (4b-2) | e2e |
+| G17.10 | Google | bez kodu (Auth ma adres potwierdzony) | to samo | e2e |
+
+e2e = `tests/v2/signup.spec.js` (także: v1 startuje bez pytań na koncie założonym w v2).

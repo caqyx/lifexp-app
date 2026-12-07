@@ -113,19 +113,24 @@
   box-shadow: 0 0 0 2px rgba(6, 9, 14, 0.9);
 }
 
-/* ---- Inside LifeXP's game frame: room for its "Zakończ" button in the top-left corner ---- */
-html.lx-framed .topbar { left: calc(var(--hud-gap, 10px) + 112px); }
-html.lx-framed .start-panel { padding-top: 56px; }
+/* ---- Inside LifeXP's game frame: its top 28 px are LifeXP's tap strip (two taps there show
+   "Zakończ"); the top bar and everything under it start just below. The map keeps the whole screen. ---- */
+html.lx-framed { --panel-top: calc(var(--hud-gap, 10px) * 2 + var(--topbar-h, 56px) + 20px); }
+html.lx-framed .topbar { top: calc(var(--hud-gap, 10px) + 20px); }
+html.lx-framed .start-panel { padding-top: 30px; }
+@media (min-width: 901px) and (min-height: 501px) {
+  html.lx-framed .lx-island { top: calc(var(--hud-gap, 10px) + 20px + var(--topbar-h, 64px) + 8px); }
+}
 @media (max-width: 900px), (max-height: 500px) {
-  html.lx-framed .topbar { left: calc(6px + var(--sa-l, 0px) + 112px); }
-  html.lx-framed .start-hint { left: calc(8px + 112px); }
+  html.lx-framed { --tb-top: calc(max(6px, var(--sa-t, 0px)) + 24px); }
+  html.lx-framed .topbar { top: var(--tb-top); }
+  html.lx-framed .start-hint { top: calc(8px + 24px); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  html.lx-framed .start-panel { padding-top: calc(10px + var(--sa-t, 0px) + 24px); }
 }
 @media (orientation: portrait) and (max-width: 900px) {
-  /* Upright there is height to spare but little width: the top bar moves below the button instead. */
-  html.lx-framed { --tb-top: calc(max(6px, var(--sa-t, 0px)) + 48px); }
-  html.lx-framed .topbar { left: calc(6px + var(--sa-l, 0px)); }
   html.lx-framed .start-panel { padding-top: 12px; }
-  html.lx-framed .start-hint { top: calc(8px + 48px); left: calc(8px + var(--sa-l, 0px)); }
 }
 
 /* ---- Phone held sideways: more map. Lower top bar, thinner bottom bars, the log as an icon, zoom by pinch ---- */

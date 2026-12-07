@@ -2,9 +2,13 @@
 
 export type AuthErrorKey =
   | 'auth.errors.fillAll'
+  | 'auth.errors.fillRequired'
   | 'auth.errors.emailFirst'
   | 'auth.errors.userNotFound'
   | 'auth.errors.wrongPassword'
+  | 'auth.errors.weakPassword'
+  | 'auth.errors.emailInUse'
+  | 'auth.errors.invalidParentEmail'
   | 'auth.errors.invalidCredential'
   | 'auth.errors.invalidEmail'
   | 'auth.errors.popupClosed'
@@ -19,6 +23,8 @@ const BY_CODE: Record<string, AuthErrorKey> = {
   'auth/invalid-credential': 'auth.errors.invalidCredential',
   'auth/invalid-login-credentials': 'auth.errors.invalidCredential',
   'auth/invalid-email': 'auth.errors.invalidEmail',
+  'auth/email-already-in-use': 'auth.errors.emailInUse',
+  'auth/weak-password': 'auth.errors.weakPassword',
   'auth/popup-closed-by-user': 'auth.errors.popupClosed',
   'auth/cancelled-popup-request': 'auth.errors.popupClosed',
   'auth/popup-blocked': 'auth.errors.popupBlocked',
