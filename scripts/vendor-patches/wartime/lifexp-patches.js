@@ -26,7 +26,7 @@
 
   var P = WT.lifexpPatches = { missionsLive: true, eventsLive: true };
 
-  // Inside LifeXP's game frame: its "Zakończ" button floats in the top-left corner, the CSS makes room.
+  // Inside LifeXP's game frame: its top edge is LifeXP's tap strip (two taps show "Zakończ"), the CSS makes room.
   try { if (root.document && root.top !== root.self) root.document.documentElement.classList.add('lx-framed'); } catch (e) { /* not framed */ }
 
   // ===========================================================================

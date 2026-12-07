@@ -60,6 +60,24 @@ async function hostMounted(host) {
   await expect(host.locator('iframe')).toBeFocused();
 }
 
+/**
+ * The way out of a game (wt-exit): nothing shows over the game until two taps on the strip along
+ * the top edge — the first lights the rays, the second shows "Zakończ".
+ */
+async function revealExit(page) {
+  const strip = page.locator('.game-host__strip');
+  const { width } = await strip.boundingBox();
+  await strip.click({ position: { x: width / 2, y: 10 } });
+  await strip.click({ position: { x: width / 2, y: 10 } });
+  await expect(page.locator('.game-host__controls')).not.toHaveClass(/game-host__controls--hidden/);
+}
+
+/** Leaves the game the way a player does: two taps at the top, then "Zakończ". */
+async function exitGame(page) {
+  await revealExit(page);
+  await page.getByRole('button', { name: 'Zakończ' }).click();
+}
+
 async function openGame(page, account) {
   await serveTestGame(page);
   await page.clock.install();
@@ -69,6 +87,74 @@ async function openGame(page, account) {
   await expect(host.frameLocator('iframe').locator('#state')).toHaveText('record 1');
   return host;
 }
+
+// The way out (wt-exit): hidden while playing; two taps on the strip along the top edge.
+for (const [profile, use] of [
+  ['Pixel 7 upright', { viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true }],
+  ['Pixel 7 sideways', { viewport: { width: 915, height: 412 }, isMobile: true, hasTouch: true }],
+  ['desktop', { viewport: { width: 1280, height: 800 } }],
+]) {
+  test.describe(`the way out, ${profile}`, () => {
+    test.use(use);
+
+    test('hidden at start; one tap lights the rays only; a second shows Zakończ, which hides again and leads back', async ({ page, account }) => {
+      const host = await openGame(page, account);
+      await host.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+      const controls = host.locator('.game-host__controls');
+      const exit = host.getByRole('button', { name: 'Zakończ' });
+      const rays = host.locator('.game-host__rays');
+      await expect(controls).toHaveClass(/game-host__controls--hidden/);
+      await expect(controls).toHaveCSS('opacity', '0');
+      // still there for keyboards and screen readers, by its full name
+      await expect(host.getByRole('button', { name: 'Zakończ grę' })).toHaveCount(1);
+
+      // One (stray) tap: rays from where it landed, no way out yet.
+      const strip = host.locator('.game-host__strip');
+      const stripBox = await strip.boundingBox();
+      expect(stripBox.height).toBeLessThanOrEqual(32);
+      expect(stripBox.width).toBeCloseTo(use.viewport.width, 0);
+      await strip.click({ position: { x: 200, y: 12 } });
+      await expect(rays).toHaveClass(/game-host__rays--on/);
+      await expect(controls).toHaveClass(/game-host__controls--hidden/);
+      // The rays fade and the next tap starts over.
+      await page.clock.fastForward(1600);
+      await expect(rays).not.toHaveClass(/game-host__rays--on/);
+      await strip.click({ position: { x: 200, y: 12 } });
+      await expect(controls).toHaveClass(/game-host__controls--hidden/);
+
+      // A second tap while they shine: Zakończ, for a few seconds.
+      await strip.click({ position: { x: 210, y: 12 } });
+      await expect(controls).not.toHaveClass(/game-host__controls--hidden/);
+      await expect(controls).toHaveCSS('opacity', '1');
+      await page.clock.fastForward(4100);
+      await expect(controls).toHaveClass(/game-host__controls--hidden/);
+
+      // Esc shows it too, also when the keys go to the game.
+      await host.locator('iframe').focus();
+      await page.keyboard.press('Escape');
+      await expect(controls).not.toHaveClass(/game-host__controls--hidden/);
+      await exit.click();
+      await expect(page).toHaveURL(/#\/games$/);
+    });
+  });
+}
+
+test.describe('the way out with reduced motion', () => {
+  test.use({ viewport: { width: 915, height: 412 }, isMobile: true, hasTouch: true });
+
+  test('the rays show and go without movement; Zakończ still comes', async ({ page, account }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const host = await openGame(page, account);
+    const rays = host.locator('.game-host__rays');
+    await host.locator('.game-host__strip').click({ position: { x: 300, y: 10 } });
+    await expect(rays).toHaveClass(/game-host__rays--on/);
+    // no movement: shown at once, no transition left to run
+    expect(await rays.evaluate((el) => getComputedStyle(el).transitionDuration)).toMatch(/^0s(, 0s)*$/);
+    await expect(rays).toHaveCSS('opacity', '1');
+    await host.locator('.game-host__strip').click({ position: { x: 300, y: 10 } });
+    await expect(host.locator('.game-host__controls')).toHaveCSS('opacity', '1');
+  });
+});
 
 test.describe('on a phone', () => {
   test.use({ viewport: PHONE });
@@ -100,11 +186,12 @@ test.describe('on a phone', () => {
     await expect(page).toHaveURL(/#\/games$/);
   });
 
-  test('the game has the whole screen: Zakończ floats small in the corner and leads back; Pełny ekran goes full screen where the browser can', async ({ page, account }) => {
+  test('the game has the whole screen; Zakończ is hidden until two taps at the top, then small in the corner and leads back; Pełny ekran goes full screen where the browser can', async ({ page, account }) => {
     const host = await openGame(page, account);
     await host.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     // No bar or rail: the frame is the whole host.
     expect(await host.locator('iframe').boundingBox()).toMatchObject({ x: 0, y: 0, width: PHONE.width, height: PHONE.height });
+    await revealExit(page);
     const exit = host.getByRole('button', { name: 'Zakończ' });
     const box = await exit.boundingBox();
     expect(PHONE.width - (box.x + box.width)).toBeLessThan(12); // top-right by default (GameDef.exitCorner)
@@ -119,6 +206,7 @@ test.describe('on a phone', () => {
     } else {
       await expect(full).toHaveCount(0); // unsupported (iPhone): not offered
     }
+    await revealExit(page);
     await exit.click();
     await expect(page).toHaveURL(/#\/games$/);
     await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
@@ -145,7 +233,7 @@ test.describe('on a phone', () => {
     expect(await page.evaluate((k) => localStorage.getItem(k), PENDING_KEY)).toBeNull();
     await page.clock.fastForward('00:40');
 
-    await host.getByRole('button', { name: 'Zakończ' }).click();
+    await exitGame(page);
     await expect(page).toHaveURL(/#\/games$/);
     await expect(page.getByText('Zapisano 3 min grania.')).toBeVisible();
 
@@ -164,7 +252,7 @@ test.describe('on a phone', () => {
   test('a session under 30 seconds writes nothing', async ({ page, account }) => {
     const host = await openGame(page, account);
     await page.clock.fastForward('00:20');
-    await host.getByRole('button', { name: 'Zakończ' }).click();
+    await exitGame(page);
     await expect(page).toHaveURL(/#\/games$/);
     await expect(page.getByText('Dziś jeszcze nie grano').first()).toBeVisible();
     expect(await gamingState(account.uid)).toMatchObject({ sessions: [], days: {} });
@@ -246,7 +334,7 @@ test.describe('v1 on a desktop', () => {
     // v2 plays the test game for 2 minutes.
     await openGame(page, account);
     await page.clock.fastForward('02:00');
-    await page.getByRole('button', { name: 'Zakończ' }).click();
+    await exitGame(page);
     await expect.poll(async () => (await gamingState(account.uid)).sessions.length).toBe(1);
     const v2Session = (await gamingState(account.uid)).sessions[0];
 
@@ -344,7 +432,7 @@ const RUSH_MODES = { 'Wave Rush': 'wave-rush', 'Ship Rush': 'ship-rush', 'Flip R
 
 async function endAndExpectSession(page, account, name) {
   await page.clock.fastForward('01:00');
-  await page.getByRole('button', { name: 'Zakończ' }).click();
+  await exitGame(page);
   await expect(page).toHaveURL(/#\/games$/);
   await expect.poll(async () => (await gamingState(account.uid)).sessions.map((s) => s.game)).toEqual([name]);
 }
@@ -497,13 +585,14 @@ test.describe('Wartime', () => {
         await game.locator('#btn-start').tap();
         await expect(game.locator('#topbar')).toBeVisible({ timeout: 30000 });
         await game.locator('#tut-skip').tap();
-        // No rail: the game has the whole width and height; Zakończ floats over its corner without hiding the country.
+        // No rail: the game has the whole width and height; its top bar starts below LifeXP's tap strip (wt-exit).
         const frameBox = await host.locator('iframe').boundingBox();
         expect(frameBox).toMatchObject({ x: 0, y: 0, width: viewport.width, height: viewport.height });
-        const exitBox = await host.getByRole('button', { name: 'Zakończ' }).boundingBox();
-        const countryBox = await game.locator('#tb-country').boundingBox();
-        const apart = countryBox.x >= exitBox.x + exitBox.width - 1 || countryBox.y >= exitBox.y + exitBox.height - 1;
-        expect(apart, 'Zakończ next to or above the country, not over it').toBe(true);
+        const stripBox = await host.locator('.game-host__strip').boundingBox();
+        for (const id of ['#tb-country', '#btn-endturn']) {
+          const b = await game.locator(id).boundingBox();
+          expect(b.y, id).toBeGreaterThanOrEqual(stripBox.y + stripBox.height - 1);
+        }
         const frame = page.frames().find((f) => f.url().includes('/games/wartime/'));
         await page.waitForTimeout(1600); // past the last tap: what follows is news, not an answer to a tap
 
