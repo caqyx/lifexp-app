@@ -194,6 +194,8 @@ test.describe('v1 reads what v2 created', () => {
     await page.goto(appUrl('#/signup'));
     await fillSignUp(page, { name: 'Ola z v2', email });
     await expect(heading(page, 'Potwierdź adres e-mail')).toBeVisible({ timeout: 15000 });
+    // The code goes out as the screen opens; wait for it before reading it.
+    await expect.poll(() => sent.length).toBe(1);
     await page.getByLabel('Kod z e-maila').fill(sent[0].template_params.code);
     await page.getByRole('button', { name: 'Potwierdź' }).click();
     await answerFirstRun(page);
