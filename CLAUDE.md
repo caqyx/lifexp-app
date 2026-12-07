@@ -1,16 +1,18 @@
 # LifeXP — wskazówki dla asystentów AI
 
-LifeXP to PWA do zdobywania punktów za produktywność i obowiązki. Trwa przebudowa na v2 metodą strangler:
-v2 powstaje obok v1, na tych samych danych. Pełny plan i decyzje: `docs/v2/PLAN.md` (stan: sekcja 9.1).
+LifeXP to PWA do zdobywania punktów za produktywność i obowiązki. Od cutoveru (PLAN.md 9.1, C3) v2 jest główną
+wersją w katalogu głównym strony, a v1 zostaje pod `/v1/` jako zapasowa, na tych samych danych. Pełny plan
+i decyzje: `docs/v2/PLAN.md` (stan: sekcja 9.1).
 
 ## Mapa repo
 
 | Ścieżka | Co to |
 |---|---|
-| katalog główny (`*.html`, `*.js`, `style.css`, `sw.js`) | **v1 — produkcja.** Vanilla ES modules, Firebase SDK 10.12.0 z CDN, bez build stepu |
-| `v2/` | **v2 w budowie.** Vite + TypeScript strict + Preact; publikowane pod `/v2/` |
-| `functions/` | Nowy backend (Cloud Functions, codebase `lifexp-v2`), na razie pusty szkielet |
-| `tests/` | Playwright: v1 (`app`, `fps-gameplay`), v1 na emulatorach Firebase (`emulator`), v2 na emulatorach (`v2`) |
+| `v2/` | **v2 — produkcja**, w katalogu głównym strony (`/`, jej `sw.js` i `manifest.json`). Vite + TypeScript strict + Preact |
+| `v1/` | **v1 — wersja zapasowa** pod `/v1/` (własny `sw.js`, scope `/v1/`). Vanilla ES modules, Firebase SDK 10.12.0 z CDN, bez build stepu |
+| `site/` | Stare adresy v1 w katalogu głównym (`app.html`, `verify.html`, `parent.html`, `fps.html`) jako przekierowania do v2 i wycofane `/v2/` |
+| `functions/` | Nowy backend (Cloud Functions, codebase `lifexp-v2`) |
+| `tests/` | Playwright: v1 pod `/v1/` (`app`, `fps-gameplay`), v1 na emulatorach Firebase (`emulator`), v2 na emulatorach (`v2`). Serwer testowy (`tests/support/static-server.js`) układa pliki jak strona na Pages |
 | `scripts/` | Skrypty Node: składanie strony, inwentaryzacja danych, stare skrypty push/raportu |
 | `docs/v2/` | Plan, benchmark UI (`RESEARCH.md`), zachowania v1 (`GOLDEN.md`), dane (`INVENTORY.md`), backup |
 
@@ -24,10 +26,10 @@ npm run build --prefix v2     # v2: build do v2/dist
 npm run gen:exus-schema --prefix v2  # po zmianie rejestru albo kontekstu Ex-us: schema.gen.json i fixture kontekstu w functions/ (check v2 pilnuje aktualności)
 npm run test:v2               # v2: build + testy w przeglądarce na emulatorach (logowanie, powłoka; Java 21)
                               #   (też emulator Functions: exusTurn z fałszywym modelem, tests/v2/exus-ai.spec.js)
-node scripts/build-site.js    # składa stronę Pages (v1 + v2/dist) w _site i sprawdza pliki v1
+node scripts/build-site.js    # składa stronę Pages (v2/dist w /, site/, v1 w /v1/) w _site i sprawdza pliki
 ```
 
-Deploy: workflow „Deploy” na każdy push do `main` (v1 w katalogu głównym bez zmian, v2 pod `/v2/`).
+Deploy: workflow „Deploy” na każdy push do `main` (v2 w katalogu głównym, v1 bez zmian pod `/v1/`).
 
 ## Zasady nienaruszalne
 
@@ -39,14 +41,15 @@ Deploy: workflow „Deploy” na każdy push do `main` (v1 w katalogu głównym 
   stare funkcje, na których działa v1.
 - Nie wyłączaj, nie pomijaj i nie oznaczaj jako „skip” testów, żeby CI przeszło.
 
-## v1 (katalog główny)
+## v1 (`v1/`, pod `/v1/`)
 
-- Zmiana pliku z listy `STATIC`/`HTML` w `sw.js` → podbij `CACHE` w `sw.js`, inaczej telefony dostaną stary plik.
+- Zmiana pliku z listy `STATIC`/`HTML` w `v1/sw.js` → podbij `CACHE` (`lifexp-v1-shell-*`), inaczej telefony dostaną
+  stary plik. v1 kasuje tylko swoje `lifexp-v1-shell-*`; `lifexp-shell-*` (v1 sprzed cutoveru) kasuje SW v2.
 - Nowy `sw.js` nie przejmuje stron sam (bez `skipWaiting` w `install`): strony pokazują pasek „Dostępna nowa wersja
   LifeXP — Odśwież” (`update-banner.js`), a SW przejmuje dopiero na wiadomość `SKIP_WAITING` po dotknięciu.
-- Nowy plik, którego v1 używa, musi przejść przez `scripts/build-site.js` (lista `EXCLUDE` to narzędzia, nie aplikacja).
+- `scripts/build-site.js` kopiuje cały `v1/` i sprawdza, że v1 ma każdy plik, którego używa (lista SW, src/href, importy).
 - Testy są hermetyczne (`tests/support/hermetic.js`): żadnego ruchu poza localhost.
-- „FPS gameplay” (~8 min, `.github/workflows/fps.yml`) CI uruchamia tylko przy zmianie `fps.html`, jego specu,
+- „FPS gameplay” (~8 min, `.github/workflows/fps.yml`) CI uruchamia tylko przy zmianie `v1/fps.html`, jego specu,
   `playwright.config.js` albo zależności; ręcznie z zakładki Actions. Szybkie testy `fps.html` są w jobie „App”.
 - `?emulator=1` na localhost podłącza v1 do emulatorów (`firebase-config.js`); na produkcji jest nieaktywne.
 
@@ -72,8 +75,14 @@ ui (design system) i i18n nie znają domeny ani danych
   leniwie; ta sama sesja logowania co v1. `?emulator=1` na localhost działa jak w v1 (`lib/emulator.ts`).
 - Testy przeglądarkowe v2 logują się na emulatorach (`tests/support/v2.js`: fixture `account`, `openSignedIn`).
   Service Worker jest w nich zablokowany, poza `tests/v2/offline.spec.js`.
-- Service Worker v2: `src/sw.ts` (Workbox, scope `/v2/`, cache `lifexp-v2-*`), rejestracja w `app/pwa.ts`, manifest
-  w `vite.config.ts`. v1 `sw.js` może kasować tylko `lifexp-shell-*`.
+- Service Worker v2: `src/sw.ts` (Workbox, scope = katalog główny strony, cache `lifexp-v2-*`), rejestracja w
+  `app/pwa.ts`, manifest `manifest.json` w `vite.config.ts` (ten sam adres i `start_url` co manifest v1, więc
+  zainstalowane PWA v1 przechodzą na v2). Nawigacje pod `/v1/` i `/v2/` zostawia innym; kasuje `lifexp-shell-*`.
+- Push w v2: Ustawienia → Powiadomienia (`data/messaging.ts`): token FCM na SW strony, zapis w `fcmTokens` jak v1.
+- Dni `dailyLog` (M4, PLAN.md 5.4): `dayKey(date, profile.dayKeyMode)` dla nowych wpisów, `entryDayKey` dla istniejących
+  (przed `migrations.M4` UTC). Nie używaj `utcDayKey` dla `dailyLog`.
+- Testy v2 otwierają aplikację w katalogu głównym (`appUrl` w `tests/support/v2.js`); „Co nowego” jest w nich
+  pominięte, chyba że spec ustawi `showWelcome: true`.
 - Aktualizacja v2: nowy SW czeka; `app/update.ts` pokazuje pasek „Dostępna nowa wersja LifeXP” (`UpdateBanner`) albo,
   gdy strona już działa na wdrożonym buildzie, każe mu przejąć po cichu. Przeładowanie tylko po dotknięciu „Odśwież”.
   Testy wdrożenia: `tests/support/deploy.js` (ciasteczko, z którym serwer testowy oddaje zmieniony `sw.js`).

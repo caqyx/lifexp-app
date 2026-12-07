@@ -5,6 +5,7 @@
 import type { ChoresCardSettings } from './chores';
 import type { Goal } from './goals';
 import type { PcBuild } from './tasks';
+import type { DayKeyMode } from '../lib/dates';
 
 export type Language = 'pl' | 'en';
 
@@ -69,6 +70,12 @@ export interface Profile {
   achievements: readonly string[];
   /** ISO time of the day's bug report (v1 lastBugReportAt); null = never. */
   lastBugReportAt: string | null;
+  /** v1 notifHours: hours (Warsaw clock) for push reminders, in the order added; [] = none. */
+  notifHours: readonly number[];
+  /** M4: which day new dailyLog entries go under ('utc' until the migration, as v1). */
+  dayKeyMode: DayKeyMode;
+  /** M4: when the migration ran (users.migrations.M4); entries before it are on UTC days. */
+  localDaysSince: Date | null;
 }
 
 /** users.points — v1 keeps all three in step. */

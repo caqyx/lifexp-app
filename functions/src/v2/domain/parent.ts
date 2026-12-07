@@ -10,7 +10,7 @@
 // Transactions (moneyTransactions) are not part of the parent's summary: v1's
 // parent.html does not show them and the Firestore rules give them to the owner
 // only. The weekly report runs on the server and has them, like v1's script.
-import { utcDayKey, weekOf, zonedDayKey } from '../lib/dates';
+import { dayKey, entryDayKey, weekOf, zonedDayKey } from '../lib/dates';
 import { activityName, type Activity, type DayLog } from './activity';
 import { choresRate, payoutHistory, unpaidChores, type ChoreEntry, type ChorePayout } from './chores';
 import { goalProgress, type Goal, type GoalProgress } from './goals';
@@ -50,7 +50,9 @@ export interface Purchase {
 export type ParentProfile = Pick<
   Profile,
   'name' | 'points' | 'rateGeneral' | 'rateChores' | 'streakFreezeLastUsed' | 'goals'
->;
+> &
+  /** M4 (the child's): missing = v1's UTC days. */
+  Partial<Pick<Profile, 'dayKeyMode' | 'localDaysSince'>>;
 
 /** Everything about one child, as the converters read it. */
 export interface ParentInput {
@@ -131,10 +133,14 @@ function goalRows(goals: readonly Goal[], pointsTotal: number): GoalRow[] {
   return goals.map((goal) => ({ goal, progress: goalProgress(goal, pointsTotal) }));
 }
 
-/** The parent's view of one child on `now` (days are UTC days, as everywhere dailyLog is read, G13). */
+/**
+ * The parent's view of one child on `now`. Days are the child's dailyLog days (G13): UTC
+ * days, or after the child's M4 migration local days (the parent's device's, as v2 shows them).
+ */
 export function parentSummary(input: ParentInput, now: Date): ParentSummary {
   const { profile } = input;
-  const today = utcDayKey(now);
+  const mode = profile.dayKeyMode ?? 'utc';
+  const today = dayKey(now, mode);
   const rate = generalRate(profile.rateGeneral.zloty, profile.rateGeneral.points);
   const week = statsWeeks(input.days, today).thisWeek;
   const weekStart = week[0]?.key ?? today;
@@ -143,7 +149,7 @@ export function parentSummary(input: ParentInput, now: Date): ParentSummary {
 
   const recent = newestFirst(input.activities);
   const inWeek = recent.filter((a) => {
-    const day = utcDayKey(a.at);
+    const day = entryDayKey(a.at, mode, profile.localDaysSince ?? null);
     return day >= weekStart && day <= today;
   });
 
