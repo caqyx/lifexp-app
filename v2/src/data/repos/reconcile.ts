@@ -3,7 +3,7 @@
 // device made. Reads only.
 import { collection, doc, getDocFromServer, getDocsFromServer } from 'firebase/firestore';
 import type { ReconcileInput } from '@/domain/reconcile';
-import { utcDayKey } from '@/lib/dates';
+import { entryDayKey } from '@/lib/dates';
 import { activityFromData } from '../converters/activity';
 import { chorePayoutFromData } from '../converters/chores';
 import { numberOr } from '../converters/fields';
@@ -30,7 +30,7 @@ export async function readReconcileInput(uid: string): Promise<ReconcileInput> {
     // An entry without a usable timestamp still counts towards the totals, on no day.
     activities: activities.docs.map((d) => {
       const activity = activityFromData(d.id, d.data());
-      return { points: numberOr(d.data().points), day: activity ? utcDayKey(activity.at) : null };
+      return { points: numberOr(d.data().points), day: activity ? entryDayKey(activity.at, profile.dayKeyMode, profile.localDaysSince) : null };
     }),
     dayLogs: new Map(dayLogs.docs.map((d) => [d.id, numberOr(d.data().pointsEarned)])),
     transactions: txs.docs.map((d) => moneyTxFromData(d.id, d.data())),

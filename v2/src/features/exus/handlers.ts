@@ -10,7 +10,7 @@ import { isModuleOn } from '@/domain/modules';
 import type { Profile } from '@/domain/profile';
 import { TASKS_MAX, TASK_TEXT_MAX, type TaskSize } from '@/domain/tasks';
 import { locale, t } from '@/i18n';
-import { formatDayMonth, utcDayKey } from '@/lib/dates';
+import { dayKey, formatDayMonth } from '@/lib/dates';
 import type { Navigate } from '@/lib/route-match';
 import { formatInteger } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
@@ -76,7 +76,7 @@ function helpText(commands: readonly CommandSpec[], about: string | undefined): 
 
 function summary({ profile, today }: HandlerContext): string {
   const lang = locale();
-  const earned = todaySources.value.days?.get(utcDayKey(new Date()))?.pointsEarned ?? 0;
+  const earned = todaySources.value.days?.get(dayKey(new Date(), profile.dayKeyMode))?.pointsEarned ?? 0;
   const lines = [
     t('exus.today.points', {
       total: formatInteger(profile.points.total, lang),

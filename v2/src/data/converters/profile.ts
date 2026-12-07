@@ -58,7 +58,14 @@ export function profileFromData(data: DocumentData): Profile {
     notifHours: notifHoursFromData(data.notifHours),
     // New in v2 (M4): missing means v1's UTC days.
     dayKeyMode: data.dayKeyMode === 'local' ? 'local' : 'utc',
+    localDaysSince: isoDateOrNull(typeof data.migrations === 'object' && data.migrations !== null ? data.migrations.M4 : null),
   };
+}
+
+function isoDateOrNull(value: unknown): Date | null {
+  if (typeof value !== 'string') return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function nonEmptyString(value: unknown): string | null {

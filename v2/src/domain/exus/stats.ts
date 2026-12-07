@@ -1,6 +1,6 @@
 // "/statystyki", the pure part (docs/v2/PLAN.md 6.5): the same numbers as the Stats
 // screen (G14), for 7 or 30 UTC days ending today.
-import { addDays, utcDayKey } from '@/lib/dates';
+import { addDays, entryDayKey, type DayKeyMode } from '@/lib/dates';
 import type { Activity, DayLog } from '../activity';
 import { TOP_SAMPLE, topActivities, type TopActivity } from '../stats';
 import { oneOf } from './recognizers';
@@ -31,9 +31,17 @@ export interface PeriodStats {
 
 /**
  * `days` are the day logs, `latest` the newest TOP_SAMPLE activities (what the screen's
- * "most frequent" reads). The period is `period` UTC days ending on `today` (G13).
+ * "most frequent" reads). The period is `period` days ending on `today` (G13): UTC days,
+ * or local ones after M4 (`mode`, the profile's).
  */
-export function periodStats(days: ReadonlyMap<string, DayLog>, latest: readonly Activity[], today: string, period: StatsPeriod): PeriodStats {
+export function periodStats(
+  days: ReadonlyMap<string, DayLog>,
+  latest: readonly Activity[],
+  today: string,
+  period: StatsPeriod,
+  mode: DayKeyMode = 'utc',
+  localSince: Date | null = null,
+): PeriodStats {
   const from = addDays(today, 1 - period);
   let points = 0;
   let gamingMinutes = 0;
@@ -42,8 +50,9 @@ export function periodStats(days: ReadonlyMap<string, DayLog>, latest: readonly 
     points += log?.pointsEarned ?? 0;
     gamingMinutes += log?.gamingMinutes ?? 0;
   }
-  const within = latest.filter((a) => utcDayKey(a.at) >= from && utcDayKey(a.at) <= today);
-  const oldest = latest.reduce<string | null>((min, a) => (min === null || utcDayKey(a.at) < min ? utcDayKey(a.at) : min), null);
+  const day = (a: Activity) => entryDayKey(a.at, mode, localSince);
+  const within = latest.filter((a) => day(a) >= from && day(a) <= today);
+  const oldest = latest.reduce<string | null>((min, a) => (min === null || day(a) < min ? day(a) : min), null);
   return {
     points,
     gamingMinutes,

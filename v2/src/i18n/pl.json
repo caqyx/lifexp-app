@@ -1122,7 +1122,7 @@
     "daysOff_other": "{{count}} dni się nie zgadza",
     "checkOk": "Zgadza się",
     "daysTitle": "Dni, które się nie zgadzają",
-    "daysNote": "Dni liczone według czasu UTC, jak w obecnej wersji.",
+    "daysNote": "Dni do zmiany na czas lokalny liczone według UTC, jak w poprzedniej wersji; potem według czasu na urządzeniu.",
     "dayMeta": "Aktywności {{expected}} · zapis dnia {{actual}}",
     "daysShown": "Widać {{shown}} najnowszych z {{all}}.",
     "balanceTitle": "Skąd saldo z historii",

@@ -68,6 +68,7 @@ describe('profile converter', () => {
       lastBugReportAt: null,
       notifHours: [],
       dayKeyMode: 'utc',
+      localDaysSince: null,
     });
   });
 
@@ -142,6 +143,7 @@ describe('profile converter', () => {
       lastBugReportAt: null,
       notifHours: [],
       dayKeyMode: 'utc',
+      localDaysSince: null,
     });
   });
 });

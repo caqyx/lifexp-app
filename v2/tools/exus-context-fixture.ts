@@ -48,6 +48,7 @@ const profile: Profile = {
   lastBugReportAt: null,
   notifHours: [],
   dayKeyMode: 'utc',
+  localDaysSince: null,
 };
 
 const task = (id: string, text: string, dueDate: string, size: Task['size'] = 'M'): Task => ({

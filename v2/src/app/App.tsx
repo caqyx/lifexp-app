@@ -137,6 +137,16 @@ export function App() {
     if (unknown || off) navigate(DEFAULT_PATH, { replace: true });
   }, [unknown, off]);
 
+  // M4 (local days) for an account that has not had it yet (PLAN.md 5.4, C3).
+  const readyProfile = gate.kind === 'ready' ? gate.profile : null;
+  const readyUid = gate.kind === 'ready' ? gate.user.uid : null;
+  useEffect(() => {
+    // Loaded on demand: it needs Firestore, which stays out of the first chunk (PERF.md).
+    if (readyUid && readyProfile) {
+      void import('@/services/migrations').then(({ runStartupMigrations }) => runStartupMigrations(readyUid, readyProfile)).catch(() => undefined);
+    }
+  }, [readyUid, readyProfile?.dayKeyMode]);
+
   // "Co nowego" (C3): the first time v2 opens for this account on this device, before the app.
   // Read before the first frame of the app, so the shell never flashes under it.
   const [, setWelcomeDone] = useState(0);

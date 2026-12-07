@@ -72,6 +72,8 @@ export interface Profile {
   notifHours: readonly number[];
   /** M4: which day new dailyLog entries go under ('utc' until the migration, as v1). */
   dayKeyMode: DayKeyMode;
+  /** M4: when the migration ran (users.migrations.M4); entries before it are on UTC days. */
+  localDaysSince: Date | null;
 }
 
 /** users.points — v1 keeps all three in step. */

@@ -33,6 +33,7 @@ const ready: Profile = {
   lastBugReportAt: null,
   notifHours: [],
   dayKeyMode: 'utc',
+  localDaysSince: null,
 };
 
 const signedIn = (profile: ProfileState, u: SessionUser = user) => sessionGate({ status: 'signedIn', user: u, profile });

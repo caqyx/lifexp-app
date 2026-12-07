@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import {
   addDays,
+  dayKey,
+  entryDayKey,
   addMonths,
   clockValue,
   daysInMonth,
@@ -143,5 +145,17 @@ describe('calendar helpers', () => {
     test('a time skipped by the spring change moves on to the next valid one', () => {
       expect(localInstant('2026-03-29', 2 * 60 + 30).getHours()).toBe(3);
     });
+  });
+});
+
+describe('M4 day keys', () => {
+  const late = new Date('2026-12-03T23:30:00Z');
+  test('a utc account keeps v1 UTC days; a local one counts from when the migration ran', () => {
+    expect(dayKey(late, 'utc')).toBe('2026-12-03');
+    expect(dayKey(late, 'local')).toBe(localDayKey(late));
+    expect(entryDayKey(late, 'utc', null)).toBe('2026-12-03');
+    expect(entryDayKey(late, 'local', new Date('2026-12-04T00:00:00Z'))).toBe('2026-12-03');
+    expect(entryDayKey(late, 'local', new Date('2026-12-01T00:00:00Z'))).toBe(localDayKey(late));
+    expect(entryDayKey(late, 'local', null)).toBe(localDayKey(late));
   });
 });

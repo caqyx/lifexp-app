@@ -134,6 +134,20 @@ export function setNotifHours(uid: string, hours: readonly number[]): Promise<vo
   return updateDoc(doc(db, 'users', uid), { notifHours: [...hours] });
 }
 
+/**
+ * M4 (PLAN.md 5.4): local days from now on, with its marker, in one transaction on the
+ * server's profile, so two tabs record it once. Resolves to whether this call wrote.
+ */
+export function switchToLocalDays(uid: string, now: Date): Promise<boolean> {
+  const ref = doc(db, 'users', uid);
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists() || snap.data().dayKeyMode === 'local') return false;
+    tx.update(ref, { dayKeyMode: 'local', 'migrations.M4': now.toISOString() });
+    return true;
+  });
+}
+
 /** v1 toggleAutoReport(). */
 export function setAutoReport(uid: string, on: boolean): Promise<void> {
   return updateDoc(doc(db, 'users', uid), { autoReport: on });

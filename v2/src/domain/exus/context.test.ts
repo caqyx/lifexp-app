@@ -64,6 +64,7 @@ const profile = (over: Partial<Profile> = {}): Profile => ({
   lastBugReportAt: null,
   notifHours: [],
   dayKeyMode: 'utc',
+  localDaysSince: null,
   ...over,
 });
 

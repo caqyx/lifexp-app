@@ -29,11 +29,17 @@ function simulatedDeploy(req, filePath, data) {
   return Buffer.concat([data, Buffer.from(`\n// test deploy ${deploy[1]}\n`)]);
 }
 
+// The site before the cutover, as a test of the migration sees it (tests/v2/cutover.spec.js):
+// with this cookie, v1 is served at the root again, as it was until stage C3.
+const OLD_SITE_COOKIE = /(?:^|;\s*)lifexp-test-site=v1-root(?:;|$)/;
+
 /** Where a URL path lives in the repo, in the order of the site's layout. */
-function resolve(urlPath) {
+function resolve(urlPath, req) {
   const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '').replace(/\/$/, '/index.html');
   if (rel.startsWith('v1/')) return path.join(ROOT, rel);
-  for (const base of [path.join(ROOT, 'v2', 'dist'), path.join(ROOT, 'site'), ROOT]) {
+  const oldSite = OLD_SITE_COOKIE.test(req.headers.cookie || '');
+  const bases = oldSite ? [path.join(ROOT, 'v1'), ROOT] : [path.join(ROOT, 'v2', 'dist'), path.join(ROOT, 'site'), ROOT];
+  for (const base of bases) {
     const candidate = path.join(base, rel);
     if (candidate.startsWith(base) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
   }
@@ -42,7 +48,7 @@ function resolve(urlPath) {
 
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent(req.url.split('?')[0]);
-  const filePath = resolve(urlPath);
+  const filePath = resolve(urlPath, req);
   if (!filePath.startsWith(ROOT)) { res.writeHead(403); res.end('forbidden'); return; }
   fs.readFile(filePath, (err, data) => {
     if (err) { res.writeHead(404); res.end('not found'); return; }

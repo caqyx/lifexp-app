@@ -16,6 +16,16 @@ export function dayKey(date: Date, mode: DayKeyMode): string {
   return mode === 'local' ? localDayKey(date) : utcDayKey(date);
 }
 
+/**
+ * The dailyLog day an entry made at `at` was counted under: after M4 (`localSince`, when
+ * the migration ran) the local day, before it the UTC day. Without a known moment every
+ * entry of a 'local' account counts as local.
+ */
+export function entryDayKey(at: Date, mode: DayKeyMode, localSince: Date | null): string {
+  if (mode === 'utc' || (localSince !== null && at < localSince)) return utcDayKey(at);
+  return localDayKey(at);
+}
+
 /** v1's `todayStr()`: the UTC calendar date. */
 export function utcDayKey(date: Date): string {
   return date.toISOString().slice(0, 10);

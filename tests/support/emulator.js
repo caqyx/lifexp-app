@@ -131,4 +131,4 @@ async function openApp(page) {
   await waitForApp(page);
 }
 
-module.exports = { PROJECT_ID, auth, db, serveCdnFromNpm, createUser, readyProfile, todayUtcKey, signInToApp, openApp };
+module.exports = { PROJECT_ID, auth, db, serveCdnFromNpm, createUser, readyProfile, todayUtcKey, signInToApp, openApp, skipWhatsNew, waitForApp };

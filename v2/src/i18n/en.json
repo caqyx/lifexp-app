@@ -1122,7 +1122,7 @@
     "daysOff_other": "{{count}} days do not match",
     "checkOk": "Matches",
     "daysTitle": "Days that do not match",
-    "daysNote": "Days are counted in UTC, as in the current version.",
+    "daysNote": "Days before the switch to local time are counted in UTC, as in the previous version; after it, by the device's clock.",
     "dayMeta": "Activities {{expected}} · day record {{actual}}",
     "daysShown": "Showing the newest {{shown}} of {{all}}.",
     "balanceTitle": "Where the balance from history comes from",

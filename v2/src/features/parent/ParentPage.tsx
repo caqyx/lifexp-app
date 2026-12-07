@@ -12,7 +12,7 @@ import { formatDuration, ActivityRow } from '@/features/shared/activity';
 import { weekBars } from '@/features/shared/charts';
 import { goalAmount } from '@/features/shared/goals';
 import { locale, t } from '@/i18n';
-import { formatDayMonth, formatShortDate, utcDayKey } from '@/lib/dates';
+import { dayKey, formatDayMonth, formatShortDate } from '@/lib/dates';
 import { formatInteger } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
 import { childData, findParentChildren, loadChildData, parentChildren, type ParentChild } from '@/stores/parent';
@@ -351,8 +351,9 @@ export default function ParentPage() {
   const data = childData.value;
   const input = child && data !== null && data.uid === child.uid ? data.input : undefined;
   const now = new Date();
-  const todayKey = utcDayKey(now);
   const summary = input && input !== 'error' ? parentSummary(input, now) : undefined;
+  // The child's days (M4: local after their migration).
+  const todayKey = dayKey(now, child?.profile.dayKeyMode ?? 'utc');
 
   return (
     <Page>
