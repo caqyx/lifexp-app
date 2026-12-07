@@ -121,7 +121,7 @@ test.describe('login', () => {
 });
 
 test.describe('one session with v1', () => {
-  // v1 registers sw.js with scope ./, which would also cover /v2/; not what this checks.
+  // Service Workers are not what this checks.
   test.use({ serviceWorkers: 'block' });
 
   test('logged in to v1 means logged in to v2, and logging out of v2 logs out of v1', async ({ page, context, account }) => {
@@ -136,8 +136,8 @@ test.describe('one session with v1', () => {
     await page.getByRole('button', { name: 'Wyloguj' }).click();
     await expect(loginHeading(page)).toBeVisible();
 
-    await page.goto('/app.html?emulator=1');
-    await page.waitForURL('**/index.html');
+    await page.goto('/v1/app.html?emulator=1');
+    await page.waitForURL('**/v1/index.html');
   });
 });
 

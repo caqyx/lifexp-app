@@ -5,7 +5,7 @@ import { LogOut, Sparkles, Undo2 } from 'lucide-preact';
 import { isModuleOn, type ModuleChoice } from '@/domain/modules';
 import { t } from '@/i18n';
 import { isParent } from '@/stores/parent';
-import { isPlainClick } from './links';
+import { isPlainClick, V1_APP } from './links';
 import { featureHref, featurePath, navSections, type FeatureDef, type ModuleId } from './registry';
 
 export interface Account {
@@ -49,7 +49,7 @@ export function NavMenu({ activeId, onSelect, account, modules, onSignOut }: Nav
   return (
     <div class="nav ui-stagger">
       <p class="nav__wordmark">
-        {t('app.name')} <span class="nav__beta">{t('app.beta')}</span>
+        {t('app.name')}
       </p>
       {isModuleOn('aichat', modules) && (
         <button
@@ -75,8 +75,8 @@ export function NavMenu({ activeId, onSelect, account, modules, onSignOut }: Nav
           </div>
         );
       })}
-      {/* v2 is in beta: the way back to v1 (app.html next to /v2/) stays in reach. */}
-      <a class="nav__classic" href="../app.html">
+      {/* The previous version (v1 under /v1/) stays in reach while it is kept as the fallback. */}
+      <a class="nav__classic" href={V1_APP}>
         <Undo2 class="nav__icon" aria-hidden="true" />
         {t('nav.classicApp')}
       </a>

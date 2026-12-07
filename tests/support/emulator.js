@@ -31,8 +31,8 @@ const auth = getAuth();
 
 const ROOT = path.join(__dirname, '..', '..');
 const NODE_MODULES = path.join(ROOT, 'node_modules');
-// "What's new" shows once per APP_VERSION (updates.js); tests mark it as seen.
-const APP_VERSION = fs.readFileSync(path.join(ROOT, 'updates.js'), 'utf8').match(/const APP_VERSION = '([^']+)'/)[1];
+// "What's new" shows once per APP_VERSION (v1/updates.js); tests mark it as seen.
+const APP_VERSION = fs.readFileSync(path.join(ROOT, 'v1', 'updates.js'), 'utf8').match(/const APP_VERSION = '([^']+)'/)[1];
 const FIREBASE_VERSION = require('firebase/package.json').version;
 
 function file(rel) {
@@ -114,7 +114,7 @@ async function waitForApp(page) {
 
 async function signInToApp(page, { email, password }) {
   await skipWhatsNew(page);
-  await page.goto('/index.html?emulator=1');
+  await page.goto('/v1/index.html?emulator=1');
   await page.fill('#login-email', email);
   await page.fill('#login-password', password);
   await Promise.all([
@@ -127,7 +127,7 @@ async function signInToApp(page, { email, password }) {
 /** v1's app for the session this page already has (v1 and v2 share the sign-in). */
 async function openApp(page) {
   await skipWhatsNew(page);
-  await page.goto('/app.html?emulator=1');
+  await page.goto('/v1/app.html?emulator=1');
   await waitForApp(page);
 }
 

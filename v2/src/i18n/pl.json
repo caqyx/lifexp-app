@@ -3,7 +3,6 @@
     "name": "LifeXP",
     "newVersion": "Dostępna nowa wersja LifeXP",
     "reload": "Odśwież",
-    "beta": "Beta",
     "later": "Później"
   },
   "nav": {
@@ -27,7 +26,7 @@
     "gallery": "Komponenty",
     "account": "Konto",
     "signOut": "Wyloguj",
-    "classicApp": "Wróć do starej wersji",
+    "classicApp": "Poprzednia wersja LifeXP",
     "tabBar": "Na skróty",
     "add": "Dodaj",
     "parent": "Rodzic",
@@ -497,7 +496,7 @@
     "settings": "Ustawienia",
     "limitTitle": "Miesięczny limit wydatków",
     "limitLabel": "Limit",
-    "limitHint": "Puste pole to 200 zł, jak w obecnej wersji; 0 wyłącza limit.",
+    "limitHint": "Puste pole to 200 zł; 0 wyłącza limit.",
     "saveLimit": "Zapisz limit",
     "limitSaved": "Limit zapisany: {{amount}}.",
     "limitOff": "Limit wyłączony.",
@@ -588,7 +587,7 @@
     "needType": "Wybierz rodzaj aktywności.",
     "needMinutes": "Co najmniej {{min}} minut.",
     "dailyLimit": "Dzienny limit punktów jest już osiągnięty. Nic nie zapisano.",
-    "noDefs": "Nie masz rodzajów aktywności. Dodasz je w Ustawieniach obecnej wersji.",
+    "noDefs": "Nie masz rodzajów aktywności. Dodasz je w Ustawieniach → Aktywności.",
     "earned": "+{{points}} pkt za: {{name}}",
     "levelUp": "+{{points}} pkt. Nowy poziom: {{level}}, {{title}}!",
     "saveFailed": "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.",
@@ -749,8 +748,8 @@
     "added": "Szkic zapisany na koncie.",
     "discarded": "Szkic odrzucony.",
     "empty": "Wszystkie szkice przetworzone.",
-    "gamingNote": "Sesję grania dodasz w obecnej wersji LifeXP albo odrzucisz tutaj.",
-    "otherNote": "Ten szkic otworzysz w obecnej wersji LifeXP.",
+    "gamingNote": "Sesję grania dodasz w poprzedniej wersji LifeXP albo odrzucisz tutaj.",
+    "otherNote": "Ten szkic otworzysz w poprzedniej wersji LifeXP.",
     "invalid": "Tego szkicu nie da się zapisać. Możesz go odrzucić.",
     "failed": "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.",
     "pending_one": "Masz {{count}} szkic do zatwierdzenia",
@@ -774,12 +773,12 @@
     "expense": "Wydatek",
     "note": "Notatka",
     "comingIn": "Tutaj od etapu {{stage}}",
-    "openV1": "Dodaj w obecnej wersji"
+    "openV1": "Dodaj w poprzedniej wersji"
   },
   "auth": {
     "boot": "Uruchamianie LifeXP…",
     "title": "Zaloguj się",
-    "intro": "To samo konto i te same dane co w obecnej wersji LifeXP.",
+    "intro": "Zarabiaj punkty. Odbieraj nagrody.",
     "email": "E-mail",
     "password": "Hasło",
     "submit": "Zaloguj się",
@@ -851,8 +850,8 @@
   },
   "comingSoon": {
     "overline": "W budowie",
-    "body": "Ten ekran powstaje w etapie {{stage}} przebudowy. Do tego czasu wszystko działa w obecnej wersji LifeXP.",
-    "openV1": "Otwórz obecną wersję"
+    "body": "Ten ekran jest na razie tylko w poprzedniej wersji LifeXP.",
+    "openV1": "Otwórz poprzednią wersję"
   },
   "ui": {
     "loading": "Wczytywanie…",
@@ -1001,7 +1000,7 @@
       "pl": "Polski",
       "en": "English"
     },
-    "languageEverywhere": "Język zapisuje się na koncie, więc obowiązuje też na innych urządzeniach i w obecnej wersji.",
+    "languageEverywhere": "Język zapisuje się na koncie, więc obowiązuje też na innych urządzeniach i w poprzedniej wersji.",
     "profile": "Profil",
     "accountMode": "Tryb konta",
     "accountModeHint": "Zmienisz go w każdej chwili. Przejście na solo zrywa połączenie z rodzicem.",
@@ -1048,7 +1047,7 @@
     "perHour": "pkt/h",
     "activityPointsHint": "Za godzinę; krótsza aktywność daje proporcjonalnie mniej.",
     "activityIcon": "Ikona",
-    "activityIconHint": "Widać ją w obecnej wersji LifeXP.",
+    "activityIconHint": "Widać ją w poprzedniej wersji LifeXP.",
     "activityColor": "Kolor",
     "activityNeedName": "Wpisz nazwę.",
     "activityNeedPoints": "Wpisz liczbę punktów większą od zera.",

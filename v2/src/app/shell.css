@@ -532,21 +532,7 @@
   text-transform: uppercase;
 }
 
-/* "Beta" next to the app name: v2 is still being tested. */
-.nav__beta {
-  display: inline-block;
-  margin-left: var(--space-1);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0;
-  vertical-align: middle;
-}
-
-/* Back to v1, just above the account (the bottom of the menu). */
+/* The previous version (v1), just above the account (the bottom of the menu). */
 .nav__classic {
   display: flex;
   align-items: center;

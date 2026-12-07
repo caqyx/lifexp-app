@@ -1,4 +1,4 @@
-// Pasek „Nowa wersja LifeXP (beta)” (beta-banner.js) w prawdziwym app.html.
+// Pasek „Nowa wersja LifeXP” (v1/beta-banner.js) w prawdziwym v1 app.html pod /v1/ (od C3 bez „beta”).
 //
 // Bez sieci (tests/support/hermetic.js) moduł core.js nie startuje, bo importuje
 // Firebase z gstatic — więc test robi to, co core.js po zalogowaniu: chowa ekran
@@ -17,10 +17,10 @@ async function openSignedInApp(page, { lang = 'pl', theme } = {}) {
       if (theme) localStorage.setItem('lifexp-theme', theme);
     } catch { /* ignore */ }
   }, [lang, theme]);
-  await page.goto('/app.html');
+  await page.goto('/v1/app.html');
   await page.evaluate(async () => {
     document.getElementById('boot-overlay').hidden = true;
-    const { showBetaBanner } = await import('/beta-banner.js');
+    const { showBetaBanner } = await import('/v1/beta-banner.js');
     showBetaBanner();
   });
 }
@@ -33,8 +33,8 @@ test.describe('beta banner', () => {
   test('sits at the bottom, above the bottom nav, and pushes the page and FAB up', async ({ page }) => {
     await openSignedInApp(page);
     await expect(banner(page)).toBeVisible();
-    await expect(banner(page)).toContainText('Nowa wersja LifeXP (beta) jest gotowa do testów.');
-    await expect(banner(page).getByRole('button', { name: 'Wypróbuj' })).toBeVisible();
+    await expect(banner(page)).toContainText('To poprzednia wersja LifeXP. Nowa jest już główną wersją.');
+    await expect(banner(page).getByRole('button', { name: 'Przejdź' })).toBeVisible();
     await expect(banner(page).getByRole('button', { name: 'Nie teraz' })).toBeVisible();
     // Let the banner's slide-in finish before measuring.
     await page.waitForFunction(() => document.getElementById('beta-banner').getAnimations().length === 0);
@@ -62,10 +62,10 @@ test.describe('beta banner', () => {
     expect(fab.y + fab.height).toBeLessThanOrEqual(box.y);
   });
 
-  test('"Wypróbuj" opens v2', async ({ page }) => {
+  test('"Przejdź" opens the main version at the site root', async ({ page }) => {
     await openSignedInApp(page);
-    await banner(page).getByRole('button', { name: 'Wypróbuj' }).click();
-    await expect(page).toHaveURL(/\/v2\/$/);
+    await banner(page).getByRole('button', { name: 'Przejdź' }).click();
+    await expect(page).toHaveURL(/^http:\/\/[^/]+\/(#.*)?$/);
   });
 
   test('"Nie teraz" hides it for 7 days, also after a reload', async ({ page }) => {
@@ -81,7 +81,7 @@ test.describe('beta banner', () => {
 
     await page.reload();
     await page.evaluate(async () => {
-      const { showBetaBanner } = await import('/beta-banner.js');
+      const { showBetaBanner } = await import('/v1/beta-banner.js');
       showBetaBanner();
     });
     await expect(banner(page)).toHaveCount(0);
@@ -101,7 +101,7 @@ test.describe('beta banner', () => {
       await page.reload();
       await page.evaluate(async () => {
         document.getElementById('boot-overlay').hidden = true;
-        const { showBetaBanner } = await import('/beta-banner.js');
+        const { showBetaBanner } = await import('/v1/beta-banner.js');
         showBetaBanner();
       });
     };
@@ -114,14 +114,14 @@ test.describe('beta banner', () => {
   test('follows the v1 language setting', async ({ page }) => {
     await openSignedInApp(page, { lang: 'en' });
     const en = page.getByRole('region', { name: 'New LifeXP version' });
-    await expect(en).toContainText('The new LifeXP (beta) is ready to test.');
-    await expect(en.getByRole('button', { name: 'Try it' })).toBeVisible();
+    await expect(en).toContainText('This is the previous LifeXP. The new one is now the main version.');
+    await expect(en.getByRole('button', { name: 'Go there' })).toBeVisible();
     await expect(en.getByRole('button', { name: 'Not now' })).toBeVisible();
   });
 
   test('buttons show a visible focus ring', async ({ page }) => {
     await openSignedInApp(page);
-    const tryIt = banner(page).getByRole('button', { name: 'Wypróbuj' });
+    const tryIt = banner(page).getByRole('button', { name: 'Przejdź' });
     await tryIt.focus();
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Tab');
@@ -162,19 +162,19 @@ test.describe('beta banner', () => {
 });
 
 test('is not shown on parent.html, even if the module is called there', async ({ page }) => {
-  await page.goto('/parent.html');
+  await page.goto('/v1/parent.html');
   await page.evaluate(async () => {
-    const { showBetaBanner } = await import('/beta-banner.js');
+    const { showBetaBanner } = await import('/v1/beta-banner.js');
     showBetaBanner();
   });
   await expect(page.locator('.beta-banner')).toHaveCount(0);
 });
 
 test('only app.html loads it: core.js imports and calls it, other pages do not reference it', async ({ request }) => {
-  const core = await (await request.get('/core.js')).text();
+  const core = await (await request.get('/v1/core.js')).text();
   expect(core).toMatch(/import \{ showBetaBanner \} from "\.\/beta-banner\.js"/);
   expect(core).toMatch(/\n\s*showBetaBanner\(\);/);
   for (const page of ['parent.html', 'verify.html', 'index.html', 'fps.html']) {
-    expect(await (await request.get('/' + page)).text(), page).not.toContain('beta-banner');
+    expect(await (await request.get('/v1/' + page)).text(), page).not.toContain('beta-banner');
   }
 });

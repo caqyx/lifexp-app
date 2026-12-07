@@ -22,7 +22,7 @@ test('Games menu: FPS Prototype tile navigates to fps.html and back', async ({ p
   const errors = [];
   page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message));
 
-  await page.goto('/app.html');
+  await page.goto('/v1/app.html');
   await page.waitForTimeout(300);
 
   // games.js is a plain classic script (no Firebase dependency), so

@@ -21,7 +21,7 @@ const banner = (page) => page.getByRole('status', { name: 'Dostępna nowa wersja
 
 /** The installed PWA: sw.js active and in control of the page. */
 async function openInstalled(page) {
-  await page.goto('/index.html');
+  await page.goto('/v1/index.html');
   await expect
     .poll(() => page.evaluate(async () => {
       const reg = await navigator.serviceWorker.getRegistration();

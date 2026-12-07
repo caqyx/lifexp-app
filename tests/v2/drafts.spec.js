@@ -143,9 +143,9 @@ test('a gaming draft can only be discarded; one v2 cannot read stays for v1; Tod
   await openSignedIn(page, account, '#/today');
   const sheet = page.getByRole('dialog', { name: 'Szkice zrobione offline' });
   const items = sheet.getByRole('listitem');
-  await expect(items.nth(0)).toContainText('Sesję grania dodasz w obecnej wersji LifeXP');
+  await expect(items.nth(0)).toContainText('Sesję grania dodasz w poprzedniej wersji LifeXP');
   await expect(items.nth(0).getByRole('button', { name: /Dodaj/ })).toHaveCount(0);
-  await expect(items.nth(1)).toContainText('Ten szkic otworzysz w obecnej wersji LifeXP');
+  await expect(items.nth(1)).toContainText('Ten szkic otworzysz w poprzedniej wersji LifeXP');
   await expect(items.nth(1).getByRole('button')).toHaveCount(0);
 
   await sheet.getByRole('button', { name: 'Odrzuć: Minecraft — 30 min' }).click();

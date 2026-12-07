@@ -135,15 +135,14 @@ describe('pushReminders', () => {
     for (const pii of ['ola', 'Ola', 'ewa', 'tok-', 'dead-']) assert.ok(!all.includes(pii), pii);
   });
 
-  it('the payload is what v1\'s sw.js shows and opens', () => {
-    const sw = readFileSync(resolve(__dirname, '../../../sw.js'), 'utf8');
-    // onBackgroundMessage shows payload.notification's title and body.
-    assert.match(sw, /const n = payload\.notification \|\| \{\};/);
-    assert.match(sw, /n\.title/);
-    assert.match(sw, /n\.body/);
-    // A tap opens v1's app (sw.js notificationclick) — the link FCM uses points there too.
-    assert.match(sw, /openWindow\('app\.html'\)/);
-    assert.ok(APP_URL.endsWith('/app.html'));
+  it("the payload is what the site's worker (v2 since the cutover) shows and opens", () => {
+    // The site's sw.js is v2's src/sw.ts; it reads the payload with src/swPush.ts.
+    const read = readFileSync(resolve(__dirname, '../../../v2/src/swPush.ts'), 'utf8');
+    assert.match(read, /title: text\(notification\.title/);
+    assert.match(read, /body: text\(notification\.body/);
+    // The tap opens the link FCM carries (webpush.fcmOptions.link): v2's Today.
+    assert.match(read, /webpushFcm\.link/);
+    assert.ok(APP_URL.endsWith('/lifexp-app/#/today'));
   });
 });
 

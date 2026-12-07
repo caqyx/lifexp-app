@@ -1,6 +1,10 @@
 /* Minimal static file server for the test suite — no framework needed for a
-   handful of html/js/css files. Serves the repo root so tests can load the
-   real app.html/games.js/sw.js and the checked-in tests/fixtures/*.html. */
+   handful of html/js/css files. Serves the site as scripts/build-site.js lays it
+   out on Pages (PLAN.md 9.1, C3), straight from the sources:
+     /v1/...  → v1/ (the fallback v1 app)
+     /...     → v2/dist (the built v2: index.html, sw.js, manifest.json, assets),
+                then site/ (redirects from v1's old addresses, the retired /v2/),
+                then the repo root (tests/fixtures, node_modules, v2/dist/...). */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -25,9 +29,20 @@ function simulatedDeploy(req, filePath, data) {
   return Buffer.concat([data, Buffer.from(`\n// test deploy ${deploy[1]}\n`)]);
 }
 
+/** Where a URL path lives in the repo, in the order of the site's layout. */
+function resolve(urlPath) {
+  const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '').replace(/\/$/, '/index.html');
+  if (rel.startsWith('v1/')) return path.join(ROOT, rel);
+  for (const base of [path.join(ROOT, 'v2', 'dist'), path.join(ROOT, 'site'), ROOT]) {
+    const candidate = path.join(base, rel);
+    if (candidate.startsWith(base) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
+  }
+  return path.join(ROOT, rel);
+}
+
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent(req.url.split('?')[0]);
-  const filePath = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath);
+  const filePath = resolve(urlPath);
   if (!filePath.startsWith(ROOT)) { res.writeHead(403); res.end('forbidden'); return; }
   fs.readFile(filePath, (err, data) => {
     if (err) { res.writeHead(404); res.end('not found'); return; }

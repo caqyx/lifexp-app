@@ -96,7 +96,7 @@ test.describe('Service worker offline cold-launch', () => {
   test('a freshly-installed SW precaches the HTML shell so it is retrievable with no prior online navigation', async ({ page, context }) => {
     await stubFirebaseSdk(context);
     await stubGoogleFonts(context);
-    await page.goto('/index.html');
+    await page.goto('/v1/index.html');
     await waitForActivatedSW(page);
     await waitForPrecache(page);
 
@@ -107,7 +107,7 @@ test.describe('Service worker offline cold-launch', () => {
     // again first — a second successful online nav would populate the cache
     // as a side effect and mask the exact bug this test guards against.
     const lookup = await page.evaluate(async () => {
-      const req = new Request(location.origin + '/app.html');
+      const req = new Request(location.origin + '/v1/app.html');
       const hit = await caches.match(req).then((h) => h || caches.match('app.html'));
       return hit ? { found: true, status: hit.status } : { found: false };
     });
@@ -116,7 +116,7 @@ test.describe('Service worker offline cold-launch', () => {
 
     // Same check for index.html itself (the PWA's start_url target).
     const rootLookup = await page.evaluate(async () => {
-      const hit = await caches.match(location.origin + '/index.html');
+      const hit = await caches.match(location.origin + '/v1/index.html');
       return hit ? { found: true, status: hit.status } : { found: false };
     });
     expect(rootLookup.found).toBe(true);
@@ -133,7 +133,7 @@ test.describe('Service worker offline cold-launch', () => {
     });
     await stubFirebaseSdk(context);
     await stubGoogleFonts(context);
-    await page.goto('/index.html');
+    await page.goto('/v1/index.html');
     await waitForActivatedSW(page);
     await waitForPrecache(page);
     expect(requestCount).toBeGreaterThan(0); // the precache step actually issued a real network request
@@ -150,7 +150,7 @@ test.describe('Service worker offline cold-launch', () => {
     // this specific code path.
     await stubFirebaseSdk(context);
     await stubGoogleFonts(context);
-    await page.goto('/index.html');
+    await page.goto('/v1/index.html');
     await waitForActivatedSW(page);
     await waitForPrecache(page);
 
@@ -168,7 +168,7 @@ test.describe('Service worker offline cold-launch', () => {
     // Same read-after-write flicker as waitForPrecache applies here too (in
     // the delete direction), so require it to hold stably, not just once.
     await waitForStableCacheState(page, async () => {
-      const req = new Request(location.origin + '/app.html');
+      const req = new Request(location.origin + '/v1/app.html');
       const hit = await caches.match(req).then((h) => h || caches.match('app.html'));
       return hit === undefined;
     });
@@ -177,7 +177,7 @@ test.describe('Service worker offline cold-launch', () => {
     // `.then((hit) => hit || OFFLINE_FALLBACK())` — confirm that function
     // still exists in the shipped file and always returns a real Response
     // (not conditionally, not sometimes undefined).
-    const swSource = await page.evaluate(() => fetch('/sw.js').then((r) => r.text()));
+    const swSource = await page.evaluate(() => fetch('/v1/sw.js').then((r) => r.text()));
     expect(swSource).toMatch(/OFFLINE_FALLBACK\s*=\s*\(\)\s*=>\s*new Response/);
     expect(swSource).toMatch(/hit \|\| OFFLINE_FALLBACK\(\)/);
   });

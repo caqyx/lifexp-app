@@ -5,11 +5,11 @@ const { test: hermetic, expect } = require('./hermetic');
 const { createUser } = require('./emulator');
 
 /**
- * v2 on the emulators. The flag is remembered per tab (sessionStorage), and a
+ * v2 at the site root (since the cutover, PLAN.md 9.1 C3) on the emulators. The flag is remembered per tab (sessionStorage), and a
  * fresh page never has it, so every goto carries it.
  */
 function appUrl(hash = '') {
-  return `/v2/dist/index.html?emulator=1${hash}`;
+  return `/?emulator=1${hash}`;
 }
 
 const test = hermetic.extend({

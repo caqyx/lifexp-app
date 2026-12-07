@@ -6,7 +6,7 @@ const { test, expect, appUrl, openSignedIn, waitForServiceWorker } = require('..
 
 test.use({ serviceWorkers: 'allow', viewport: { width: 390, height: 844 } });
 
-test('the worker installs with the /v2/ scope and precaches the app', async ({ page, account }) => {
+test('the worker installs with the site-wide scope and precaches the app', async ({ page, account }) => {
   await openSignedIn(page, account, '#/today');
   await waitForServiceWorker(page);
 
@@ -17,8 +17,8 @@ test('the worker installs with the /v2/ scope and precaches the app', async ({ p
     const urls = precache ? (await (await caches.open(precache)).keys()).map((r) => new URL(r.url).pathname) : [];
     return { scope: new URL(registration.scope).pathname, names, urls };
   });
-  expect(info.scope).toBe('/v2/dist/');
-  expect(info.urls.some((u) => u.endsWith('/v2/dist/index.html'))).toBe(true);
+  expect(info.scope).toBe('/');
+  expect(info.urls.some((u) => new URL(u).pathname === '/index.html')).toBe(true);
   expect(info.urls.some((u) => /\/assets\/firebase-[\w-]+\.js$/.test(u))).toBe(true);
   expect(info.urls.some((u) => u.endsWith('.map'))).toBe(false);
 
