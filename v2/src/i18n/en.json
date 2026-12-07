@@ -1,9 +1,10 @@
 {
   "app": {
     "name": "LifeXP",
-    "newVersion": "A new version of the app is out.",
-    "reload": "Reload",
-    "beta": "Beta"
+    "newVersion": "A new version of LifeXP is available",
+    "reload": "Refresh",
+    "beta": "Beta",
+    "later": "Later"
   },
   "nav": {
     "label": "Navigation",

@@ -7,7 +7,9 @@ import { effect } from '@preact/signals';
 import { render } from 'preact';
 import { App } from '@/app/App';
 import { startLanguageSync } from '@/app/language';
-import { afterFirstScreen, registerServiceWorker, reloadOnStaleChunk, watchForNewBuild } from '@/app/pwa';
+import { afterFirstScreen, registerServiceWorker, reloadOnStaleChunk } from '@/app/pwa';
+import { watchForNewBuild } from '@/app/update';
+import { UpdateBanner } from '@/app/UpdateBanner';
 import { preloadRoute, preloadTabs } from '@/app/registry';
 import { currentPath, startRouter } from '@/app/router';
 import { startThemeSync } from '@/app/theme';
@@ -50,6 +52,7 @@ void languageReady.then(() =>
   render(
     <>
       <App />
+      <UpdateBanner />
       <GlassFilters />
     </>,
     root,

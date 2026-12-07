@@ -42,6 +42,8 @@ Deploy: workflow „Deploy” na każdy push do `main` (v1 w katalogu głównym 
 ## v1 (katalog główny)
 
 - Zmiana pliku z listy `STATIC`/`HTML` w `sw.js` → podbij `CACHE` w `sw.js`, inaczej telefony dostaną stary plik.
+- Nowy `sw.js` nie przejmuje stron sam (bez `skipWaiting` w `install`): strony pokazują pasek „Dostępna nowa wersja
+  LifeXP — Odśwież” (`update-banner.js`), a SW przejmuje dopiero na wiadomość `SKIP_WAITING` po dotknięciu.
 - Nowy plik, którego v1 używa, musi przejść przez `scripts/build-site.js` (lista `EXCLUDE` to narzędzia, nie aplikacja).
 - Testy są hermetyczne (`tests/support/hermetic.js`): żadnego ruchu poza localhost.
 - „FPS gameplay” (~8 min, `.github/workflows/fps.yml`) CI uruchamia tylko przy zmianie `fps.html`, jego specu,
@@ -72,6 +74,9 @@ ui (design system) i i18n nie znają domeny ani danych
   Service Worker jest w nich zablokowany, poza `tests/v2/offline.spec.js`.
 - Service Worker v2: `src/sw.ts` (Workbox, scope `/v2/`, cache `lifexp-v2-*`), rejestracja w `app/pwa.ts`, manifest
   w `vite.config.ts`. v1 `sw.js` może kasować tylko `lifexp-shell-*`.
+- Aktualizacja v2: nowy SW czeka; `app/update.ts` pokazuje pasek „Dostępna nowa wersja LifeXP” (`UpdateBanner`) albo,
+  gdy strona już działa na wdrożonym buildzie, każe mu przejąć po cichu. Przeładowanie tylko po dotknięciu „Odśwież”.
+  Testy wdrożenia: `tests/support/deploy.js` (ciasteczko, z którym serwer testowy oddaje zmieniony `sw.js`).
 - Akcent jako tekst albo ikona na powierzchni: `--color-accent-text`, nie `--color-accent` (to wypełnienie).
 - Ekran modułu (`view` w `app/registry.ts`) dostaje z routera `RouteProps` (`path`, `params`, `navigate`). Kilka widoków
   jednego modułu przełącza `ViewSwitch` (linki: każdy widok ma własny adres).

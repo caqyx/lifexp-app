@@ -504,3 +504,33 @@ input:focus, select:focus { box-shadow: 0 0 0 3px rgba(108,99,255,.18); }
   }
   .confetti-piece { display: none !important; }
 }
+
+/* ── „Dostępna nowa wersja LifeXP — Odśwież” (update-banner.js, PLAN.md 9.1 C2) ──
+   Karta u góry ekranu, nad wszystkim; strona pod nią działa dalej. */
+.update-banner {
+  position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: 50%; z-index: 10000;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  width: min(520px, calc(100% - 24px)); transform: translateX(-50%);
+  padding: 8px 8px 8px 16px;
+  background: var(--bg2); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  font-family: var(--font);
+  animation: update-banner-in .25s ease-out;
+}
+.update-banner--leaving { animation: update-banner-out .2s ease-in forwards; pointer-events: none; }
+.update-banner__text { flex: 1 1 12rem; min-width: 0; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.update-banner__actions { display: flex; gap: 8px; margin-left: auto; }
+.update-banner__actions button {
+  min-height: 44px; padding: 8px 14px; border-radius: calc(var(--radius) - 4px);
+  font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.update-banner__later { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.update-banner__reload { background: var(--accent); color: #fff; border: 0; }
+body.theme-gold .update-banner__reload { color: #111110; }
+.update-banner button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+@keyframes update-banner-in { from { opacity: 0; transform: translate(-50%, -16px); } }
+@keyframes update-banner-out { to { opacity: 0; transform: translate(-50%, -16px); } }
+@media (prefers-reduced-motion: reduce) {
+  .update-banner, .update-banner--leaving { animation-duration: 0s; }
+}

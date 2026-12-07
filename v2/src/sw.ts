@@ -5,9 +5,11 @@
 //   start always gets one consistent build (v1's bug B1 cannot happen).
 // - Navigations: network first (3 s), so an online start always gets the newest
 //   build; offline, or on a slow network, the precached index.html.
-// - Updates install in the background and take over at once, without reloading
-//   anyone: an open page keeps running, and app/pwa.ts reloads it only if it asks
-//   for a chunk the deploy removed.
+// - Updates install in the background and wait (stage C2): the page offers
+//   "Dostępna nowa wersja LifeXP — Odśwież" and the new version takes over when the
+//   person taps it (app/update.ts); a page that already runs the new build lets it
+//   take over quietly. app/pwa.ts still reloads a page that asks for a chunk the
+//   deploy removed.
 // - Games (public/games/<id>/, stage g-1) are not precached (Wartime alone is ~4.5 MB):
 //   each file is cached the first time it is played. Their code (pages, scripts, styles,
 //   data) is network first (3 s, revalidated past the HTTP cache), the cache only
@@ -99,8 +101,11 @@ precache(self.__WB_MANIFEST);
 addRoute();
 cleanupOutdatedCaches();
 
-self.addEventListener('install', () => {
-  void self.skipWaiting();
+// A new version waits until the page says so (app/update.ts): "Odśwież" in the banner,
+// or at once when the page already runs this build. The first install has nobody to
+// wait for and takes over straight away.
+self.addEventListener('message', (event) => {
+  if ((event.data as { type?: unknown } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();
 });
 clientsClaim();
 
