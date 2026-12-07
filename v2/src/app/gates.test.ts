@@ -31,6 +31,8 @@ const ready: Profile = {
   choresCard: { mode: 'random', ids: [] },
   achievements: [],
   lastBugReportAt: null,
+  notifHours: [],
+  dayKeyMode: 'utc',
 };
 
 const signedIn = (profile: ProfileState, u: SessionUser = user) => sessionGate({ status: 'signedIn', user: u, profile });

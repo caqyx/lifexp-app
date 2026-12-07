@@ -7,6 +7,7 @@ import { CHORES_CARD_DEFAULT, type ChoresCardSettings } from '@/domain/chores';
 import type { Profile } from '@/domain/profile';
 import { DEFAULT_PROFILE_NAME } from '@/domain/signup';
 import { pcBuildOrNull } from '@/domain/tasks';
+import { notifHoursFromData } from '@/domain/push';
 import { goalsFromData } from './goals';
 import { groszeFromZloty } from '@/lib/money';
 import { dayKeyOrNull, numberOr, numberOrNull } from './fields';
@@ -54,6 +55,9 @@ export function profileFromData(data: DocumentData): Profile {
       ? data.achievements.filter((id: unknown): id is string => typeof id === 'string')
       : [],
     lastBugReportAt: typeof data.lastBugReportAt === 'string' && data.lastBugReportAt !== '' ? data.lastBugReportAt : null,
+    notifHours: notifHoursFromData(data.notifHours),
+    // New in v2 (M4): missing means v1's UTC days.
+    dayKeyMode: data.dayKeyMode === 'local' ? 'local' : 'utc',
   };
 }
 

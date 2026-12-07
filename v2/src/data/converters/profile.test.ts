@@ -66,6 +66,8 @@ describe('profile converter', () => {
       choresCard: { mode: 'random', ids: [] },
       achievements: ['first_activity', 'streak_7'],
       lastBugReportAt: null,
+      notifHours: [],
+      dayKeyMode: 'utc',
     });
   });
 
@@ -138,6 +140,8 @@ describe('profile converter', () => {
       choresCard: { mode: 'random', ids: [] },
       achievements: [],
       lastBugReportAt: null,
+      notifHours: [],
+      dayKeyMode: 'utc',
     });
   });
 });

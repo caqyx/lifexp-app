@@ -1161,7 +1161,35 @@
     "parentAlertsOn": "The parent will get alerts.",
     "parentAlertsOff": "Alerts for the parent turned off.",
     "weeklyReportOn": "Weekly report on.",
-    "weeklyReportOff": "Weekly report off."
+    "weeklyReportOff": "Weekly report off.",
+    "notifications": "Notifications",
+    "push": {
+      "title": "On this device",
+      "enable": "Turn on notifications",
+      "refresh": "Refresh notifications on this device",
+      "states": {
+        "unsupported": "This browser doesn't support notifications. On an iPhone, add LifeXP to the Home Screen and open it from there.",
+        "blocked": "Notifications are blocked in the browser settings. Allow them there, then come back here.",
+        "off": "Notifications are off on this device.",
+        "allowed": "Notifications are on on this device."
+      },
+      "enabled": "Notifications are on on this device.",
+      "denied": "Notification permission was not granted.",
+      "noToken": "Could not turn notifications on for this device. Try again in a moment.",
+      "unsupported": "This browser doesn't support notifications.",
+      "hoursTitle": "Reminder hours",
+      "hoursHint": "Choose up to {{max}} hours (Polish time). A reminder comes only when there is something to remind you of: a streak to keep or chores at the end of the month.",
+      "noHours": "No hours chosen — no reminders will be sent.",
+      "noHoursShort": "No reminders",
+      "hour": "Hour",
+      "chooseHour": "Choose an hour",
+      "add": "Add",
+      "remove": "Remove {{hour}}",
+      "hourAdded": "Added {{hour}}.",
+      "hourRemoved": "Removed {{hour}}.",
+      "hourAlready": "This hour is already on the list.",
+      "hoursMax": "You can choose at most 3 hours."
+    }
   },
   "setup": {
     "title": "Getting started",

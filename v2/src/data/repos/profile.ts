@@ -129,6 +129,11 @@ export function setParentAlerts(uid: string, on: boolean): Promise<void> {
   return updateDoc(doc(db, 'users', uid), { parentAlerts: on });
 }
 
+/** v1 addNotifHour()/removeNotifHour(): the whole list, as v1 writes it. */
+export function setNotifHours(uid: string, hours: readonly number[]): Promise<void> {
+  return updateDoc(doc(db, 'users', uid), { notifHours: [...hours] });
+}
+
 /** v1 toggleAutoReport(). */
 export function setAutoReport(uid: string, on: boolean): Promise<void> {
   return updateDoc(doc(db, 'users', uid), { autoReport: on });

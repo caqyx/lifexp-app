@@ -4,6 +4,18 @@
 // Keys never go through Date parsing in local time, so they cannot shift.
 import { dateFormat } from './intl';
 
+/**
+ * Which calendar names users/{uid}/dailyLog days (migration M4, PLAN.md 5.4): v1's UTC
+ * day, or since the cutover the device's local day. Only new entries follow the mode;
+ * the history keeps its keys.
+ */
+export type DayKeyMode = 'utc' | 'local';
+
+/** The dailyLog key of `date` in `mode`. */
+export function dayKey(date: Date, mode: DayKeyMode): string {
+  return mode === 'local' ? localDayKey(date) : utcDayKey(date);
+}
+
 /** v1's `todayStr()`: the UTC calendar date. */
 export function utcDayKey(date: Date): string {
   return date.toISOString().slice(0, 10);

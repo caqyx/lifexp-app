@@ -1161,7 +1161,35 @@
     "parentAlertsOn": "Rodzic dostanie powiadomienia.",
     "parentAlertsOff": "Powiadomienia dla rodzica wyłączone.",
     "weeklyReportOn": "Raport tygodniowy włączony.",
-    "weeklyReportOff": "Raport tygodniowy wyłączony."
+    "weeklyReportOff": "Raport tygodniowy wyłączony.",
+    "notifications": "Powiadomienia",
+    "push": {
+      "title": "Na tym urządzeniu",
+      "enable": "Włącz powiadomienia",
+      "refresh": "Odśwież powiadomienia na tym urządzeniu",
+      "states": {
+        "unsupported": "Ta przeglądarka nie obsługuje powiadomień. Na iPhonie dodaj LifeXP do ekranu początkowego i otwórz go stamtąd.",
+        "blocked": "Powiadomienia są zablokowane w ustawieniach przeglądarki. Zezwól na nie tam, potem wróć tutaj.",
+        "off": "Powiadomienia są wyłączone na tym urządzeniu.",
+        "allowed": "Powiadomienia są włączone na tym urządzeniu."
+      },
+      "enabled": "Powiadomienia włączone na tym urządzeniu.",
+      "denied": "Nie udzielono zgody na powiadomienia.",
+      "noToken": "Nie udało się włączyć powiadomień na tym urządzeniu. Spróbuj ponownie za chwilę.",
+      "unsupported": "Ta przeglądarka nie obsługuje powiadomień.",
+      "hoursTitle": "Godziny przypomnień",
+      "hoursHint": "Wybierz do {{max}} godzin (czas polski). Przypomnienie przyjdzie tylko wtedy, gdy jest o czym przypomnieć: seria do podtrzymania albo obowiązki pod koniec miesiąca.",
+      "noHours": "Brak wybranych godzin — przypomnienia nie będą wysyłane.",
+      "noHoursShort": "Bez przypomnień",
+      "hour": "Godzina",
+      "chooseHour": "Wybierz godzinę",
+      "add": "Dodaj",
+      "remove": "Usuń {{hour}}",
+      "hourAdded": "Dodano {{hour}}.",
+      "hourRemoved": "Usunięto {{hour}}.",
+      "hourAlready": "Ta godzina już jest na liście.",
+      "hoursMax": "Możesz wybrać najwyżej 3 godziny."
+    }
   },
   "setup": {
     "title": "Pierwsze kroki",
