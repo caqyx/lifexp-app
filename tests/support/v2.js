@@ -5,16 +5,36 @@ const { test: hermetic, expect } = require('./hermetic');
 const { createUser } = require('./emulator');
 
 /**
- * v2 on the emulators. The flag is remembered per tab (sessionStorage), and a
+ * v2 at the site root (since the cutover, PLAN.md 9.1 C3) on the emulators. The flag is remembered per tab (sessionStorage), and a
  * fresh page never has it, so every goto carries it.
  */
 function appUrl(hash = '') {
-  return `/v2/dist/index.html?emulator=1${hash}`;
+  return `/?emulator=1${hash}`;
+}
+
+/** A browser context that has already seen "Co nowego" for every account (app/welcome.ts). */
+async function skipWelcome(context) {
+  await context.addInitScript(() => {
+    const getItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      return typeof key === 'string' && key.startsWith('lifexp-v2-welcome:') ? '1' : getItem.call(this, key);
+    };
+  });
 }
 
 const test = hermetic.extend({
   // v2's Service Worker stays out of the way; tests/v2/offline.spec.js turns it on.
   serviceWorkers: 'block',
+  /**
+   * "Co nowego" (app/welcome.ts) opens once per account on a device before the app. Specs
+   * of everything else start as on a device that has seen it; tests/v2/welcome.spec.js
+   * sets this to true.
+   */
+  showWelcome: [false, { option: true }],
+  context: async ({ context, showWelcome }, use) => {
+    if (!showWelcome) await skipWelcome(context);
+    await use(context);
+  },
   /** A ready account (verified, set up in v1) for this test only. */
   account: async ({}, use) => {
     await use(await createUser({ tag: 'v2' }));
@@ -79,4 +99,4 @@ async function waitForServiceWorker(page) {
     .toBe(true);
 }
 
-module.exports = { test, expect, appUrl, signIn, openSignedIn, screenSettled, waitForServiceWorker };
+module.exports = { test, expect, appUrl, signIn, openSignedIn, screenSettled, skipWelcome, waitForServiceWorker };

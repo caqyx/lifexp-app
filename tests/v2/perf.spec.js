@@ -2,7 +2,7 @@
 // count things that do not depend on the machine's speed: Firestore listeners, chunks
 // fetched, layout reads and DOM changes. Timings are measured by hand (PERF.md).
 const { createUser, db } = require('../support/emulator');
-const { test, expect, openSignedIn, screenSettled } = require('../support/v2');
+const { test, expect, openSignedIn, screenSettled, skipWelcome } = require('../support/v2');
 
 test.use({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
 
@@ -128,6 +128,7 @@ test('a Polish start does not download the English dictionary; English loads it 
   expect(english).toEqual([]);
 
   const context = await browser.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block' });
+  await skipWelcome(context);
   const enPage = await context.newPage();
   const enAccount = await createUser({ tag: 'perf-en', profile: { lang: 'en' } });
   const enRequests = [];

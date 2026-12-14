@@ -4,6 +4,28 @@
 // Keys never go through Date parsing in local time, so they cannot shift.
 import { dateFormat } from './intl';
 
+/**
+ * Which calendar names users/{uid}/dailyLog days (migration M4, PLAN.md 5.4): v1's UTC
+ * day, or since the cutover the device's local day. Only new entries follow the mode;
+ * the history keeps its keys.
+ */
+export type DayKeyMode = 'utc' | 'local';
+
+/** The dailyLog key of `date` in `mode`. */
+export function dayKey(date: Date, mode: DayKeyMode): string {
+  return mode === 'local' ? localDayKey(date) : utcDayKey(date);
+}
+
+/**
+ * The dailyLog day an entry made at `at` was counted under: after M4 (`localSince`, when
+ * the migration ran) the local day, before it the UTC day. Without a known moment every
+ * entry of a 'local' account counts as local.
+ */
+export function entryDayKey(at: Date, mode: DayKeyMode, localSince: Date | null): string {
+  if (mode === 'utc' || (localSince !== null && at < localSince)) return utcDayKey(at);
+  return localDayKey(at);
+}
+
 /** v1's `todayStr()`: the UTC calendar date. */
 export function utcDayKey(date: Date): string {
   return date.toISOString().slice(0, 10);

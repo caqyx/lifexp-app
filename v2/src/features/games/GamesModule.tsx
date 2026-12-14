@@ -3,7 +3,7 @@
 // gaming, so the parent view, the weekly report and the parent alert see it.
 import { useEffect } from 'preact/hooks';
 import { t } from '@/i18n';
-import { utcDayKey } from '@/lib/dates';
+import { dayKey } from '@/lib/dates';
 import type { RouteProps } from '@/lib/route-match';
 import { recoverPlays } from '@/services/gaming';
 import { gamingDay, watchGamingDay } from '@/stores/gaming';
@@ -19,7 +19,8 @@ import './games.css';
 export default function GamesModule({ params, navigate }: RouteProps) {
   const current = account.value;
   const uid = current?.user.uid;
-  const today = utcDayKey(new Date());
+  // The day new sessions go under (M4: local after the migration, UTC before).
+  const today = dayKey(new Date(), current?.profile.dayKeyMode ?? 'utc');
   // Sessions a page that died left on the device are written on the next visit to the
   // games; offline they wait for the one after.
   useEffect(() => {

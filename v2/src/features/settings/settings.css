@@ -260,3 +260,37 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
 }
+
+/* ── Powiadomienia (NotificationsSection) ── */
+
+.settings-error {
+  color: var(--color-negative);
+  font-weight: var(--font-weight-medium);
+}
+
+.settings-hours {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-hours__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+}
+
+.settings-hours__item + .settings-hours__item {
+  border-top: 1px solid var(--color-separator);
+}
+
+.settings-hours__add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}

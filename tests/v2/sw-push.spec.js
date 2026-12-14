@@ -21,8 +21,8 @@ test('a push shows the reminder with v2\'s icon; its link stays on our origin (6
   const registrations = [];
   cdp.on('ServiceWorker.workerRegistrationUpdated', ({ registrations: list }) => registrations.push(...list));
   await cdp.send('ServiceWorker.enable');
-  await expect.poll(() => registrations.find((r) => r.scopeURL.endsWith('/v2/dist/') && !r.isDeleted)?.registrationId).toBeTruthy();
-  const registration = registrations.find((r) => r.scopeURL.endsWith('/v2/dist/') && !r.isDeleted);
+  await expect.poll(() => registrations.find((r) => new URL(r.scopeURL).pathname === '/' && !r.isDeleted)?.registrationId).toBeTruthy();
+  const registration = registrations.find((r) => new URL(r.scopeURL).pathname === '/' && !r.isDeleted);
   const origin = new URL(registration.scopeURL).origin;
 
   const send = (payload) =>

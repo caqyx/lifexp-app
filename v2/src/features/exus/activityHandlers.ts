@@ -17,7 +17,7 @@ import { levelOf, levelTitleIndex } from '@/domain/points';
 import { FREEZE_COOLDOWN_DAYS, streakOf } from '@/domain/streak';
 import { formatDuration } from '@/features/shared/activity';
 import { locale, t } from '@/i18n';
-import { formatDayMonth, localDayKey, utcDayKey } from '@/lib/dates';
+import { dayKey, formatDayMonth, localDayKey } from '@/lib/dates';
 import { formatInteger } from '@/lib/format';
 import { ensureActivityDefs, removeActivity, saveActivity } from '@/services/activity';
 import { stats as statsSources } from '@/stores/stats';
@@ -175,7 +175,7 @@ export const ACTIVITY_HANDLERS = {
         return { reply: t('today.loadFailed') };
       }
       // The same function as Today's streak card, on the same UTC day.
-      const { streak, freezeAvailable } = streakOf(profile.streakFreezeLastUsed, days, utcDayKey(new Date()));
+      const { streak, freezeAvailable } = streakOf(profile.streakFreezeLastUsed, days, dayKey(new Date(), profile.dayKeyMode));
       return {
         reply: [
           streak.days > 0 ? t('today.streakDays', { count: streak.days }) : t('today.streakNone'),
@@ -190,7 +190,7 @@ export const ACTIVITY_HANDLERS = {
   },
 
   stats: {
-    run: async (args) => {
+    run: async (args, { profile }) => {
       const period = (args.period as StatsPeriod | undefined) ?? 7;
       let sources;
       try {
@@ -199,7 +199,7 @@ export const ACTIVITY_HANDLERS = {
       } catch {
         return { reply: t('stats.loadFailed') };
       }
-      const stats = periodStats(sources.days, sources.latest, utcDayKey(new Date()), period);
+      const stats = periodStats(sources.days, sources.latest, dayKey(new Date(), profile.dayKeyMode), period, profile.dayKeyMode, profile.localDaysSince);
       const lang = locale();
       const lines = [
         t('exus.stats.points', { days: period, points: formatInteger(stats.points, lang) }),
@@ -224,7 +224,7 @@ export const ACTIVITY_HANDLERS = {
       }
       const minutes = args.duration as number;
       const pool = generatorPool(t('generator.pool', { returnObjects: true }), sources.defs);
-      const earnedToday = sources.days.get(utcDayKey(new Date()))?.pointsEarned ?? 0;
+      const earnedToday = sources.days.get(dayKey(new Date(), profile.dayKeyMode))?.pointsEarned ?? 0;
       const pick = whatNow(pool, minutes, earnedToday, profile.dailyLimit);
       if (!pick) return { reply: t('activity.needMinutes', { min: ACTIVITY_MIN_MINUTES }) };
       // Nothing is written: logging the pick is a separate /aktywnosc (or the Today sheet).

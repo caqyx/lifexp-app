@@ -1,9 +1,9 @@
 {
   "app": {
     "name": "LifeXP",
-    "newVersion": "A new version of the app is out.",
-    "reload": "Reload",
-    "beta": "Beta"
+    "newVersion": "A new version of LifeXP is available",
+    "reload": "Refresh",
+    "later": "Later"
   },
   "nav": {
     "label": "Navigation",
@@ -26,7 +26,7 @@
     "gallery": "Components",
     "account": "Account",
     "signOut": "Log out",
-    "classicApp": "Back to the old version",
+    "classicApp": "Previous version of LifeXP",
     "tabBar": "Shortcuts",
     "add": "Add",
     "parent": "Parent",
@@ -496,7 +496,7 @@
     "settings": "Settings",
     "limitTitle": "Monthly spending limit",
     "limitLabel": "Limit",
-    "limitHint": "Empty means PLN 200, as in the current version; 0 turns the limit off.",
+    "limitHint": "Empty means PLN 200; 0 turns the limit off.",
     "saveLimit": "Save limit",
     "limitSaved": "Limit saved: {{amount}}.",
     "limitOff": "Limit turned off.",
@@ -587,7 +587,7 @@
     "needType": "Choose an activity type.",
     "needMinutes": "At least {{min}} minutes.",
     "dailyLimit": "Your daily point limit is already reached. Nothing was saved.",
-    "noDefs": "You have no activity types. Add them in the current version's Settings.",
+    "noDefs": "You have no activity types. Add them in Settings → Activities.",
     "earned": "+{{points}} pts for: {{name}}",
     "levelUp": "+{{points}} pts. New level: {{level}}, {{title}}!",
     "saveFailed": "Couldn't save. Check your connection and try again.",
@@ -748,8 +748,8 @@
     "added": "Draft saved to your account.",
     "discarded": "Draft discarded.",
     "empty": "All drafts processed.",
-    "gamingNote": "Add the gaming session in the current version of LifeXP, or discard it here.",
-    "otherNote": "Open this draft in the current version of LifeXP.",
+    "gamingNote": "Add the gaming session in the previous version of LifeXP, or discard it here.",
+    "otherNote": "Open this draft in the previous version of LifeXP.",
     "invalid": "This draft can't be saved. You can discard it.",
     "failed": "Couldn't save. Check your connection and try again.",
     "pending_one": "You have {{count}} draft to confirm",
@@ -773,12 +773,12 @@
     "expense": "Expense",
     "note": "Note",
     "comingIn": "Here from stage {{stage}}",
-    "openV1": "Add in the current version"
+    "openV1": "Add in the previous version"
   },
   "auth": {
     "boot": "Starting LifeXP…",
     "title": "Log in",
-    "intro": "The same account and the same data as in the current version of LifeXP.",
+    "intro": "Earn points. Collect rewards.",
     "email": "Email",
     "password": "Password",
     "submit": "Log in",
@@ -850,8 +850,8 @@
   },
   "comingSoon": {
     "overline": "Under construction",
-    "body": "This screen arrives in stage {{stage}} of the rebuild. Until then, everything works in the current version of LifeXP.",
-    "openV1": "Open the current version"
+    "body": "For now this screen is only in the previous version of LifeXP.",
+    "openV1": "Open the previous version"
   },
   "ui": {
     "loading": "Loading…",
@@ -1000,7 +1000,7 @@
       "pl": "Polski",
       "en": "English"
     },
-    "languageEverywhere": "The language is saved to your account, so it also applies on other devices and in the current version.",
+    "languageEverywhere": "The language is saved to your account, so it also applies on other devices and in the previous version.",
     "profile": "Profile",
     "accountMode": "Account mode",
     "accountModeHint": "Change it any time. Switching to solo unlinks your parent.",
@@ -1047,7 +1047,7 @@
     "perHour": "pts/h",
     "activityPointsHint": "Per hour; a shorter activity earns proportionally less.",
     "activityIcon": "Icon",
-    "activityIconHint": "Shown in the current version of LifeXP.",
+    "activityIconHint": "Shown in the previous version of LifeXP.",
     "activityColor": "Colour",
     "activityNeedName": "Enter a name.",
     "activityNeedPoints": "Enter points above zero.",
@@ -1122,7 +1122,7 @@
     "daysOff_other": "{{count}} days do not match",
     "checkOk": "Matches",
     "daysTitle": "Days that do not match",
-    "daysNote": "Days are counted in UTC, as in the current version.",
+    "daysNote": "Days before the switch to local time are counted in UTC, as in the previous version; after it, by the device's clock.",
     "dayMeta": "Activities {{expected}} · day record {{actual}}",
     "daysShown": "Showing the newest {{shown}} of {{all}}.",
     "balanceTitle": "Where the balance from history comes from",
@@ -1161,7 +1161,35 @@
     "parentAlertsOn": "The parent will get alerts.",
     "parentAlertsOff": "Alerts for the parent turned off.",
     "weeklyReportOn": "Weekly report on.",
-    "weeklyReportOff": "Weekly report off."
+    "weeklyReportOff": "Weekly report off.",
+    "notifications": "Notifications",
+    "push": {
+      "title": "On this device",
+      "enable": "Turn on notifications",
+      "refresh": "Refresh notifications on this device",
+      "states": {
+        "unsupported": "This browser doesn't support notifications. On an iPhone, add LifeXP to the Home Screen and open it from there.",
+        "blocked": "Notifications are blocked in the browser settings. Allow them there, then come back here.",
+        "off": "Notifications are off on this device.",
+        "allowed": "Notifications are on on this device."
+      },
+      "enabled": "Notifications are on on this device.",
+      "denied": "Notification permission was not granted.",
+      "noToken": "Could not turn notifications on for this device. Try again in a moment.",
+      "unsupported": "This browser doesn't support notifications.",
+      "hoursTitle": "Reminder hours",
+      "hoursHint": "Choose up to {{max}} hours (Polish time). A reminder comes only when there is something to remind you of: a streak to keep or chores at the end of the month.",
+      "noHours": "No hours chosen — no reminders will be sent.",
+      "noHoursShort": "No reminders",
+      "hour": "Hour",
+      "chooseHour": "Choose an hour",
+      "add": "Add",
+      "remove": "Remove {{hour}}",
+      "hourAdded": "Added {{hour}}.",
+      "hourRemoved": "Removed {{hour}}.",
+      "hourAlready": "This hour is already on the list.",
+      "hoursMax": "You can choose at most 3 hours."
+    }
   },
   "setup": {
     "title": "Getting started",
@@ -2090,5 +2118,31 @@
   "charts": {
     "noPoints": "No points on these days.",
     "noGaming": "No gaming on these days."
+  },
+  "welcome": {
+    "overline": "What's new in LifeXP",
+    "skip": "Skip",
+    "next": "Next",
+    "back": "Back",
+    "start": "Let's go",
+    "step": "Step {{n}} of {{total}}",
+    "slides": {
+      "look": {
+        "title": "A new look, the same data",
+        "body": "LifeXP has a new look and themes: LifeXP light and dark, iOS and Gold. Your account, points, money and history are the same as before."
+      },
+      "modules": {
+        "title": "Calendar, Reader and games",
+        "body": "New modules: a Calendar with tasks and events, a book Reader and games, including Rush, Valley Wardens and Glimmer. Turn them on in Settings → Modules."
+      },
+      "assistant": {
+        "title": "Ex-us and notifications",
+        "body": "Ex-us carries out commands at once, even offline. The Calendar reminds you of events in the app, and you set push notifications and their hours in Settings → Notifications."
+      },
+      "layout": {
+        "title": "Everything at hand",
+        "body": "On a phone the main screens are on the bottom bar and the rest in the menu. When a new version is out, \"Refresh\" appears at the top. The previous version stays in the menu for a while."
+      }
+    }
   }
 }

@@ -62,6 +62,9 @@ const profile = (over: Partial<Profile> = {}): Profile => ({
   choresCard: { mode: 'random', ids: [] },
   achievements: [],
   lastBugReportAt: null,
+  notifHours: [],
+  dayKeyMode: 'utc',
+  localDaysSince: null,
   ...over,
 });
 

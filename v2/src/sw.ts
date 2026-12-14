@@ -1,13 +1,17 @@
-// Service Worker of v2 (docs/v2/PLAN.md 4.8, stage 1f). Scope /lifexp-app/v2/: the
-// longer scope wins over v1's sw.js, so each version controls its own pages.
+// Service Worker of v2 (docs/v2/PLAN.md 4.8, stage 1f). Since the cutover (C3) it is the
+// site's sw.js with scope /lifexp-app/: it replaces v1's worker in installed apps (the
+// same registration), deletes v1's old `lifexp-shell-*` caches, and leaves /v1/ (the
+// fallback v1, with its own worker and longer scope) and the retired /v2/ alone.
 //
 // - Precache: every hashed asset plus index.html, installed as one set. An offline
 //   start always gets one consistent build (v1's bug B1 cannot happen).
 // - Navigations: network first (3 s), so an online start always gets the newest
 //   build; offline, or on a slow network, the precached index.html.
-// - Updates install in the background and take over at once, without reloading
-//   anyone: an open page keeps running, and app/pwa.ts reloads it only if it asks
-//   for a chunk the deploy removed.
+// - Updates install in the background and wait (stage C2): the page offers
+//   "Dostępna nowa wersja LifeXP — Odśwież" and the new version takes over when the
+//   person taps it (app/update.ts); a page that already runs the new build lets it
+//   take over quietly. app/pwa.ts still reloads a page that asks for a chunk the
+//   deploy removed.
 // - Games (public/games/<id>/, stage g-1) are not precached (Wartime alone is ~4.5 MB):
 //   each file is cached the first time it is played. Their code (pages, scripts, styles,
 //   data) is network first (3 s, revalidated past the HTTP cache), the cache only
@@ -26,7 +30,7 @@
 /// <reference lib="webworker" />
 import { clientsClaim, setCacheNameDetails } from 'workbox-core';
 import { addRoute, cleanupOutdatedCaches, matchPrecache, precache, type PrecacheEntry } from 'workbox-precaching';
-import { NavigationRoute, registerRoute } from 'workbox-routing';
+import { registerRoute } from 'workbox-routing';
 import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies';
 import { clickUrl, parsePushData, readPush } from './swPush';
 
@@ -91,16 +95,35 @@ registerRoute(
   }),
 );
 
+/** v1 under /v1/ and the retired /v2/ are other apps' pages: never answered with v2's shell. */
+const OTHER_APPS = () => [new URL('v1/', self.registration.scope).pathname, new URL('v2/', self.registration.scope).pathname];
+
 // Registered before the precache route, so navigations (including ./ and
 // ./index.html) are network first instead of being answered from the precache.
-registerRoute(new NavigationRoute(({ request }) => networkFirstShell(request)));
+registerRoute(
+  ({ request, url }) => request.mode === 'navigate' && !OTHER_APPS().some((prefix) => url.pathname.startsWith(prefix)),
+  ({ request }) => networkFirstShell(request),
+);
 
 precache(self.__WB_MANIFEST);
 addRoute();
 cleanupOutdatedCaches();
 
-self.addEventListener('install', () => {
-  void self.skipWaiting();
+// A new version waits until the page says so (app/update.ts): "Odśwież" in the banner,
+// or at once when the page already runs this build. The first install has nobody to
+// wait for and takes over straight away.
+// v1's app-shell caches from before the cutover (its sw.js was this registration's script).
+// The fallback v1 under /v1/ names its caches `lifexp-v1-shell-*`, so they stay.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('lifexp-shell-')).map((key) => caches.delete(key)))),
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if ((event.data as { type?: unknown } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();
 });
 clientsClaim();
 

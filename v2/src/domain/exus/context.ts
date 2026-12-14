@@ -21,7 +21,7 @@ import type { Note } from '../notes';
 import { DAILY_LIMIT_DEFAULT, levelOf } from '../points';
 import type { Language, Profile } from '../profile';
 import type { Task } from '../tasks';
-import { utcDayKey, zonedIsoMinutes } from '@/lib/dates';
+import { dayKey, zonedIsoMinutes } from '@/lib/dates';
 
 export const TEXT_MAX = 80;
 export const GOALS_MAX = 3;
@@ -160,7 +160,7 @@ export function buildContext(input: ContextInput, maxBytes = MAX_CONTEXT_BYTES):
     lang: input.lang,
     points: {
       total: profile.points.total,
-      today: input.days?.get(utcDayKey(input.now))?.pointsEarned ?? 0,
+      today: input.days?.get(dayKey(input.now, profile.dayKeyMode))?.pointsEarned ?? 0,
       dailyLimit: profile.dailyLimit || DAILY_LIMIT_DEFAULT,
       level: levelOf(profile.points.earnedAllTime).level,
     },

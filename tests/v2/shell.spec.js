@@ -170,22 +170,22 @@ test.describe('phone: drawer', () => {
     await expect(page.locator('.shell__edge')).toHaveCount(0);
   });
 
-  test('the menu says Beta and ends with a way back to v1', async ({ page, account }) => {
+  test('the menu has no Beta and ends with the previous version (v1 under /v1/)', async ({ page, account }) => {
     await openApp(page, account);
     await menuButton(page).click();
     await waitForDrawer(page, 'open');
-    await expect(drawer(page).locator('.nav__wordmark')).toHaveText('LifeXP Beta');
-    await expect(drawer(page).locator('.nav__beta')).toBeVisible();
+    await expect(drawer(page).locator('.nav__wordmark')).toHaveText('LifeXP');
+    await expect(drawer(page).getByText('Beta')).toHaveCount(0);
 
-    const back = drawer(page).getByRole('link', { name: 'Wróć do starej wersji' });
+    const back = drawer(page).getByRole('link', { name: 'Poprzednia wersja LifeXP' });
     await expect(back).toBeVisible();
-    await expect(back).toHaveAttribute('href', '../app.html');
+    await expect(back).toHaveAttribute('href', 'v1/app.html');
     // Icon next to the text (D9), not instead of it.
     await expect(back.locator('svg[aria-hidden="true"]')).toHaveCount(1);
-    // On Pages (v2 under /lifexp-app/v2/) it resolves to v1's app.html one level up.
-    const pagesBase = 'https://example.github.io/lifexp-app/v2/';
+    // On Pages (v2 at /lifexp-app/) it resolves to the fallback v1 under /lifexp-app/v1/.
+    const pagesBase = 'https://example.github.io/lifexp-app/';
     expect(await back.evaluate((a, base) => new URL(a.getAttribute('href'), base).pathname, pagesBase)).toBe(
-      '/lifexp-app/app.html',
+      '/lifexp-app/v1/app.html',
     );
     // At the bottom: below every module entry, above the account.
     const backBox = await back.boundingBox();
@@ -285,14 +285,14 @@ test.describe('phone: tab bar', () => {
     expect(lastBottom).toBeLessThanOrEqual(bar.y);
   });
 
-  test('"+" opens the Add sheet, which hands over to v1 until the modules land', async ({ page, account }) => {
+  test('"+" opens the Add sheet, with the previous version as a quiet way out', async ({ page, account }) => {
     await openApp(page, account);
     const add = tabBar(page).getByRole('button', { name: 'Dodaj' });
     await add.click();
     const sheet = page.getByRole('dialog', { name: 'Dodaj' });
     await expect(sheet).toBeVisible();
     await expect(sheet.getByText('Wydatek')).toBeVisible();
-    await expect(sheet.getByRole('link', { name: 'Dodaj w obecnej wersji' })).toHaveAttribute('href', '../app.html');
+    await expect(sheet.getByRole('link', { name: 'Dodaj w poprzedniej wersji' })).toHaveAttribute('href', 'v1/app.html');
 
     await sheet.getByRole('button', { name: 'Zamknij' }).click();
     await expect(sheet).toBeHidden();
@@ -404,7 +404,7 @@ test.describe('themes', () => {
 
   test('the theme is set before the app script runs (no flash)', async ({ page, account }) => {
     await page.addInitScript(() => localStorage.setItem('lifexp-theme', 'gold'));
-    await page.route('**/v2/dist/assets/*.js', (route) => route.abort());
+    await page.route('**/assets/*.js', (route) => route.abort());
     await page.goto(appUrl());
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'gold');
   });

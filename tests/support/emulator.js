@@ -31,8 +31,8 @@ const auth = getAuth();
 
 const ROOT = path.join(__dirname, '..', '..');
 const NODE_MODULES = path.join(ROOT, 'node_modules');
-// "What's new" shows once per APP_VERSION (updates.js); tests mark it as seen.
-const APP_VERSION = fs.readFileSync(path.join(ROOT, 'updates.js'), 'utf8').match(/const APP_VERSION = '([^']+)'/)[1];
+// "What's new" shows once per APP_VERSION (v1/updates.js); tests mark it as seen.
+const APP_VERSION = fs.readFileSync(path.join(ROOT, 'v1', 'updates.js'), 'utf8').match(/const APP_VERSION = '([^']+)'/)[1];
 const FIREBASE_VERSION = require('firebase/package.json').version;
 
 function file(rel) {
@@ -67,7 +67,11 @@ function uniqueEmail(tag) {
   return `${tag}-${process.pid}-${Date.now()}-${counter}@test.lifexp`;
 }
 
-/** A profile that passes every v1 boot gate (verified, account mode, onboarding). */
+/**
+ * A profile that passes every v1 boot gate (verified, account mode, onboarding), as an
+ * account looks after the cutover: M4 done (local days, PLAN.md 5.4), so v2's first start
+ * writes nothing to it. tests/v2/m4.spec.js removes those two fields to see M4 run.
+ */
 function readyProfile(overrides = {}) {
   return {
     name: 'Tester',
@@ -80,6 +84,8 @@ function readyProfile(overrides = {}) {
     enabledModules: ['chores', 'money', 'games', 'stats', 'notes', 'aichat'],
     onboardingDone: true,
     lang: 'pl',
+    dayKeyMode: 'local',
+    migrations: { M4: '2026-12-01T00:00:00.000Z' },
     ...overrides,
   };
 }
@@ -114,7 +120,7 @@ async function waitForApp(page) {
 
 async function signInToApp(page, { email, password }) {
   await skipWhatsNew(page);
-  await page.goto('/index.html?emulator=1');
+  await page.goto('/v1/index.html?emulator=1');
   await page.fill('#login-email', email);
   await page.fill('#login-password', password);
   await Promise.all([
@@ -127,8 +133,8 @@ async function signInToApp(page, { email, password }) {
 /** v1's app for the session this page already has (v1 and v2 share the sign-in). */
 async function openApp(page) {
   await skipWhatsNew(page);
-  await page.goto('/app.html?emulator=1');
+  await page.goto('/v1/app.html?emulator=1');
   await waitForApp(page);
 }
 
-module.exports = { PROJECT_ID, auth, db, serveCdnFromNpm, createUser, readyProfile, todayUtcKey, signInToApp, openApp };
+module.exports = { PROJECT_ID, auth, db, serveCdnFromNpm, createUser, readyProfile, todayUtcKey, signInToApp, openApp, skipWhatsNew, waitForApp };

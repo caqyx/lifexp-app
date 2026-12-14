@@ -1,4 +1,4 @@
-// The real v1 boot (core.js, signed in on the emulators) shows the v2 beta banner
+// The real v1 boot (core.js, signed in on the emulators) shows the banner pointing to v2
 // to an ordinary account: no allowlist, nothing read from or written to Firestore
 // for it. Layout and dismissal are covered without a network in tests/beta-banner.spec.js.
 const { test, expect } = require('@playwright/test');
@@ -15,7 +15,7 @@ test('a signed-in account sees the beta banner after boot, above the bottom nav'
 
   const banner = page.getByRole('region', { name: 'Nowa wersja LifeXP' });
   await expect(banner).toBeVisible();
-  await expect(banner).toContainText('Nowa wersja LifeXP (beta) jest gotowa do testów.');
+  await expect(banner).toContainText('To poprzednia wersja LifeXP. Nowa jest już główną wersją.');
   await page.waitForFunction(() => document.getElementById('beta-banner').getAnimations().length === 0);
   const box = await banner.boundingBox();
   const nav = await page.locator('#bottom-nav').boundingBox();

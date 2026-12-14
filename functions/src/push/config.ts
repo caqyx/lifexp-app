@@ -10,11 +10,10 @@ export const TIMEOUT_SECONDS = 300;
 export const CONCURRENCY = 5;
 
 /**
- * Where a tap on the notification leads: v1's app (it holds the push subscription
- * until the cutover, R7). The address of the old send-notifications.js, which is
- * still right; at the cutover (stage 7) it becomes v2's.
+ * Where a tap on the notification leads: v2's Today at the site root (since the
+ * cutover, PLAN.md 9.1 C3). The old address (app.html) still works: it redirects here.
  */
-export const APP_URL = 'https://caqyx.github.io/lifexp-app/app.html';
+export const APP_URL = 'https://caqyx.github.io/lifexp-app/#/today';
 
 /** pushLog/{uid}_{Warsaw day}: what went out that day (server-only, firestore.rules). */
 export const PUSH_LOG = 'pushLog';

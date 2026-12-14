@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- v2 mieszkało pod /v2/ do cutoveru (PLAN.md 9.1, C3); teraz jest w katalogu głównym.
+     Stare zakładki i zainstalowane „LifeXP v2” trafiają tutaj: strona wyrejestrowuje stary
+     Service Worker z zakresu /v2/, kasuje jego precache i przechodzi pod ten sam adres
+     ekranu w katalogu głównym (#/money → ../#/money). -->
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>LifeXP</title>
+  <script>
+    (function () {
+      var target = '../' + location.search + (location.hash || '#/today');
+      var go = function () { location.replace(target); };
+      var scope = new URL('./', location.href).href;
+      var work = [];
+      if ('serviceWorker' in navigator) {
+        work.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all(regs.filter(function (r) { return r.scope === scope; }).map(function (r) { return r.unregister(); }));
+        }));
+      }
+      if ('caches' in self) {
+        work.push(caches.keys().then(function (keys) {
+          return Promise.all(keys.filter(function (k) { return k.slice(-scope.length) === scope; }).map(function (k) { return caches.delete(k); }));
+        }));
+      }
+      Promise.all(work).then(go, go);
+      setTimeout(go, 3000);
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="../#/today">LifeXP</a></p>
+</body>
+</html>

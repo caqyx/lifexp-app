@@ -4,7 +4,7 @@
 // dailyLog/{UTC day}.gamingMinutes), with no points, so the parent view, the weekly
 // report and the 60-minute parent alert (6-3b) see it. Pure: the caller passes the
 // time, the screen owns the events.
-import { utcDayKey } from '@/lib/dates';
+import { dayKey, type DayKeyMode } from '@/lib/dates';
 
 /** Shorter sessions are not written (opened by mistake, closed at once). */
 export const MIN_SESSION_MS = 30_000;
@@ -57,7 +57,7 @@ export interface GamingSession {
   game: string;
   /** Minutes. */
   duration: number;
-  /** The UTC day ("YYYY-MM-DD") whose dailyLog gets the minutes. */
+  /** The day ("YYYY-MM-DD", UTC before M4, local after) whose dailyLog gets the minutes. */
   date: string;
 }
 
@@ -69,9 +69,9 @@ export interface GamingSession {
  * dailyLog, and its form defaults that date to todayStr() when the session is saved,
  * i.e. after playing; ending is when v2 saves.
  */
-export function gamingSession(game: string, ms: number, end: Date): GamingSession | null {
+export function gamingSession(game: string, ms: number, end: Date, mode: DayKeyMode = 'utc'): GamingSession | null {
   const duration = sessionMinutes(ms);
-  return duration > 0 ? { game, duration, date: utcDayKey(end) } : null;
+  return duration > 0 ? { game, duration, date: dayKey(end, mode) } : null;
 }
 
 /** Minutes per game on `day` (v1's and v2's sessions alike, matched by name). */

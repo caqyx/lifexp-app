@@ -66,8 +66,9 @@ export const childData = signal<ChildData | null>(null);
 /** Reads everything the parent's view shows about `child`. */
 export function loadChildData(child: ParentChild, now: Date = new Date()): void {
   childData.value = { uid: child.uid, input: undefined };
-  // The 7-day window starts at 00:00 UTC of today − 6 (dailyLog days are UTC days, G13).
-  const since = new Date(`${addDays(utcDayKey(now), -6)}T00:00:00Z`);
+  // The 7-day window starts on today − 6 (G13). A day early: a child's local days (M4)
+  // can begin before 00:00 UTC.
+  const since = new Date(`${addDays(utcDayKey(now), -7)}T00:00:00Z`);
   void import('@/data/repos/parent')
     .then((repo) => repo.loadChild(child.uid, child.profile, since))
     .then(

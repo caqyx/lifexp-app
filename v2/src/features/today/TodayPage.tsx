@@ -38,7 +38,7 @@ import { ActivityRow, formatDuration } from '@/features/shared/activity';
 import { goalAmount, useCelebration } from '@/features/shared/goals';
 import { locale, t } from '@/i18n';
 import type { RouteProps } from '@/lib/route-match';
-import { formatLongDate, formatWeekdayShort, localDayKey, utcDayKey, weekOf } from '@/lib/dates';
+import { dayKey, formatLongDate, formatWeekdayShort, localDayKey, weekOf } from '@/lib/dates';
 import { formatInteger } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
 import { ensureActivityDefs, saveActivity } from '@/services/activity';
@@ -414,7 +414,8 @@ export default function TodayPage({ path, navigate }: RouteProps) {
 
   const { profile } = current;
   const sources = todaySources.value;
-  const todayKey = utcDayKey(new Date());
+  // The day dailyLog entries go under now (M4: local after the migration, UTC before).
+  const todayKey = dayKey(new Date(), profile.dayKeyMode);
   const firstName = profile.name.split(/\s+/)[0] ?? profile.name;
 
   const notify = (input: ToastInput) => {
@@ -465,7 +466,7 @@ export default function TodayPage({ path, navigate }: RouteProps) {
         minutes: draft.minutes,
         desc: draft.desc.trim(),
         pointsPerHour: rate,
-        day: utcDayKey(new Date()),
+        day: dayKey(new Date(), profile.dayKeyMode),
       }),
     );
     closeSheet();

@@ -2,6 +2,7 @@
 // is loaded after the first paint (its own chunk), so the boot screen shows at once.
 import { computed, signal } from '@preact/signals';
 import type { Profile, SessionUser } from '@/domain/profile';
+import type { DayKeyMode } from '@/lib/dates';
 
 export type ProfileState = Profile | null | 'loading' | 'error';
 
@@ -20,6 +21,14 @@ export const account = computed(() => {
   if (current.status !== 'signedIn' || typeof current.profile !== 'object' || current.profile === null) return null;
   return { user: current.user, profile: current.profile };
 });
+
+/**
+ * M4 (PLAN.md 5.4): which day new dailyLog entries go under for the signed-in account —
+ * the device's local day once the migration ran, v1's UTC day before (and signed out).
+ */
+export function dayKeyModeNow(): DayKeyMode {
+  return account.peek()?.profile.dayKeyMode ?? 'utc';
+}
 
 export async function startSession(): Promise<void> {
   let modules;

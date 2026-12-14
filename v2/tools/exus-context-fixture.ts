@@ -46,6 +46,9 @@ const profile: Profile = {
   choresCard: { mode: 'random', ids: [] },
   achievements: [],
   lastBugReportAt: null,
+  notifHours: [],
+  dayKeyMode: 'utc',
+  localDaysSince: null,
 };
 
 const task = (id: string, text: string, dueDate: string, size: Task['size'] = 'M'): Task => ({

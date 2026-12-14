@@ -1,14 +1,16 @@
 /**
- * Składa stronę GitHub Pages z dwóch części (PLAN.md 3.1):
- *   /      — pliki v1 z katalogu głównego repo, bez żadnych zmian,
- *   /v2/   — zbudowane v2 (najpierw: npm run build --prefix v2), z grami w /v2/games/<id>/
- *            (v2/public/games: kopie z scripts/vendor-game.mjs i własny Flappy Bird).
+ * Składa stronę GitHub Pages po cutoverze (PLAN.md 9.1, C3):
+ *   /      — zbudowane v2 (najpierw: npm run build --prefix v2): index.html, sw.js (Service
+ *            Worker v2, który przejmuje zainstalowane PWA v1 z zakresu /), manifest.json,
+ *            assets/, gry w /games/<id>/ (v2/public/games),
+ *   /      — oraz site/: stare adresy v1 (app.html, verify.html, parent.html, fps.html) jako
+ *            przekierowania do v2 i wycofane /v2/ (przekierowanie + Service Worker, który się
+ *            wyrejestrowuje),
+ *   /v1/   — v1 z katalogu v1/, bez żadnych zmian, jako zapasowa wersja z własnym SW.
  *
- * Do czasu tego skryptu Pages publikowało cały katalog główny. Teraz narzędzia
- * deweloperskie (testy, skrypty, dokumentacja, v2/src) zostają poza stroną,
- * więc po złożeniu skrypt sprawdza, że v1 ma wszystko, czego używa: pliki
- * z listy Service Workera, lokalne src/href w HTML i importy modułów JS.
- * Brak czegokolwiek = błąd, zanim trafi to na produkcję.
+ * Po złożeniu skrypt sprawdza, że v1 ma wszystko, czego używa: pliki z listy Service
+ * Workera, lokalne src/href w HTML i importy modułów JS, a v2 i przekierowania są na
+ * miejscu. Brak czegokolwiek = błąd, zanim trafi to na produkcję.
  *
  * Uruchomienie: node scripts/build-site.js [--out _site]
  */
@@ -18,19 +20,13 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const outArg = process.argv.indexOf('--out');
 const OUT = path.resolve(ROOT, outArg > -1 ? process.argv[outArg + 1] : '_site');
+const V1 = path.join(ROOT, 'v1');
 const V2_DIST = path.join(ROOT, 'v2', 'dist');
+const SITE = path.join(ROOT, 'site');
+const OUT_V1 = path.join(OUT, 'v1');
 
-// Wpisy katalogu głównego, które nie są częścią aplikacji v1.
-const EXCLUDE = new Set([
-  'node_modules', 'v2', 'functions', 'tests', 'test-results', 'playwright-report', 'scripts', 'docs',
-  'email-templates', '_site', 'package.json', 'package-lock.json', 'playwright.config.js',
-  'firebase.json', 'firebase.emulators.json', 'firestore.rules',
-]);
-const EXCLUDE_EXT = new Set(['.md', '.log']);
-
-function isPublished(name) {
-  return !name.startsWith('.') && !EXCLUDE.has(name) && !EXCLUDE_EXT.has(path.extname(name));
-}
+/** Stare adresy v1 w katalogu głównym, które muszą prowadzić dalej (site/). */
+const REDIRECTS = ['app.html', 'verify.html', 'parent.html', 'fps.html', 'v2/index.html', 'v2/sw.js'];
 
 function assemble() {
   if (!fs.existsSync(path.join(V2_DIST, 'index.html'))) {
@@ -38,10 +34,13 @@ function assemble() {
   }
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
-  for (const name of fs.readdirSync(ROOT)) {
-    if (isPublished(name)) fs.cpSync(path.join(ROOT, name), path.join(OUT, name), { recursive: true });
+  fs.cpSync(V2_DIST, OUT, { recursive: true });
+  for (const name of fs.readdirSync(SITE)) {
+    const target = path.join(OUT, name);
+    if (fs.existsSync(target) && !fs.statSync(target).isDirectory()) throw new Error(`site/${name} nadpisałby plik v2`);
+    fs.cpSync(path.join(SITE, name), target, { recursive: true });
   }
-  fs.cpSync(V2_DIST, path.join(OUT, 'v2'), { recursive: true });
+  fs.cpSync(V1, OUT_V1, { recursive: true });
 }
 
 // Lokalna ścieżka z atrybutu/importu → ścieżka pliku w OUT, albo null dla adresów zewnętrznych.
@@ -60,19 +59,19 @@ function missingReferences() {
   };
 
   // 1. Pliki precache'owane przez Service Worker v1.
-  const swPath = path.join(OUT, 'sw.js');
+  const swPath = path.join(OUT_V1, 'sw.js');
   const sw = fs.readFileSync(swPath, 'utf8');
   for (const list of ['STATIC', 'HTML']) {
     const m = sw.match(new RegExp(`const ${list}\\s*=\\s*\\[([^\\]]*)\\]`));
-    if (!m) throw new Error(`Nie znaleziono listy ${list} w sw.js`);
-    for (const [, file] of m[1].matchAll(/'([^']+)'/g)) expect(path.join(OUT, file), swPath);
+    if (!m) throw new Error(`Nie znaleziono listy ${list} w v1/sw.js`);
+    for (const [, file] of m[1].matchAll(/'([^']+)'/g)) expect(path.join(OUT_V1, file), swPath);
   }
 
-  // 2. Lokalne src/href w HTML i importy w JS (także w <script type="module"> wewnątrz HTML).
+  // 2. Lokalne src/href w HTML i importy w JS v1 (także w <script type="module"> wewnątrz HTML).
   const IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"](\.{1,2}\/[^'"]+)['"]/g;
   const ASSET_LITERAL = /['"`]((?:\.\/)?[\w./-]+\.(?:html|js|json|css|png|svg|webmanifest))[?#'"`]/g;
-  for (const name of fs.readdirSync(OUT)) {
-    const file = path.join(OUT, name);
+  for (const name of fs.readdirSync(OUT_V1)) {
+    const file = path.join(OUT_V1, name);
     const ext = path.extname(name);
     if (ext !== '.html' && ext !== '.js') continue;
     const text = fs.readFileSync(file, 'utf8');
@@ -84,16 +83,16 @@ function missingReferences() {
     for (const [, ref] of text.matchAll(ASSET_LITERAL)) expect(localTarget(ref, file), file);
   }
 
-  // 3. v2.
-  expect(path.join(OUT, 'v2', 'index.html'), path.join(OUT, 'v2'));
+  // 3. v2 w katalogu głównym (strona, Service Worker, manifest) i przekierowania starych adresów.
+  for (const file of ['index.html', 'sw.js', 'manifest.json', ...REDIRECTS]) expect(path.join(OUT, file), OUT);
 
-  // 4. Gry v2 (v2/public/games → /v2/games/<id>/): każda ze stroną z CSP i z metryczką:
+  // 4. Gry v2 (v2/public/games → /games/<id>/): każda ze stroną z CSP i z metryczką:
   //    kopia (scripts/vendor-game.mjs) ma VENDORED.json, który mówi, skąd i z którego
   //    commitu jest; gra LifeXP pisana w tym repo (Flappy Bird) ma GAME.json z
   //    "source": "lifexp", zamiast udawać kopię. Katalog zaczynający się od "_" (np. _engine,
   //    wspólny silnik Wave Rush i Ship Rush) to kod współdzielony przez gry, nie gra: nie ma
   //    własnej strony.
-  const gamesDir = path.join(OUT, 'v2', 'games');
+  const gamesDir = path.join(OUT, 'games');
   if (fs.existsSync(gamesDir)) {
     for (const id of fs.readdirSync(gamesDir)) {
       const dir = path.join(gamesDir, id);
@@ -132,11 +131,11 @@ function main() {
     process.exit(1);
   }
   const count = fs.readdirSync(OUT).length;
-  console.log(`Strona złożona w ${path.relative(ROOT, OUT) || '.'}: ${count} wpisów w katalogu głównym, v2 w /v2/.`);
+  console.log(`Strona złożona w ${path.relative(ROOT, OUT) || '.'}: v2 w katalogu głównym (${count} wpisów), v1 w /v1/.`);
 }
 
 if (require.main === module) {
   try { main(); } catch (e) { console.error(e.message); process.exit(1); }
 }
 
-module.exports = { isPublished, localTarget };
+module.exports = { localTarget };

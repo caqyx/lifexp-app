@@ -5,7 +5,7 @@
 // is opened on its own (built, v2/dist); no account.
 const { test, expect } = require('@playwright/test');
 
-const PAGE = '/v2/dist/games/wardens/index.html';
+const PAGE = '/games/wardens/index.html';
 const PROGRESS = 'lifexp-wardens-progress';
 
 /** Saved progress before the page loads. @param {import('@playwright/test').Page} page @param {object} stars */

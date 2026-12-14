@@ -25,7 +25,7 @@ async function boot(page) {
   page.on('pageerror', e => errors.push(String(e)));
   await page.route('**/three.module.js', route =>
     route.fulfill({ status: 200, contentType: 'application/javascript', body: threeSrc }));
-  await page.goto('/fps.html');
+  await page.goto('/v1/fps.html');
   await page.waitForFunction(() => !!window.GAME, null, { timeout: 30000 });
   await page.evaluate(() => document.getElementById('ov-cta').click());
   return errors;
@@ -43,7 +43,7 @@ function frames(page, n) {
 test('the pinned `three` devDependency matches the version fps.html imports', () => {
   // If these drift apart, every test below would silently exercise a different
   // Three.js than real users get from the CDN.
-  const html = fs.readFileSync(path.join(__dirname, '..', 'fps.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'v1', 'fps.html'), 'utf8');
   const requested = html.match(/three@([\d.]+)\/build\/three\.module\.js/);
   expect(requested, 'fps.html should import a pinned three version').not.toBeNull();
   const installed = require('../package.json').devDependencies.three;

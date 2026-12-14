@@ -2,13 +2,15 @@
 // own address (#/settings/<section>), so Back returns to the list. The list says
 // what each section is set to now. Settings that belong to one module stay there
 // (chores in Obowiązki, the limit and categories in Pieniądze); the list links to them.
-import { Blocks, ClipboardCheck, Palette, ShieldCheck, Trophy, UserRound, Wallet, Zap } from 'lucide-preact';
+import { Bell, Blocks, ClipboardCheck, Palette, ShieldCheck, Trophy, UserRound, Wallet, Zap } from 'lucide-preact';
 import { OPTIONAL_MODULES, isModuleOn } from '@/domain/modules';
 import type { Profile } from '@/domain/profile';
 import { DAILY_LIMIT_DEFAULT } from '@/domain/points';
 import { language, locale, t } from '@/i18n';
 import type { RouteProps } from '@/lib/route-match';
 import { formatInteger } from '@/lib/format';
+import { formatClock } from '@/lib/dates';
+import { sortedHours } from '@/domain/push';
 import { account } from '@/stores/session';
 import { themePreference } from '@/stores/theme';
 import { ButtonLink } from '@/ui/components/ButtonLink';
@@ -19,6 +21,7 @@ import { ActivitiesSection } from './ActivitiesSection';
 import { AppearanceSection } from './AppearanceSection';
 import { ConsistencySection } from './ConsistencySection';
 import { ModulesSection } from './ModulesSection';
+import { NotificationsSection } from './NotificationsSection';
 import { PointsSection } from './PointsSection';
 import './settings.css';
 
@@ -26,6 +29,7 @@ const SECTIONS = {
   modules: ModulesSection,
   appearance: AppearanceSection,
   account: AccountSection,
+  notifications: NotificationsSection,
   points: PointsSection,
   activities: ActivitiesSection,
   consistency: ConsistencySection,
@@ -81,6 +85,22 @@ function Home({ profile }: { profile: Profile }) {
               title={t('settings.account')}
               meta={profile.name}
               href="#/settings/account"
+            />
+            <ListRow
+              leading={
+                <IconTile>
+                  <Bell />
+                </IconTile>
+              }
+              title={t('settings.notifications')}
+              meta={
+                profile.notifHours.length
+                  ? sortedHours(profile.notifHours)
+                      .map((h) => formatClock(h * 60, locale()))
+                      .join(', ')
+                  : t('settings.push.noHoursShort')
+              }
+              href="#/settings/notifications"
             />
             <ListRow
               leading={

@@ -31,10 +31,10 @@ test('a tap during the exit animation does not land on the sheet sliding away', 
   await expect(sheet).toBeVisible();
   const box = await plus.boundingBox();
   await sheet.getByRole('button', { name: 'Zamknij' }).tap();
-  // Where "+" is, the sheet's "Dodaj w obecnej wersji" link was still passing by.
+  // Where "+" is, the sheet's "Dodaj w poprzedniej wersji" link was still passing by.
   await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
   await expect(sheet).toBeHidden();
-  await expect(page).toHaveURL(/v2\/dist\/index\.html.*#\/today$/);
+  await expect(page).toHaveURL(/:\d+\/\?emulator=1#\/today$/);
   await plus.tap();
   await expect(sheet).toBeVisible();
 });

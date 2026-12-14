@@ -7,7 +7,7 @@
 // is opened on its own (built, v2/dist), the way GameHost's frame shows it; no account.
 const { test, expect } = require('@playwright/test');
 
-const PAGE = '/v2/dist/games/wardens/index.html';
+const PAGE = '/games/wardens/index.html';
 
 const SCREENS = [
   { name: 'Pixel 7 upright', viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625 },

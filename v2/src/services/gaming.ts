@@ -2,6 +2,7 @@
 // domain/gaming, then the repository's batch. Saving does not wait for the server
 // (CLAUDE.md): the session is worked out at once and `saved` settles later; offline
 // Firestore queues the write. No points: gaming is only recorded, as v1 records it.
+import { dayKeyModeNow } from '@/stores/session';
 import { logGamingSession, logGamingSessionOnce, newGamingSessionId } from '@/data/repos/gaming';
 import {
   gamingSession,
@@ -26,7 +27,7 @@ export function newPlayId(uid: string): string {
 
 /** Ends session `id` of `game` after `ms` of play at `end`. */
 export function recordPlay(uid: string, id: string, game: string, ms: number, end = new Date()): GamingRecord {
-  const session = gamingSession(game, ms, end);
+  const session = gamingSession(game, ms, end, dayKeyModeNow());
   return { session, saved: session ? logGamingSession(uid, id, session, end) : Promise.resolve() };
 }
 
@@ -79,7 +80,7 @@ export async function recoverPlays(uid: string): Promise<number> {
   let written = 0;
   try {
     for (const play of playsToRecover(readPending(), uid, PAGE_ID)) {
-      const session = gamingSession(play.game, play.ms, new Date(play.endedAt));
+      const session = gamingSession(play.game, play.ms, new Date(play.endedAt), dayKeyModeNow());
       if (session && (await logGamingSessionOnce(uid, play.id, session, new Date(play.endedAt)))) written += 1;
       releasePlay(play.id);
     }

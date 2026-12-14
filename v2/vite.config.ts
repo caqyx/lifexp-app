@@ -23,7 +23,7 @@ export default defineConfig({
       injectManifest: {
         // Classic script: module Service Workers are too new on older iPhones.
         rollupFormat: 'iife',
-        globPatterns: ['**/*.{js,css,html,woff2,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,webmanifest,json}'],
         // Vendored games (public/games, stage g-1) are cached when first played, not
         // installed with the app: Wartime alone is ~4.5 MB (src/sw.ts). The same for the opt-in
         // reader's pdf.js, JSZip and Literata (its pdf.js worker, .mjs, is not matched anyway).
@@ -39,10 +39,12 @@ export default defineConfig({
           'assets/manrope-vietnamese-*',
         ],
       },
+      // The address v1's manifest had: an installed v1 app keeps its identity (start_url ./)
+      // and picks up this one at the cutover (PLAN.md 9.1, C3).
+      manifestFilename: 'manifest.json',
       manifest: {
-        // Its own name while v1 and v2 live side by side, so two installed icons are told apart.
-        name: 'LifeXP v2',
-        short_name: 'LifeXP v2',
+        name: 'LifeXP',
+        short_name: 'LifeXP',
         description: 'Zarabiaj punkty za produktywność i obowiązki, zamieniaj je na realne pieniądze.',
         lang: 'pl',
         start_url: './',
@@ -53,6 +55,8 @@ export default defineConfig({
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          // v1's maskable icon, so an installed app's icon does not change at the cutover.
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),

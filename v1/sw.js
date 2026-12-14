@@ -33,8 +33,10 @@ self.addEventListener('notificationclick', (e) => {
 });
 
 // ── PWA app-shell cache ──
-const CACHE = 'lifexp-shell-v57';
-const STATIC = ['style.css', 'manifest.json', 'lifexp-logo.svg', 'icon-192.png', 'icon-512.png', 'games.js', 'beta-banner.js'];
+// Od cutoveru (PLAN.md 9.1, C3) v1 mieszka pod /v1/ z własnym zakresem, a katalog główny
+// to v2, którego sw.js kasuje stare `lifexp-shell-*`. Dlatego tu inny przedrostek.
+const CACHE = 'lifexp-v1-shell-v1';
+const STATIC = ['style.css', 'manifest.json', 'lifexp-logo.svg', 'icon-192.png', 'icon-512.png', 'games.js', 'beta-banner.js', 'update-banner.js'];
 const HTML   = ['index.html', 'app.html', 'verify.html', 'parent.html', 'fps.html'];
 
 // Precache STATIC *i* HTML na starcie — bez tego HTML trafiał do cache TYLKO
@@ -53,15 +55,22 @@ self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
       .then((c) => Promise.all(PRECACHE.map((url) => fetch(url, { cache: 'reload' }).then((resp) => c.put(url, resp)))))
-      .then(() => self.skipWaiting())
   );
 });
 
-// Czyści tylko własne stare wersje (`lifexp-shell-*`). v2 pod /v2/ ma swój Service
-// Worker i cache `lifexp-v2-*` na tym samym originie — skasowanie ich zepsułoby v2 offline.
+// Nowa wersja NIE przejmuje stron sama (bez skipWaiting w install): czeka, a strony
+// pokazują „Dostępna nowa wersja LifeXP — Odśwież” (update-banner.js). Dotknięcie
+// „Odśwież” wysyła tę wiadomość, SW przejmuje strony, strona się przeładowuje.
+// Pierwsza instalacja nie ma na kogo czekać i działa od razu (PLAN.md 9.1, C2).
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+// Czyści tylko własne stare wersje (`lifexp-v1-shell-*`). v2 w katalogu głównym ma swój
+// Service Worker i cache `lifexp-v2-*` na tym samym originie — skasowanie ich zepsułoby v2 offline.
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('lifexp-shell-') && k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('lifexp-v1-shell-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

@@ -24,7 +24,7 @@ import {
   sortActivityDefs,
   type ActivityDef,
 } from '@/domain/activity';
-import { utcDayKey } from '@/lib/dates';
+import { dayKey, entryDayKey, type DayKeyMode } from '@/lib/dates';
 import { activityDefFromData, activityFromData, newActivityData } from '../converters/activity';
 import { numberOr } from '../converters/fields';
 import { db } from '../firebase';
@@ -35,6 +35,14 @@ const userOf = (uid: string) => doc(db, 'users', uid);
 const activitiesOf = (uid: string) => collection(db, 'users', uid, 'activities');
 const defsOf = (uid: string) => collection(db, 'users', uid, 'activityDefs');
 const dayOf = (uid: string, key: string) => doc(db, 'users', uid, 'dailyLog', key);
+
+/** M4 (PLAN.md 5.4): the server's profile says which day new entries go under. */
+const modeOf = (profile: DocumentData | undefined): DayKeyMode => (profile?.dayKeyMode === 'local' ? 'local' : 'utc');
+const localSinceOf = (profile: DocumentData | undefined): Date | null => {
+  const at: unknown = profile?.migrations?.M4;
+  const date = typeof at === 'string' ? new Date(at) : null;
+  return date && !Number.isNaN(date.getTime()) ? date : null;
+};
 
 /**
  * Every definition with a name, in v1's order. An empty answer from the local cache
@@ -109,7 +117,7 @@ export interface LogActivityInput {
   pointsPerHour: number;
   /** The entry's time; for an offline draft, when the draft was made. */
   now: Date;
-  /** The UTC day whose dailyLog gets the points; the day of `now` unless a draft says otherwise. */
+  /** The day whose dailyLog gets the points; the day of `now` (in the profile's M4 mode) unless a draft says otherwise. */
   day?: string;
 }
 
@@ -128,9 +136,9 @@ export type LogActivityOutcome =
  */
 export function logActivity(uid: string, input: LogActivityInput): Promise<LogActivityOutcome> {
   return runTransaction(db, async (tx): Promise<LogActivityOutcome> => {
-    const dayRef = dayOf(uid, input.day ?? utcDayKey(input.now));
-    const day = await tx.get(dayRef);
     const user = await tx.get(userOf(uid));
+    const dayRef = dayOf(uid, input.day ?? dayKey(input.now, modeOf(user.data())));
+    const day = await tx.get(dayRef);
     const earnedToday = day.exists() ? numberOr(day.data().pointsEarned) : 0;
     const credit = creditActivity(input.minutes, input.pointsPerHour, earnedToday, numberOr(user.data()?.dailyLimit));
     if (credit.points === 0) return { ok: false, problem: 'dailyLimit', limit: credit.limit };
@@ -162,10 +170,10 @@ export function deleteActivity(uid: string, id: string): Promise<number> {
     if (!snap.exists()) return 0;
     const activity = activityFromData(id, snap.data());
     const points = numberOr(snap.data().points);
-    // The UTC day of its timestamp (G13); an entry without one has no day to correct.
-    const dayRef = activity ? dayOf(uid, utcDayKey(activity.at)) : null;
-    const day = dayRef ? await tx.get(dayRef) : null;
     const user = await tx.get(userOf(uid));
+    // The day of its timestamp (G13; local days after M4); an entry without one has no day to correct.
+    const dayRef = activity ? dayOf(uid, entryDayKey(activity.at, modeOf(user.data()), localSinceOf(user.data()))) : null;
+    const day = dayRef ? await tx.get(dayRef) : null;
     const totals = user.data()?.points;
     const after = revertActivity(points, {
       dayPoints: day?.exists() ? numberOr(day.data().pointsEarned) : null,

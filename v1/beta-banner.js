@@ -1,8 +1,8 @@
-// Pasek „Nowa wersja LifeXP (beta)” na dole app.html (docs/v2/PLAN.md 9.1, beta-1).
-// Pokazuje go core.js każdemu zalogowanemu kontu po starcie aplikacji — bez listy
-// dostępu, bez odczytu i zapisu w Firestore, bez analityki. „Wypróbuj” prowadzi do
-// v2 (v2/ względem strony, więc działa też pod /lifexp-app/), „Nie teraz” chowa
-// pasek na 7 dni (tylko localStorage tego urządzenia).
+// Pasek „Nowa wersja LifeXP” na dole app.html (docs/v2/PLAN.md 9.1, beta-1, od C3 bez
+// „beta”). Od cutoveru v1 mieszka pod /v1/ jako zapasowa wersja, a nowa jest w katalogu
+// głównym: „Przejdź” prowadzi tam (../ względem strony), „Nie teraz” chowa pasek na
+// 7 dni (tylko localStorage tego urządzenia). Pokazuje go core.js każdemu zalogowanemu
+// kontu po starcie — bez listy dostępu, bez odczytu i zapisu w Firestore.
 //
 // Moduł nie importuje Firebase, więc testy (bez sieci) ładują go wprost.
 // Układ: pasek siedzi NAD dolnym paskiem nawigacji i przesuwa w górę FAB-y oraz
@@ -13,8 +13,8 @@ export const DISMISS_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const TEXT = {
-  pl: { region: 'Nowa wersja LifeXP', message: 'Nowa wersja LifeXP (beta) jest gotowa do testów.', tryIt: 'Wypróbuj', later: 'Nie teraz' },
-  en: { region: 'New LifeXP version', message: 'The new LifeXP (beta) is ready to test.', tryIt: 'Try it', later: 'Not now' },
+  pl: { region: 'Nowa wersja LifeXP', message: 'To poprzednia wersja LifeXP. Nowa jest już główną wersją.', tryIt: 'Przejdź', later: 'Nie teraz' },
+  en: { region: 'New LifeXP version', message: 'This is the previous LifeXP. The new one is now the main version.', tryIt: 'Go there', later: 'Not now' },
 };
 
 function currentLang() {
@@ -102,7 +102,7 @@ export function showBetaBanner() {
   actions.className = 'beta-banner__actions';
   actions.append(
     button('beta-banner__later btn-secondary', () => { dismissFor7Days(); removeBanner(); }),
-    button('beta-banner__try btn-primary', () => { window.location.assign(new URL('v2/', window.location.href).href); }),
+    button('beta-banner__try btn-primary', () => { window.location.assign(new URL('../', window.location.href).href); }),
   );
   banner.append(text, actions);
   document.body.append(banner);

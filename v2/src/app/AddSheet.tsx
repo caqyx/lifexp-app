@@ -7,6 +7,7 @@ import { ButtonLink } from '@/ui/components/ButtonLink';
 import { IconTile, List, ListRow } from '@/ui/components/Display';
 import { Card } from '@/ui/components/Layout';
 import { Sheet } from '@/ui/components/Sheet';
+import { V1_APP } from './links';
 
 interface AddItem {
   icon: LucideIcon;
@@ -46,7 +47,7 @@ export function AddSheet({ open, modules, onClose, onPick }: AddSheetProps) {
       footer={
         // Everything listed is added here; the old version stays reachable for the rest
         // (e.g. a gaming session), as a quiet way out rather than the sheet's main action.
-        <ButtonLink variant="quiet" block href="../app.html">
+        <ButtonLink variant="quiet" block href={V1_APP}>
           {t('add.openV1')}
         </ButtonLink>
       }

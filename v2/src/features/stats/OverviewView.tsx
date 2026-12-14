@@ -16,7 +16,7 @@ import {
   type TopActivity,
 } from '@/domain/stats';
 import { locale, t } from '@/i18n';
-import { formatWeekdayLong, utcDayKey } from '@/lib/dates';
+import { dayKey, formatWeekdayLong } from '@/lib/dates';
 import { formatInteger } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
 import { stats as statsSources, watchStats } from '@/stores/stats';
@@ -170,7 +170,7 @@ function Loading() {
 export function OverviewView({ uid, profile }: { uid: string; profile: Profile }) {
   useEffect(() => watchStats(uid), [uid]);
   const sources = statsSources.value;
-  const todayKey = utcDayKey(new Date());
+  const todayKey = dayKey(new Date(), profile.dayKeyMode);
   const weeks = sources.days ? statsWeeks(sources.days, todayKey) : undefined;
   const top = sources.latest ? topActivities(sources.latest) : undefined;
   const pointsUnit = (n: number) => t('units.points', { points: n });

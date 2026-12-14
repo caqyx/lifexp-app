@@ -1,9 +1,9 @@
 {
   "app": {
     "name": "LifeXP",
-    "newVersion": "Jest nowa wersja aplikacji.",
+    "newVersion": "Dostępna nowa wersja LifeXP",
     "reload": "Odśwież",
-    "beta": "Beta"
+    "later": "Później"
   },
   "nav": {
     "label": "Nawigacja",
@@ -26,7 +26,7 @@
     "gallery": "Komponenty",
     "account": "Konto",
     "signOut": "Wyloguj",
-    "classicApp": "Wróć do starej wersji",
+    "classicApp": "Poprzednia wersja LifeXP",
     "tabBar": "Na skróty",
     "add": "Dodaj",
     "parent": "Rodzic",
@@ -496,7 +496,7 @@
     "settings": "Ustawienia",
     "limitTitle": "Miesięczny limit wydatków",
     "limitLabel": "Limit",
-    "limitHint": "Puste pole to 200 zł, jak w obecnej wersji; 0 wyłącza limit.",
+    "limitHint": "Puste pole to 200 zł; 0 wyłącza limit.",
     "saveLimit": "Zapisz limit",
     "limitSaved": "Limit zapisany: {{amount}}.",
     "limitOff": "Limit wyłączony.",
@@ -587,7 +587,7 @@
     "needType": "Wybierz rodzaj aktywności.",
     "needMinutes": "Co najmniej {{min}} minut.",
     "dailyLimit": "Dzienny limit punktów jest już osiągnięty. Nic nie zapisano.",
-    "noDefs": "Nie masz rodzajów aktywności. Dodasz je w Ustawieniach obecnej wersji.",
+    "noDefs": "Nie masz rodzajów aktywności. Dodasz je w Ustawieniach → Aktywności.",
     "earned": "+{{points}} pkt za: {{name}}",
     "levelUp": "+{{points}} pkt. Nowy poziom: {{level}}, {{title}}!",
     "saveFailed": "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.",
@@ -748,8 +748,8 @@
     "added": "Szkic zapisany na koncie.",
     "discarded": "Szkic odrzucony.",
     "empty": "Wszystkie szkice przetworzone.",
-    "gamingNote": "Sesję grania dodasz w obecnej wersji LifeXP albo odrzucisz tutaj.",
-    "otherNote": "Ten szkic otworzysz w obecnej wersji LifeXP.",
+    "gamingNote": "Sesję grania dodasz w poprzedniej wersji LifeXP albo odrzucisz tutaj.",
+    "otherNote": "Ten szkic otworzysz w poprzedniej wersji LifeXP.",
     "invalid": "Tego szkicu nie da się zapisać. Możesz go odrzucić.",
     "failed": "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.",
     "pending_one": "Masz {{count}} szkic do zatwierdzenia",
@@ -773,12 +773,12 @@
     "expense": "Wydatek",
     "note": "Notatka",
     "comingIn": "Tutaj od etapu {{stage}}",
-    "openV1": "Dodaj w obecnej wersji"
+    "openV1": "Dodaj w poprzedniej wersji"
   },
   "auth": {
     "boot": "Uruchamianie LifeXP…",
     "title": "Zaloguj się",
-    "intro": "To samo konto i te same dane co w obecnej wersji LifeXP.",
+    "intro": "Zarabiaj punkty. Odbieraj nagrody.",
     "email": "E-mail",
     "password": "Hasło",
     "submit": "Zaloguj się",
@@ -850,8 +850,8 @@
   },
   "comingSoon": {
     "overline": "W budowie",
-    "body": "Ten ekran powstaje w etapie {{stage}} przebudowy. Do tego czasu wszystko działa w obecnej wersji LifeXP.",
-    "openV1": "Otwórz obecną wersję"
+    "body": "Ten ekran jest na razie tylko w poprzedniej wersji LifeXP.",
+    "openV1": "Otwórz poprzednią wersję"
   },
   "ui": {
     "loading": "Wczytywanie…",
@@ -1000,7 +1000,7 @@
       "pl": "Polski",
       "en": "English"
     },
-    "languageEverywhere": "Język zapisuje się na koncie, więc obowiązuje też na innych urządzeniach i w obecnej wersji.",
+    "languageEverywhere": "Język zapisuje się na koncie, więc obowiązuje też na innych urządzeniach i w poprzedniej wersji.",
     "profile": "Profil",
     "accountMode": "Tryb konta",
     "accountModeHint": "Zmienisz go w każdej chwili. Przejście na solo zrywa połączenie z rodzicem.",
@@ -1047,7 +1047,7 @@
     "perHour": "pkt/h",
     "activityPointsHint": "Za godzinę; krótsza aktywność daje proporcjonalnie mniej.",
     "activityIcon": "Ikona",
-    "activityIconHint": "Widać ją w obecnej wersji LifeXP.",
+    "activityIconHint": "Widać ją w poprzedniej wersji LifeXP.",
     "activityColor": "Kolor",
     "activityNeedName": "Wpisz nazwę.",
     "activityNeedPoints": "Wpisz liczbę punktów większą od zera.",
@@ -1122,7 +1122,7 @@
     "daysOff_other": "{{count}} dni się nie zgadza",
     "checkOk": "Zgadza się",
     "daysTitle": "Dni, które się nie zgadzają",
-    "daysNote": "Dni liczone według czasu UTC, jak w obecnej wersji.",
+    "daysNote": "Dni do zmiany na czas lokalny liczone według UTC, jak w poprzedniej wersji; potem według czasu na urządzeniu.",
     "dayMeta": "Aktywności {{expected}} · zapis dnia {{actual}}",
     "daysShown": "Widać {{shown}} najnowszych z {{all}}.",
     "balanceTitle": "Skąd saldo z historii",
@@ -1161,7 +1161,35 @@
     "parentAlertsOn": "Rodzic dostanie powiadomienia.",
     "parentAlertsOff": "Powiadomienia dla rodzica wyłączone.",
     "weeklyReportOn": "Raport tygodniowy włączony.",
-    "weeklyReportOff": "Raport tygodniowy wyłączony."
+    "weeklyReportOff": "Raport tygodniowy wyłączony.",
+    "notifications": "Powiadomienia",
+    "push": {
+      "title": "Na tym urządzeniu",
+      "enable": "Włącz powiadomienia",
+      "refresh": "Odśwież powiadomienia na tym urządzeniu",
+      "states": {
+        "unsupported": "Ta przeglądarka nie obsługuje powiadomień. Na iPhonie dodaj LifeXP do ekranu początkowego i otwórz go stamtąd.",
+        "blocked": "Powiadomienia są zablokowane w ustawieniach przeglądarki. Zezwól na nie tam, potem wróć tutaj.",
+        "off": "Powiadomienia są wyłączone na tym urządzeniu.",
+        "allowed": "Powiadomienia są włączone na tym urządzeniu."
+      },
+      "enabled": "Powiadomienia włączone na tym urządzeniu.",
+      "denied": "Nie udzielono zgody na powiadomienia.",
+      "noToken": "Nie udało się włączyć powiadomień na tym urządzeniu. Spróbuj ponownie za chwilę.",
+      "unsupported": "Ta przeglądarka nie obsługuje powiadomień.",
+      "hoursTitle": "Godziny przypomnień",
+      "hoursHint": "Wybierz do {{max}} godzin (czas polski). Przypomnienie przyjdzie tylko wtedy, gdy jest o czym przypomnieć: seria do podtrzymania albo obowiązki pod koniec miesiąca.",
+      "noHours": "Brak wybranych godzin — przypomnienia nie będą wysyłane.",
+      "noHoursShort": "Bez przypomnień",
+      "hour": "Godzina",
+      "chooseHour": "Wybierz godzinę",
+      "add": "Dodaj",
+      "remove": "Usuń {{hour}}",
+      "hourAdded": "Dodano {{hour}}.",
+      "hourRemoved": "Usunięto {{hour}}.",
+      "hourAlready": "Ta godzina już jest na liście.",
+      "hoursMax": "Możesz wybrać najwyżej 3 godziny."
+    }
   },
   "setup": {
     "title": "Pierwsze kroki",
@@ -2090,5 +2118,31 @@
   "charts": {
     "noPoints": "Brak punktów w tych dniach.",
     "noGaming": "Bez grania w tych dniach."
+  },
+  "welcome": {
+    "overline": "Co nowego w LifeXP",
+    "skip": "Pomiń",
+    "next": "Dalej",
+    "back": "Wstecz",
+    "start": "Zaczynamy",
+    "step": "Krok {{n}} z {{total}}",
+    "slides": {
+      "look": {
+        "title": "Nowy wygląd, te same dane",
+        "body": "LifeXP ma nowy wygląd i motywy: LifeXP jasny i ciemny, iOS i Gold. Konto, punkty, pieniądze i historia są te same co wcześniej."
+      },
+      "modules": {
+        "title": "Kalendarz, Czytnik i gry",
+        "body": "Nowe moduły: Kalendarz z zadaniami i wydarzeniami, Czytnik książek i gry, w tym Rush, Strażnicy Doliny i Świetlik. Włączasz je w Ustawieniach → Moduły."
+      },
+      "assistant": {
+        "title": "Ex-us i powiadomienia",
+        "body": "Ex-us wykonuje komendy od razu, także bez internetu. Kalendarz przypomina o wydarzeniach w aplikacji, a powiadomienia push i ich godziny ustawisz w Ustawieniach → Powiadomienia."
+      },
+      "layout": {
+        "title": "Wszystko pod ręką",
+        "body": "Na telefonie najważniejsze ekrany są na dolnym pasku, a reszta w menu. Gdy wyjdzie nowa wersja, u góry pojawi się „Odśwież”. Poprzednia wersja zostaje jeszcze przez jakiś czas w menu."
+      }
+    }
   }
 }

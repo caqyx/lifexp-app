@@ -6,7 +6,7 @@ const { test, expect, appUrl, openSignedIn, waitForServiceWorker } = require('..
 
 test.use({ serviceWorkers: 'allow', viewport: { width: 390, height: 844 } });
 
-test('the worker installs with the /v2/ scope and precaches the app', async ({ page, account }) => {
+test('the worker installs with the site-wide scope and precaches the app', async ({ page, account }) => {
   await openSignedIn(page, account, '#/today');
   await waitForServiceWorker(page);
 
@@ -17,8 +17,8 @@ test('the worker installs with the /v2/ scope and precaches the app', async ({ p
     const urls = precache ? (await (await caches.open(precache)).keys()).map((r) => new URL(r.url).pathname) : [];
     return { scope: new URL(registration.scope).pathname, names, urls };
   });
-  expect(info.scope).toBe('/v2/dist/');
-  expect(info.urls.some((u) => u.endsWith('/v2/dist/index.html'))).toBe(true);
+  expect(info.scope).toBe('/');
+  expect(info.urls).toContain('/index.html');
   expect(info.urls.some((u) => /\/assets\/firebase-[\w-]+\.js$/.test(u))).toBe(true);
   expect(info.urls.some((u) => u.endsWith('.map'))).toBe(false);
 
@@ -27,8 +27,10 @@ test('the worker installs with the /v2/ scope and precaches the app', async ({ p
     const href = document.querySelector('link[rel="manifest"]').href;
     return (await fetch(href)).json();
   });
-  expect(manifest).toMatchObject({ name: 'LifeXP v2', display: 'standalone', start_url: './', scope: './' });
-  expect(manifest.icons.map((i) => i.sizes)).toEqual(['192x192', '512x512']);
+  // At v1's old address and with v1's name and start_url: installed v1 apps keep their identity.
+  expect(new URL(await page.evaluate(() => document.querySelector('link[rel="manifest"]').href)).pathname).toBe('/manifest.json');
+  expect(manifest).toMatchObject({ name: 'LifeXP', short_name: 'LifeXP', display: 'standalone', start_url: './', scope: './' });
+  expect(manifest.icons.map((i) => `${i.sizes} ${i.purpose}`)).toEqual(['192x192 any', '512x512 any', '512x512 maskable']);
 });
 
 test('offline, v2 starts from the precache and shows Today from cached data', async ({ page, context }) => {
@@ -46,18 +48,18 @@ test('offline, v2 starts from the precache and shows Today from cached data', as
   await context.setOffline(false);
 });
 
-test("v1's worker updating does not delete v2's caches", async ({ page, context, account }) => {
+test("the fallback v1's worker (/v1/) and v2's at the root keep each other's caches", async ({ page, context, account }) => {
   await openSignedIn(page, account, '#/today');
   await waitForServiceWorker(page);
 
-  // v1's pages register sw.js with scope / (its activation used to delete every other
-  // cache). Registered here from a plain v1 file, because v1's pages redirect a
-  // signed-in person — and the session is shared with v2.
+  // Since the cutover v1 lives under /v1/ with its own worker (scope /v1/, caches
+  // `lifexp-v1-shell-*`). Registered here from a plain v1 file, because v1's pages
+  // redirect a signed-in person — and the session is shared with v2.
   await serveCdnFromNpm(context);
   const v1 = await context.newPage();
-  await v1.goto('/manifest.json');
+  await v1.goto('/v1/manifest.json');
   const v1State = await v1.evaluate(async () => {
-    const registration = await navigator.serviceWorker.register('/sw.js');
+    const registration = await navigator.serviceWorker.register('/v1/sw.js');
     const worker = registration.installing || registration.waiting || registration.active;
     if (worker.state !== 'activated') {
       await new Promise((resolve) => {
@@ -71,7 +73,11 @@ test("v1's worker updating does not delete v2's caches", async ({ page, context,
 
   const names = await page.evaluate(() => caches.keys());
   expect(names.some((n) => n.startsWith('lifexp-v2-precache'))).toBe(true);
-  expect(names.some((n) => n.startsWith('lifexp-shell-'))).toBe(true);
+  expect(names.some((n) => n.startsWith('lifexp-v1-shell-'))).toBe(true);
+  // v2's worker deletes only the old root v1's `lifexp-shell-*`: a reload keeps the fallback's.
+  await page.reload();
+  await expect(page.locator('.topbar__title')).toHaveText('Dziś');
+  expect((await page.evaluate(() => caches.keys())).some((n) => n.startsWith('lifexp-v1-shell-'))).toBe(true);
 
   await context.setOffline(true);
   await page.goto(appUrl('#/today'));
