@@ -2,6 +2,7 @@
 // local days (`dayKeyMode: 'local'` with its marker `migrations.M4`, once); from then on
 // new dailyLog entries go under the device's local day. Checked on a device far east of
 // UTC, where the local day is often not the UTC one.
+const { FieldValue } = require('firebase-admin/firestore');
 const { createUser, db, openApp, serveCdnFromNpm } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
@@ -13,6 +14,8 @@ const profileOf = async (uid) => (await db.doc(`users/${uid}`).get()).data();
 
 test('the first start sets local days once; an activity then goes under the local day', async ({ page }) => {
   const account = await createUser({ tag: 'm4' });
+  // An account from before the cutover: v1's UTC days, no marker.
+  await db.doc(`users/${account.uid}`).update({ dayKeyMode: FieldValue.delete(), migrations: FieldValue.delete() });
   await openSignedIn(page, account, '#/today');
   await expect.poll(async () => (await profileOf(account.uid)).dayKeyMode).toBe('local');
   const marker = (await profileOf(account.uid)).migrations.M4;

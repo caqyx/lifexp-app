@@ -237,7 +237,7 @@ test.describe('v1 on a desktop', () => {
     const parent = await createUser({ tag: 'parent-v1' });
     await seedChild(parent.email);
     await serveCdnFromNpm(context);
-    await page.goto('/parent.html?emulator=1');
+    await page.goto('/v1/parent.html?emulator=1');
     await page.fill('#login-email', parent.email);
     await page.fill('#login-password', parent.password);
     await page.getByRole('button', { name: 'Zaloguj się' }).click();

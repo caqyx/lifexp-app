@@ -67,7 +67,11 @@ function uniqueEmail(tag) {
   return `${tag}-${process.pid}-${Date.now()}-${counter}@test.lifexp`;
 }
 
-/** A profile that passes every v1 boot gate (verified, account mode, onboarding). */
+/**
+ * A profile that passes every v1 boot gate (verified, account mode, onboarding), as an
+ * account looks after the cutover: M4 done (local days, PLAN.md 5.4), so v2's first start
+ * writes nothing to it. tests/v2/m4.spec.js removes those two fields to see M4 run.
+ */
 function readyProfile(overrides = {}) {
   return {
     name: 'Tester',
@@ -80,6 +84,8 @@ function readyProfile(overrides = {}) {
     enabledModules: ['chores', 'money', 'games', 'stats', 'notes', 'aichat'],
     onboardingDone: true,
     lang: 'pl',
+    dayKeyMode: 'local',
+    migrations: { M4: '2026-12-01T00:00:00.000Z' },
     ...overrides,
   };
 }

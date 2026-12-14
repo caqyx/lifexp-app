@@ -12,6 +12,16 @@ function appUrl(hash = '') {
   return `/?emulator=1${hash}`;
 }
 
+/** A browser context that has already seen "Co nowego" for every account (app/welcome.ts). */
+async function skipWelcome(context) {
+  await context.addInitScript(() => {
+    const getItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      return typeof key === 'string' && key.startsWith('lifexp-v2-welcome:') ? '1' : getItem.call(this, key);
+    };
+  });
+}
+
 const test = hermetic.extend({
   // v2's Service Worker stays out of the way; tests/v2/offline.spec.js turns it on.
   serviceWorkers: 'block',
@@ -22,14 +32,7 @@ const test = hermetic.extend({
    */
   showWelcome: [false, { option: true }],
   context: async ({ context, showWelcome }, use) => {
-    if (!showWelcome) {
-      await context.addInitScript(() => {
-        const getItem = Storage.prototype.getItem;
-        Storage.prototype.getItem = function (key) {
-          return typeof key === 'string' && key.startsWith('lifexp-v2-welcome:') ? '1' : getItem.call(this, key);
-        };
-      });
-    }
+    if (!showWelcome) await skipWelcome(context);
     await use(context);
   },
   /** A ready account (verified, set up in v1) for this test only. */
@@ -96,4 +99,4 @@ async function waitForServiceWorker(page) {
     .toBe(true);
 }
 
-module.exports = { test, expect, appUrl, signIn, openSignedIn, screenSettled, waitForServiceWorker };
+module.exports = { test, expect, appUrl, signIn, openSignedIn, screenSettled, skipWelcome, waitForServiceWorker };
