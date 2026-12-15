@@ -179,14 +179,10 @@ test.describe('phone: drawer', () => {
 
     const back = drawer(page).getByRole('link', { name: 'Poprzednia wersja LifeXP' });
     await expect(back).toBeVisible();
-    await expect(back).toHaveAttribute('href', 'v1/app.html');
     // Icon next to the text (D9), not instead of it.
     await expect(back.locator('svg[aria-hidden="true"]')).toHaveCount(1);
-    // On Pages (v2 at /lifexp-app/) it resolves to the fallback v1 under /lifexp-app/v1/.
-    const pagesBase = 'https://example.github.io/lifexp-app/';
-    expect(await back.evaluate((a, base) => new URL(a.getAttribute('href'), base).pathname, pagesBase)).toBe(
-      '/lifexp-app/v1/app.html',
-    );
+    // The fallback v1 under /v1/ of the site root (lib/app-root.ts), from any copy of the shell.
+    expect(await back.evaluate((a) => new URL(a.href).pathname)).toBe('/v1/app.html');
     // At the bottom: below every module entry, above the account.
     const backBox = await back.boundingBox();
     const lastModule = await drawer(page).locator('.nav__link').last().boundingBox();
@@ -292,7 +288,7 @@ test.describe('phone: tab bar', () => {
     const sheet = page.getByRole('dialog', { name: 'Dodaj' });
     await expect(sheet).toBeVisible();
     await expect(sheet.getByText('Wydatek')).toBeVisible();
-    await expect(sheet.getByRole('link', { name: 'Dodaj w poprzedniej wersji' })).toHaveAttribute('href', 'v1/app.html');
+    expect(await sheet.getByRole('link', { name: 'Dodaj w poprzedniej wersji' }).evaluate((a) => new URL(a.href).pathname)).toBe('/v1/app.html');
 
     await sheet.getByRole('button', { name: 'Zamknij' }).click();
     await expect(sheet).toBeHidden();

@@ -10,7 +10,7 @@ i decyzje: `docs/v2/PLAN.md` (stan: sekcja 9.1).
 |---|---|
 | `v2/` | **v2 — produkcja**, w katalogu głównym strony (`/`, jej `sw.js` i `manifest.json`). Vite + TypeScript strict + Preact |
 | `v1/` | **v1 — wersja zapasowa** pod `/v1/` (własny `sw.js`, scope `/v1/`). Vanilla ES modules, Firebase SDK 10.12.0 z CDN, bez build stepu |
-| `site/` | Stare adresy v1 w katalogu głównym (`app.html`, `verify.html`, `parent.html`, `fps.html`) jako przekierowania do v2 i wycofane `/v2/` |
+| `site/` | `fps.html` → `v1/fps.html` i `v2/sw.js` (wycofuje stary SW spod `/v2/`). Stare adresy `app.html`, `verify.html`, `parent.html` i `/v2/` to kopie powłoki v2 z builda (`v2/tools/shell-copies.ts`), bez przekierowań |
 | `functions/` | Nowy backend (Cloud Functions, codebase `lifexp-v2`) |
 | `tests/` | Playwright: v1 pod `/v1/` (`app`, `fps-gameplay`), v1 na emulatorach Firebase (`emulator`), v2 na emulatorach (`v2`). Serwer testowy (`tests/support/static-server.js`) układa pliki jak strona na Pages |
 | `scripts/` | Skrypty Node: składanie strony, inwentaryzacja danych, stare skrypty push/raportu |
@@ -78,6 +78,9 @@ ui (design system) i i18n nie znają domeny ani danych
 - Service Worker v2: `src/sw.ts` (Workbox, scope = katalog główny strony, cache `lifexp-v2-*`), rejestracja w
   `app/pwa.ts`, manifest `manifest.json` w `vite.config.ts` (ten sam adres i `start_url` co manifest v1, więc
   zainstalowane PWA v1 przechodzą na v2). Nawigacje pod `/v1/` i `/v2/` zostawia innym; kasuje `lifexp-shell-*`.
+- Zainstalowana aplikacja nie może wychodzić poza swój zakres (pasek przeglądarki u góry): stare adresy podają
+  powłokę na miejscu (`tools/shell-copies.ts`), nigdy przekierowanie. Adresy w kodzie (sw.js, gry, v1, build-check)
+  przez `lib/app-root.ts`, nie względem strony.
 - Push w v2: Ustawienia → Powiadomienia (`data/messaging.ts`): token FCM na SW strony, zapis w `fcmTokens` jak v1.
 - Dni `dailyLog` (M4, PLAN.md 5.4): `dayKey(date, profile.dayKeyMode)` dla nowych wpisów, `entryDayKey` dla istniejących
   (przed `migrations.M4` UTC). Nie używaj `utcDayKey` dla `dailyLog`.

@@ -3,6 +3,7 @@
 // is app/update.ts (stage C2).
 import { effect } from '@preact/signals';
 import { session } from '@/stores/session';
+import { appRootUrl, appUrl } from '@/lib/app-root';
 import { whenIdle } from './idle';
 import { watchRegistration } from './update';
 
@@ -15,8 +16,9 @@ export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   afterFirstScreen(() => {
     // Relative to this page, so the scope is /lifexp-app/v2/ (or the test server's folder).
+    // At the root, also from a copy of the shell in another folder (lib/app-root.ts).
     navigator.serviceWorker
-      .register('./sw.js', { scope: './' })
+      .register(appUrl('sw.js'), { scope: appRootUrl() })
       .then(watchRegistration)
       .catch(() => undefined);
   });

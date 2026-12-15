@@ -3,7 +3,7 @@
 import { t } from '@/i18n';
 import { Page } from '@/ui/components/Layout';
 import type { FeatureDef } from './registry';
-import { V1_APP } from './links';
+import { v1AppUrl } from './links';
 
 export function ComingSoonPage({ feature }: { feature: FeatureDef }) {
   return (
@@ -14,7 +14,7 @@ export function ComingSoonPage({ feature }: { feature: FeatureDef }) {
           {t(feature.labelKey)}
         </h2>
         <p class="coming-soon__body">{t('comingSoon.body', { stage: feature.stage })}</p>
-        <a class="coming-soon__link" href={V1_APP}>
+        <a class="coming-soon__link" href={v1AppUrl()}>
           {t('comingSoon.openV1')}
         </a>
       </section>

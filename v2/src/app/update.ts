@@ -12,6 +12,7 @@
 // - Without a service worker (or before it notices), the same check runs when the page
 //   comes back into view and every few minutes while it stays open.
 import { signal } from '@preact/signals';
+import { appUrl } from '@/lib/app-root';
 
 /** A newer build is deployed: the banner offers to reload into it. */
 export const updateReady = signal(false);
@@ -40,7 +41,7 @@ function ownEntry(): string | null {
 /** Asks the server which build is deployed (a query the precache does not know, so it reaches the network). */
 async function checkBuild(): Promise<BuildVerdict> {
   try {
-    const response = await fetch(`./index.html?build-check=${Date.now()}`, { cache: 'no-store' });
+    const response = await fetch(appUrl(`index.html?build-check=${Date.now()}`), { cache: 'no-store' });
     return buildVerdict(ownEntry(), response.ok ? await response.text() : null);
   } catch {
     return 'unknown';

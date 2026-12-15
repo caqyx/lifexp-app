@@ -3,7 +3,7 @@
    out on Pages (PLAN.md 9.1, C3), straight from the sources:
      /v1/...  → v1/ (the fallback v1 app)
      /...     → v2/dist (the built v2: index.html, sw.js, manifest.json, assets),
-                then site/ (redirects from v1's old addresses, the retired /v2/),
+                then site/ (fps.html → v1, the retired /v2/ worker),
                 then the repo root (tests/fixtures, node_modules, v2/dist/...). */
 const http = require('http');
 const fs = require('fs');

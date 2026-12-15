@@ -33,6 +33,7 @@ import { addRoute, cleanupOutdatedCaches, matchPrecache, precache, type Precache
 import { registerRoute } from 'workbox-routing';
 import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies';
 import { clickUrl, parsePushData, readPush } from './swPush';
+import { shellPath } from './swShell';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (string | PrecacheEntry)[] };
 
@@ -41,8 +42,18 @@ setCacheNameDetails({ prefix: 'lifexp-v2' });
 
 const NETWORK_TIMEOUT_MS = 3000;
 
+/**
+ * The shell for a navigation: index.html, or its copy at that address (app.html,
+ * parent.html, v2/ for apps installed there: tools/shell-copies.ts), so an old address
+ * opens the app in place, offline too.
+ */
+async function precachedShell(url: string): Promise<Response | undefined> {
+  const path = shellPath(url, self.registration.scope);
+  return (path && (await matchPrecache(path))) || matchPrecache('index.html');
+}
+
 async function networkFirstShell(request: Request): Promise<Response> {
-  const shell = () => matchPrecache('index.html');
+  const shell = () => precachedShell(request.url);
   try {
     const response = await Promise.race([
       fetch(request, { cache: 'no-store' }),
@@ -95,8 +106,8 @@ registerRoute(
   }),
 );
 
-/** v1 under /v1/ and the retired /v2/ are other apps' pages: never answered with v2's shell. */
-const OTHER_APPS = () => [new URL('v1/', self.registration.scope).pathname, new URL('v2/', self.registration.scope).pathname];
+/** v1 under /v1/ is another app: its pages are never answered with v2's shell. */
+const OTHER_APPS = () => [new URL('v1/', self.registration.scope).pathname];
 
 // Registered before the precache route, so navigations (including ./ and
 // ./index.html) are network first instead of being answered from the precache.
