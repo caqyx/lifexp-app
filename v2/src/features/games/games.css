@@ -101,6 +101,7 @@
   display: flex;
   flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow: hidden;
   background: var(--color-bg);
   animation: game-host-in var(--duration-enter) var(--ease-out);
 }
@@ -171,43 +172,88 @@
   margin-top: var(--game-strip);
 }
 
-/* The rays: soft light fanning down from the tapped point, in the theme's accent. */
+/* The rays: a few soft, broad beams of the theme's accent fanning wide and short from the tapped
+   point, like light through haze — no crisp lines. Each beam is a ramp between conic stops (soft
+   edges without a blur filter, so nothing is recomputed per frame); two layers of different widths
+   and strengths give the variation, and a mask fades them with distance. */
 .game-host__rays {
+  --ray: var(--color-accent);
   position: absolute;
   z-index: 1;
   top: env(safe-area-inset-top);
-  left: calc(var(--rays-x, 50%) - 180px);
-  width: 360px;
-  height: min(55vh, 420px);
-  background: repeating-conic-gradient(
-    from 120deg at 50% 0,
-    color-mix(in srgb, var(--color-accent) 55%, transparent) 0deg 5deg,
-    transparent 5deg 15deg
-  );
+  left: calc(var(--rays-x, 50%) - 300px);
+  width: 600px;
+  height: min(34vh, 250px);
+  background:
+    conic-gradient(
+      from 90deg at 50% -14px,
+      transparent 15deg,
+      color-mix(in srgb, var(--ray) 17%, transparent) 21.5deg,
+      color-mix(in srgb, var(--ray) 36%, transparent) 28deg,
+      color-mix(in srgb, var(--ray) 17%, transparent) 34.5deg,
+      transparent 41deg,
+      transparent 47deg,
+      color-mix(in srgb, var(--ray) 24%, transparent) 54.5deg,
+      color-mix(in srgb, var(--ray) 53%, transparent) 62deg,
+      color-mix(in srgb, var(--ray) 24%, transparent) 69.5deg,
+      transparent 77deg,
+      transparent 86deg,
+      color-mix(in srgb, var(--ray) 17%, transparent) 91deg,
+      color-mix(in srgb, var(--ray) 36%, transparent) 96deg,
+      color-mix(in srgb, var(--ray) 17%, transparent) 101deg,
+      transparent 106deg,
+      transparent 109deg,
+      color-mix(in srgb, var(--ray) 22%, transparent) 117.5deg,
+      color-mix(in srgb, var(--ray) 48%, transparent) 126deg,
+      color-mix(in srgb, var(--ray) 22%, transparent) 134.5deg,
+      transparent 143deg,
+      transparent 147deg,
+      color-mix(in srgb, var(--ray) 13%, transparent) 152.5deg,
+      color-mix(in srgb, var(--ray) 29%, transparent) 158deg,
+      color-mix(in srgb, var(--ray) 13%, transparent) 163.5deg,
+      transparent 169deg
+    ),
+    conic-gradient(
+      from 90deg at 50% -48px,
+      transparent 4deg,
+      color-mix(in srgb, var(--ray) 12%, transparent) 26deg,
+      color-mix(in srgb, var(--ray) 22%, transparent) 62deg,
+      color-mix(in srgb, var(--ray) 17%, transparent) 96deg,
+      color-mix(in srgb, var(--ray) 22%, transparent) 128deg,
+      color-mix(in srgb, var(--ray) 12%, transparent) 156deg,
+      transparent 176deg
+    );
   opacity: 0;
-  transform: scaleY(0.5);
+  transform: scale(0.9, 0.6);
   transform-origin: 50% 0;
   pointer-events: none;
-  mask-image: radial-gradient(ellipse 50% 100% at 50% 0, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse 50% 100% at 50% 0, #000 15%, rgb(0 0 0 / 60%) 50%, transparent 100%);
   transition:
     opacity var(--duration-exit) var(--ease-in),
     transform var(--duration-exit) var(--ease-in);
 }
 
+/* The source: a bright, soft glow where the light comes in. */
 .game-host__rays::before {
   position: absolute;
-  top: -40px;
-  left: calc(50% - 40px);
-  width: 80px;
-  height: 80px;
+  top: -60px;
+  left: calc(50% - 110px);
+  width: 220px;
+  height: 120px;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 70%, transparent), transparent 70%);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--ray) 40%, #fff) 0%,
+    color-mix(in srgb, var(--ray) 70%, transparent) 30%,
+    color-mix(in srgb, var(--ray) 22%, transparent) 65%,
+    transparent
+  );
   content: '';
 }
 
 .game-host__rays--on {
   opacity: 1;
-  transform: scaleY(1);
+  transform: none;
   transition:
     opacity var(--duration-enter) var(--ease-out),
     transform var(--duration-enter) var(--ease-out);
