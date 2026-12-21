@@ -199,13 +199,97 @@
 }
 
 .reports-change {
-  padding: var(--space-2) 0;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .reports-change + .reports-change {
   border-top: 1px solid var(--color-separator);
+}
+
+.reports-change__body {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+  /* One line of text sits in the middle of the icon's tile. */
+  padding-top: var(--space-2);
+}
+
+.updates-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The admin's icon choice: each icon with its name (D9). */
+.updates-icons {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.updates-icons__legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.updates-icons__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: var(--space-2);
+}
+
+.updates-icons__option {
+  position: relative;
+  cursor: pointer;
+}
+
+.updates-icons__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.updates-icons__tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  transition:
+    background-color var(--duration-enter) var(--ease-out),
+    border-color var(--duration-enter) var(--ease-out);
+}
+
+.updates-icons__tile svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.updates-icons__input:checked + .updates-icons__tile {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.updates-icons__input:focus-visible + .updates-icons__tile {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* The admin's buttons under a report's thread, set apart from the reply. */

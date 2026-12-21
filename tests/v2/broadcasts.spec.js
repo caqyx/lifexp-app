@@ -4,7 +4,7 @@
 // remember shown messages under the same key.
 const { Timestamp } = require('firebase-admin/firestore');
 const { adminAccount } = require('../support/admin');
-const { createUser, db, openApp, serveCdnFromNpm } = require('../support/emulator');
+const { createUser, db, openApp, PROJECT_ID, serveCdnFromNpm } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -95,6 +95,71 @@ test("the history of updates lists v1's changelog in the app's language", async 
   await openSignedIn(page, account, '#/reports/updates');
   await expect(page.getByRole('heading', { name: 'Wersja 2026.08.20' })).toBeVisible();
   await expect(page.getByText(/telefon czasem wchodził w przypadkowy zoom/)).toBeVisible();
+  // v1's emojis are icons here.
+  expect(await page.locator('.reports-changes').allTextContents().then((all) => all.join(''))).not.toMatch(/🔴|🤖|📱/);
+});
+
+test('the admin adds, changes and removes an update with an icon', async ({ page }) => {
+  const admin = await adminAccount();
+  const pl = `Nowy kalendarz ${Date.now()}`;
+  const updatesWith = async (text) =>
+    (await db.collection('appUpdates').where('pl', '==', text).get()).docs.map((d) => ({ id: d.id, ...d.data() }));
+  await openSignedIn(page, admin, '#/reports/updates');
+  await page.getByRole('button', { name: 'Dodaj aktualizację' }).click();
+  const publish = page.getByRole('button', { name: 'Opublikuj' });
+
+  // Both languages are required.
+  await page.getByLabel('Tekst po polsku').fill(pl);
+  await publish.click();
+  await expect(page.getByText('Wpisz tekst w tym języku.')).toHaveCount(1);
+  expect(await updatesWith(pl)).toEqual([]);
+
+  await page.getByRole('radio', { name: 'Kalendarz' }).check();
+  await page.getByLabel('Tekst po angielsku').fill('New calendar');
+  await publish.click();
+  await expect(page.getByText('Aktualizacja opublikowana.')).toBeVisible();
+  await expect.poll(async () => (await updatesWith(pl)).map((u) => [u.icon, u.en, /^\d{4}-\d\d-\d\d$/.test(u.day), u.createdAt instanceof Timestamp]))
+    .toEqual([['calendar', 'New calendar', true, true]]);
+  const entry = page.getByRole('listitem').filter({ hasText: pl });
+  await expect(entry.locator('svg').first()).toBeVisible();
+
+  await entry.getByRole('button', { name: /^Edytuj/ }).click();
+  await expect(page.getByRole('radio', { name: 'Kalendarz' })).toBeChecked();
+  await page.getByLabel('Tekst po polsku').fill(`${pl} poprawiony`);
+  await page.getByRole('button', { name: 'Zapisz' }).click();
+  await expect.poll(async () => (await updatesWith(`${pl} poprawiony`)).length).toBe(1);
+
+  await page.getByRole('listitem').filter({ hasText: pl }).getByRole('button', { name: /^Usuń/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Usuń', exact: true }).click();
+  await expect.poll(async () => (await updatesWith(`${pl} poprawiony`)).length).toBe(0);
+});
+
+test('someone who is not the admin reads the updates; the rules refuse their write', async ({ page, request }) => {
+  const pl = `Szybszy start ${Date.now()}`;
+  const ref = await db.collection('appUpdates').add({ icon: 'speed', pl, en: 'Faster start', day: '2026-12-20', createdAt: Timestamp.now() });
+  try {
+    const viewer = await createUser({ tag: 'updates-viewer' });
+    await openSignedIn(page, viewer, '#/reports/updates');
+    await expect(page.getByRole('heading', { name: 'Wersja 2026.12.20' })).toBeVisible();
+    await expect(page.getByText(pl)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Dodaj aktualizację' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^(Edytuj|Usuń)/ })).toHaveCount(0);
+
+    const signIn = await request.post(
+      'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=emulator',
+      { data: { email: viewer.email, password: viewer.password, returnSecureToken: true } },
+    );
+    const { idToken } = await signIn.json();
+    const base = `http://127.0.0.1:8080/v1/projects/${PROJECT_ID}/databases/(default)/documents/appUpdates`;
+    const headers = { Authorization: `Bearer ${idToken}` };
+    const data = { fields: { pl: { stringValue: 'cudze' } } };
+    expect((await request.get(`${base}/${ref.id}`, { headers })).status()).toBe(200);
+    expect((await request.post(base, { headers, data })).status()).toBe(403);
+    expect((await request.patch(`${base}/${ref.id}`, { headers, data })).status()).toBe(403);
+    expect((await request.delete(`${base}/${ref.id}`, { headers })).status()).toBe(403);
+  } finally {
+    await ref.delete();
+  }
 });
 
 test.describe('v1 on a desktop', () => {

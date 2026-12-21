@@ -69,7 +69,10 @@ async function revealExit(page) {
   const { width } = await strip.boundingBox();
   await strip.click({ position: { x: width / 2, y: 10 } });
   await strip.click({ position: { x: width / 2, y: 10 } });
-  await expect(page.locator('.game-host__controls')).not.toHaveClass(/game-host__controls--hidden/);
+  const controls = page.locator('.game-host__controls');
+  await expect(controls).not.toHaveClass(/game-host__controls--hidden/);
+  // Measure the pill where it settles, not in the middle of its slide in.
+  await controls.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
 }
 
 /** Leaves the game the way a player does: two taps at the top, then "Zakończ". */
