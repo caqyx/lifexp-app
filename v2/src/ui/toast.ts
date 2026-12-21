@@ -11,6 +11,8 @@ export interface ToastInput {
   action?: { label: string; onAction: () => void };
   /** Override the default time on screen. */
   durationMs?: number;
+  /** Not an answer to a tap (a new achievement): an answer goes before it, even one already on screen. */
+  notice?: boolean;
 }
 
 export interface Toast extends ToastInput {
@@ -22,7 +24,9 @@ let nextId = 1;
 
 export function showToast(input: ToastInput): number {
   const id = nextId++;
-  toasts.value = [...toasts.value, { ...input, id }];
+  const toast = { ...input, id };
+  const at = input.notice ? -1 : toasts.value.findIndex((queued) => queued.notice);
+  toasts.value = at === -1 ? [...toasts.value, toast] : [...toasts.value.slice(0, at), toast, ...toasts.value.slice(at)];
   return id;
 }
 

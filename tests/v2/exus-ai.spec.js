@@ -330,7 +330,7 @@ test('a read action runs at once; a destructive one is a card whose Wykonaj asks
 
   await tasksLoaded(page, 'Do usunięcia');
   await send(page, 'usuń to zadanie');
-  const card = proposal(page, 'Usuń zadanie (budowa PC zostaje bez zmian)');
+  const card = proposal(page, 'Usuń zadanie (zdobyte punkty zostają)');
   await expect(card.getByLabel('zadanie', { exact: true })).toHaveValue('Do usunięcia');
   await card.getByRole('button', { name: 'Wykonaj' }).click();
   const dialog = page.getByRole('alertdialog');

@@ -103,6 +103,9 @@ function PointsHero({ profile, look }: { profile: Profile; look: HeroStyle }) {
   );
 }
 
+/** How long a new achievement waits, so it follows what was just done. */
+const BADGE_AFTER_MS = 700;
+
 /** G3 on Today's data (domain/streak). */
 const streakFor = (profile: Profile, days: ReadonlyMap<string, DayLog>, todayKey: string) =>
   streakOf(profile.streakFreezeLastUsed, days, todayKey);
@@ -143,12 +146,17 @@ function RecordProgress({ uid, profile, days, todayKey, navigate }: RecordProgre
     awardAchievements(uid, profile.achievements, input)
       .then((added) => {
         if (added.length === 0) return;
-        showToast({
-          message: t('today.newBadge', { list: added.map((a) => achievementName(a.id)).join(', ') }),
-          tone: 'positive',
-          action: { label: t('today.newBadgeSee'), onAction: () => navigate('/stats/achievements') },
-        });
-        celebrateSuccess();
+        // After the answer to the tap that earned it ("+20 pkt"), which waits for the same write.
+        setTimeout(() => {
+          showToast({
+            message: t('today.newBadge', { list: added.map((a) => achievementName(a.id)).join(', ') }),
+            tone: 'positive',
+            durationMs: 5000,
+            notice: true,
+            action: { label: t('today.newBadgeSee'), onAction: () => navigate('/stats/achievements') },
+          });
+          celebrateSuccess();
+        }, BADGE_AFTER_MS);
       })
       .catch(() => {});
   }, [uid, due]);
