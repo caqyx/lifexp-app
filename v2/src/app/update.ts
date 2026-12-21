@@ -84,6 +84,9 @@ export function watchForNewBuild(): void {
     lastCheck = Date.now();
     // The browser checks sw.js only on navigations, which a single-page app hardly makes.
     void registration?.update().catch(() => undefined);
+    // Under a worker the banner waits until the new version is installed (onWaiting): the
+    // page starts from the installed one, so a reload before that would change nothing.
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) return;
     void checkBuild().then((verdict) => {
       if (verdict === 'newer') updateReady.value = true;
     });
@@ -111,4 +114,27 @@ export function applyUpdate(): void {
   navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
   waiting.postMessage(SKIP_WAITING);
   setTimeout(reload, TAKE_OVER_MS);
+}
+
+/** How long a stale page waits for the new version to download before it reloads anyway. */
+const INSTALL_MS = 30_000;
+
+/**
+ * A file of this page's build is gone from the server. When a newer build is out, moves to
+ * it: downloaded first, because a start serves the installed version. Otherwise the
+ * network failed, and the screen offers to try again.
+ */
+export async function leaveStaleBuild(): Promise<void> {
+  if ((await checkBuild()) !== 'newer') return;
+  if (registration && navigator.serviceWorker.controller) {
+    await registration.update().catch(() => undefined);
+    const worker = registration.installing;
+    if (worker) {
+      await new Promise<void>((resolve) => {
+        worker.addEventListener('statechange', () => worker.state !== 'installing' && resolve());
+        setTimeout(resolve, INSTALL_MS);
+      });
+    }
+  }
+  applyUpdate();
 }

@@ -23,6 +23,26 @@ export function watchProfile(
   );
 }
 
+/** Calls `onSynced` once the server has confirmed the profile (until then it may be this device's copy). */
+export function whenProfileSynced(uid: string, onSynced: () => void): () => void {
+  let stop: (() => void) | null = null;
+  let done = false;
+  stop = onSnapshot(
+    doc(db, 'users', uid),
+    { includeMetadataChanges: true },
+    (snap) => {
+      if (snap.metadata.fromCache || done) return;
+      done = true;
+      stop?.();
+      onSynced();
+    },
+    // The profile's own listener reports the error.
+    () => undefined,
+  );
+  if (done) stop();
+  return () => stop?.();
+}
+
 /**
  * G3: the freeze bridges a gap today (UTC day `day`). Recorded only while the
  * server's profile still has it available; resolves to whether it wrote.

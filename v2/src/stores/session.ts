@@ -15,6 +15,12 @@ export type Session =
 
 export const session = signal<Session>({ status: 'loading' });
 
+/**
+ * The data on screen is this device's copy: the server has not answered since the start
+ * (weak connection). The top bar says so (app/SyncNote.tsx).
+ */
+export const syncing = signal(false);
+
 /** The signed-in person with a loaded profile; null otherwise. Module screens only render then. */
 export const account = computed(() => {
   const current = session.value;
@@ -38,12 +44,13 @@ export async function startSession(): Promise<void> {
     session.value = { status: 'failed' };
     return;
   }
-  const [{ watchAuth }, { watchProfile }] = modules;
+  const [{ watchAuth, confirmSession }, { watchProfile, whenProfileSynced }] = modules;
   let stopProfile: (() => void) | null = null;
 
   watchAuth((user) => {
     stopProfile?.();
     stopProfile = null;
+    syncing.value = false;
     if (!user) {
       session.value = { status: 'signedOut' };
       return;
@@ -53,7 +60,18 @@ export async function startSession(): Promise<void> {
       if (current.status === 'signedIn' && current.user.uid === user.uid) session.value = { ...current, profile };
     };
     session.value = { status: 'signedIn', user, profile: 'loading' };
-    stopProfile = watchProfile(user.uid, setProfile, () => setProfile('error'));
+    syncing.value = true;
+    const stops = [
+      watchProfile(user.uid, setProfile, () => setProfile('error')),
+      whenProfileSynced(user.uid, () => {
+        syncing.value = false;
+      }),
+    ];
+    stopProfile = () => stops.forEach((stop) => stop());
+  });
+  void confirmSession((user) => {
+    const current = session.value;
+    if (current.status === 'signedIn' && current.user.uid === user.uid) session.value = { ...current, user };
   });
 }
 

@@ -164,8 +164,14 @@ test('Oryginał in landscape: two pages with the spine, the page turn, zoom to t
   await expect(page.getByTestId('orig-folio')).toHaveText('Strony 1–2 z 6');
   await expect.poll(() => pageDrawn(page, 1)).toBe(true);
   await expect.poll(() => pageDrawn(page, 2)).toBe(true);
-  // Side by side, the same size, touching at the spine.
-  const [a, b] = await Promise.all([pages.nth(0).boundingBox(), pages.nth(1).boundingBox()]);
+  // Side by side, the same size, touching at the spine. Both measured in one frame: the
+  // camera may be moving, and two calls would see it in two places.
+  const [a, b] = await pages.evaluateAll((els) =>
+    els.map((el) => {
+      const { x, width, height } = el.getBoundingClientRect();
+      return { x, width, height };
+    }),
+  );
   expect(Math.abs(a.x + a.width - b.x)).toBeLessThan(1.5);
   expect(Math.abs(a.height - b.height)).toBeLessThan(1);
 

@@ -5,11 +5,11 @@ import { effect } from '@preact/signals';
 import { session } from '@/stores/session';
 import { appRootUrl, appUrl } from '@/lib/app-root';
 import { whenIdle } from './idle';
-import { watchRegistration } from './update';
+import { leaveStaleBuild, watchRegistration } from './update';
 
 /**
  * Production builds only: the dev server has no sw.js. Failure (private mode, blocked) is harmless.
- * Registered once the start is over: installing downloads the whole precache (~1.7 MB), which on
+ * Registered once the start is over: installing downloads the app's files (src/sw.ts), which on
  * a first visit over a phone network would otherwise share the line with the app's own start.
  */
 export function registerServiceWorker(): void {
@@ -18,7 +18,10 @@ export function registerServiceWorker(): void {
     // At the root, also from a copy of the shell in another folder (lib/app-root.ts).
     navigator.serviceWorker
       .register(appUrl('sw.js'), { scope: appRootUrl() })
-      .then(watchRegistration)
+      .then((registration) => {
+        watchRegistration(registration);
+        registration.active?.postMessage({ type: 'FILL' });
+      })
       .catch(() => undefined);
   });
 }
@@ -44,12 +47,16 @@ const RELOADED_AT_KEY = 'lifexp-v2-stale-reload';
 const RELOAD_GUARD_MS = 30_000;
 
 /**
- * A deploy deletes the previous build's files. A page opened before it still
- * asks for its own chunk names when it opens a module for the first time; that
- * fails, so reload once into the new build instead of showing an error.
+ * A deploy deletes the previous build's files. A page opened before it still asks for
+ * its own chunk names when it opens a module for the first time; that fails, so it moves
+ * to the new build (app/update.ts). A chunk that failed for the network's sake stays with
+ * the screen's "Spróbuj ponownie"; a second failure reloads, because a browser may
+ * remember the failed import.
  */
 export function reloadOnStaleChunk(): void {
-  addEventListener('vite:preloadError', (event) => {
+  let failures = 0;
+  addEventListener('vite:preloadError', () => {
+    failures += 1;
     try {
       const last = Number(sessionStorage.getItem(RELOADED_AT_KEY) ?? 0);
       if (Date.now() - last < RELOAD_GUARD_MS) return;
@@ -57,7 +64,7 @@ export function reloadOnStaleChunk(): void {
     } catch {
       return;
     }
-    event.preventDefault();
-    location.reload();
+    if (failures > 1 && navigator.onLine) location.reload();
+    else void leaveStaleBuild();
   });
 }

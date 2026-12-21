@@ -23,6 +23,28 @@ export function watchAuth(onChange: (user: SessionUser | null) => void): () => v
   return onAuthStateChanged(auth, (user) => onChange(user ? toSessionUser(user) : null));
 }
 
+/** Auth's answers that end a session; anything else (no network, a busy server) keeps it. */
+const SESSION_ENDED = new Set(['auth/user-disabled', 'auth/user-not-found', 'auth/user-token-expired', 'auth/invalid-user-token']);
+
+/**
+ * The server's word on the session this device opened from its own storage (data/firebase.ts):
+ * reports the account as the server has it, or signs out. Without a connection it asks
+ * again when one is back.
+ */
+export async function confirmSession(onConfirmed: (user: SessionUser) => void): Promise<void> {
+  await auth.authStateReady();
+  const user = auth.currentUser;
+  if (!user) return;
+  try {
+    await user.reload();
+    if (auth.currentUser?.uid === user.uid) onConfirmed(toSessionUser(auth.currentUser));
+  } catch (error) {
+    if (auth.currentUser?.uid !== user.uid) return;
+    if (SESSION_ENDED.has((error as { code?: string }).code ?? '')) await signOut(auth);
+    else addEventListener('online', () => void confirmSession(onConfirmed), { once: true });
+  }
+}
+
 export async function signInWithEmail(email: string, password: string): Promise<void> {
   await signInWithEmailAndPassword(auth, email, password);
 }

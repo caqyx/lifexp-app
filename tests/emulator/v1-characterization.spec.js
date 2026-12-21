@@ -121,9 +121,12 @@ test('settling chores archives the entries and pays them into Money as income', 
   const payouts = await db.collection(`users/${user.uid}/chorePayouts`).get();
   expect(payouts.size).toBe(1);
   expect(payouts.docs[0].data()).toMatchObject({ points: 40, amountPln: 18, fromISO: dateISO, toISO: dateISO });
-  const txs = await db.collection(`users/${user.uid}/moneyTransactions`).get();
-  expect(txs.size).toBe(1);
-  expect(txs.docs[0].data()).toMatchObject({ type: 'income', amount: 18, source: 'chore_payout' });
-  const profile = (await db.doc(`users/${user.uid}`).get()).data();
-  expect(profile.moneyIncomeAllTime).toBe(18);
+  // v1 writes these one after another, after the balance.
+  await eventually(async () => {
+    const txs = await db.collection(`users/${user.uid}/moneyTransactions`).get();
+    expect(txs.size).toBe(1);
+    expect(txs.docs[0].data()).toMatchObject({ type: 'income', amount: 18, source: 'chore_payout' });
+    const profile = (await db.doc(`users/${user.uid}`).get()).data();
+    expect(profile.moneyIncomeAllTime).toBe(18);
+  });
 });

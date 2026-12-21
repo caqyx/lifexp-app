@@ -88,6 +88,34 @@ Czytnik 72 / 25 (+28 kB CSS). Firebase 395 / 117 kB. Precache Service Workera 18
   renderu; otwarcie menu bez odczytów układu wierszy listy; bezczynne Dziś bez zmian DOM przez 5 s. Liczy rzeczy
   niezależne od szybkości maszyny — testu z progami czasu w CI nie ma (byłby niestabilny).
 
+## Słaby internet (net-1, 2026-12-21)
+
+Decyzje właściciela: aplikacja otwiera się od razu z urządzenia, zapisane dane widać przed odpowiedzią serwera
+(ze znacznikiem „Aktualizuję…”), a na słabej sieci pobiera się najpierw to, co potrzebne.
+
+Pomiar: przed i po naraz w jednym przebiegu, ten sam emulator; serwer strony z gzip, 400 ms RTT i 50 kB/s na całe
+łącze, zapytania do Auth i Firestore opóźnione o 400 ms. Jeden przebieg pierwszej wizyty, trzy powroty.
+
+| Miara (ms) | Przed | Po |
+|---|---|---|
+| Powrót do aplikacji (SW zainstalowany, zalogowany): punkty na Dziś | 1232–1240 | 230–242 |
+| Pierwsza wizyta: pierwszy obraz (znak LifeXP) | 2762 | 459 |
+| Pierwsza wizyta: formularz logowania | 7061 | 6763 |
+| Pobieranie potrzebne do instalacji (gzip) | ~680 kB | ~390 kB; ~180 kB reszty na dobrej sieci albo przy otwarciu ekranu |
+
+Powrót nie zależy już od sieci: wcześniej strona czekała na nią do 3 s, a Auth na odpowiedź serwera do 30 s
+(60 s na telefonie), zanim Firestore oddał cokolwiek z pamięci.
+
+- **Start z urządzenia** (`src/sw.ts` `shellFirst`): nawigacja dostaje zainstalowaną powłokę bez pytania sieci. Nowa
+  wersja instaluje się w tle, a pasek „Dostępna nowa wersja” pokazuje się, gdy jest gotowa do przejęcia.
+- **Sesja z urządzenia** (`data/firebase.ts`): pominięte pytanie SDK o konto przed startem; `data/auth.ts`
+  `confirmSession` pyta zaraz po nim i wylogowuje konto, którego serwer już nie uznaje. To wewnętrzny krok SDK
+  10.12.x: przy zmianie wersji Firebase sprawdź go (`tests/v2/weak-network.spec.js` padnie, jeśli zniknie).
+- **Podział plików** (`tools/start-files.ts`): do instalacji start, logowanie, angielski i ekrany paska dolnego;
+  reszta w `lifexp-v2-screens` (`src/swFill.ts`): z wyprzedzeniem na dobrej sieci, przerywana przy < ~1 Mb/s,
+  oszczędzaniu danych albo 3G. Worker pdf.js (110 kB) nie jest już pobierany przez każdego.
+- **Pierwszy obraz**: znak LifeXP jest w `index.html`, a kod logowania i profilu ma podpowiedzi `modulepreload`.
+
 ## Liquid glass (ios-2, 2026-11-24)
 
 Więcej szkła w motywie iOS (`PLAN.md` 9.1, wiersz ios-2) przy warunku „bez regresji ponad szum”. Pomiar jak wyżej

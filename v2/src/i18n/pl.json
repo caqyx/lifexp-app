@@ -1,6 +1,7 @@
 {
   "app": {
     "name": "LifeXP",
+    "syncing": "Aktualizuję…",
     "newVersion": "Dostępna nowa wersja LifeXP",
     "reload": "Odśwież",
     "later": "Później"
