@@ -22,6 +22,7 @@
 // third-party scripts (Gridlock's CrazyGames SDK), refuses a copy that still names an
 // external host, and writes a Content-Security-Policy into each game page that allows
 // only this origin: a game cannot load or send anything elsewhere (children play).
+import { appRootUrl } from '@/lib/app-root';
 import { Maximize2, RotateCcw, X } from 'lucide-preact';
 import { createPortal } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -129,7 +130,7 @@ export function GameHost({ uid, game, onExit }: GameHostProps) {
       <iframe
         ref={frame}
         class="game-host__frame"
-        src={frameSrc(game.src, language.value)}
+        src={frameSrc(game.src, language.value, appRootUrl())}
         title={t('games.frameTitle', { name })}
         sandbox={`allow-scripts allow-same-origin${game.downloads ? ' allow-downloads' : ''}`}
         allow=""

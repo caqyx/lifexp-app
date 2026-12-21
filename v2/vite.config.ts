@@ -2,17 +2,39 @@
 import { fileURLToPath, URL } from 'node:url';
 import preact from '@preact/preset-vite';
 import { defineConfig } from 'vite';
-import { VitePWA } from 'vite-plugin-pwa';
+import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
 import { bundleBudget } from './tools/bundle-budget.ts';
+import { shellCopies } from './tools/shell-copies.ts';
+
+/** The web app manifest (manifest.json, at v1's old address). */
+const MANIFEST: Partial<ManifestOptions> = {
+  name: 'LifeXP',
+  short_name: 'LifeXP',
+  description: 'Zarabiaj punkty za produktywność i obowiązki, zamieniaj je na realne pieniądze.',
+  lang: 'pl',
+  start_url: './',
+  scope: './',
+  display: 'standalone',
+  background_color: '#0e0f13',
+  theme_color: '#0e0f13',
+  icons: [
+    { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    // v1's maskable icon, so an installed app's icon does not change at the cutover.
+    { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+};
 
 export default defineConfig({
-  // Relative base: the same build works at /lifexp-app/v2/ on GitHub Pages and
-  // at any path in local previews and tests.
+  // Relative base: the same build works at /lifexp-app/ on GitHub Pages and at any path in
+  // local previews and tests (copies in other folders say where the root is: tools/shell-copies.ts).
   base: './',
   plugins: [
     preact(),
     // The start-up JS and CSS stay within budget (docs/v2/PERF.md).
     bundleBudget(),
+    // The shell also at v1's old addresses and at /v2/, in place (tools/shell-copies.ts).
+    shellCopies(MANIFEST),
     // Service Worker (src/sw.ts) and the web app manifest (docs/v2/PLAN.md 4.8, stage 1f).
     VitePWA({
       strategies: 'injectManifest',
@@ -42,23 +64,7 @@ export default defineConfig({
       // The address v1's manifest had: an installed v1 app keeps its identity (start_url ./)
       // and picks up this one at the cutover (PLAN.md 9.1, C3).
       manifestFilename: 'manifest.json',
-      manifest: {
-        name: 'LifeXP',
-        short_name: 'LifeXP',
-        description: 'Zarabiaj punkty za produktywność i obowiązki, zamieniaj je na realne pieniądze.',
-        lang: 'pl',
-        start_url: './',
-        scope: './',
-        display: 'standalone',
-        background_color: '#0e0f13',
-        theme_color: '#0e0f13',
-        icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          // v1's maskable icon, so an installed app's icon does not change at the cutover.
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-        ],
-      },
+      manifest: MANIFEST,
     }),
   ],
   define: {

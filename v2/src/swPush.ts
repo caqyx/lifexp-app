@@ -63,3 +63,20 @@ export function clickUrl(link: string | null, scope: string): string {
   if (url.origin !== new URL(start).origin || (url.protocol !== 'https:' && url.protocol !== 'http:')) return start;
   return url.href;
 }
+
+/**
+ * The address an open window goes to for `url`. An app installed while v2 lived under
+ * /v2/ stays on its own page and only changes the screen: the root is outside the scope
+ * it was installed with, and its window would show the browser bar (tools/shell-copies.ts).
+ */
+export function openWindowUrl(windowUrl: string, url: string, scope: string): string {
+  const root = new URL(scope).href;
+  const target = new URL(url);
+  const page = target.href.split(/[?#]/)[0]!;
+  // The app's own pages: the root and v1's old addresses (app.html is in the push links already sent).
+  const screen = { '': '', 'index.html': '', 'app.html': '', 'verify.html': '', 'parent.html': '#/parent' }[page.slice(root.length)];
+  if (!windowUrl.startsWith(`${root}v2/`) || !page.startsWith(root) || screen === undefined) return url;
+  const here = new URL(windowUrl);
+  here.hash = target.hash || screen || '#/today';
+  return here.href;
+}

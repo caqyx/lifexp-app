@@ -3,9 +3,10 @@
  *   /      — zbudowane v2 (najpierw: npm run build --prefix v2): index.html, sw.js (Service
  *            Worker v2, który przejmuje zainstalowane PWA v1 z zakresu /), manifest.json,
  *            assets/, gry w /games/<id>/ (v2/public/games),
- *   /      — oraz site/: stare adresy v1 (app.html, verify.html, parent.html, fps.html) jako
- *            przekierowania do v2 i wycofane /v2/ (przekierowanie + Service Worker, który się
- *            wyrejestrowuje),
+ *            oraz kopie powłoki v2 pod starymi adresami (app.html, verify.html, parent.html,
+ *            v2/ z własnym manifestem), żeby zainstalowane aplikacje otwierały v2 na miejscu,
+ *            bez przekierowania poza swój zakres (v2/tools/shell-copies.ts),
+ *   /      — oraz site/: fps.html → v1/fps.html i v2/sw.js (wycofuje stary Service Worker /v2/),
  *   /v1/   — v1 z katalogu v1/, bez żadnych zmian, jako zapasowa wersja z własnym SW.
  *
  * Po złożeniu skrypt sprawdza, że v1 ma wszystko, czego używa: pliki z listy Service
@@ -25,8 +26,8 @@ const V2_DIST = path.join(ROOT, 'v2', 'dist');
 const SITE = path.join(ROOT, 'site');
 const OUT_V1 = path.join(OUT, 'v1');
 
-/** Stare adresy v1 w katalogu głównym, które muszą prowadzić dalej (site/). */
-const REDIRECTS = ['app.html', 'verify.html', 'parent.html', 'fps.html', 'v2/index.html', 'v2/sw.js'];
+/** Stare adresy w katalogu głównym, które muszą dalej działać (kopie powłoki z v2/dist i site/). */
+const OLD_ADDRESSES = ['app.html', 'verify.html', 'parent.html', 'fps.html', 'v2/index.html', 'v2/manifest.webmanifest', 'v2/sw.js'];
 
 function assemble() {
   if (!fs.existsSync(path.join(V2_DIST, 'index.html'))) {
@@ -84,7 +85,7 @@ function missingReferences() {
   }
 
   // 3. v2 w katalogu głównym (strona, Service Worker, manifest) i przekierowania starych adresów.
-  for (const file of ['index.html', 'sw.js', 'manifest.json', ...REDIRECTS]) expect(path.join(OUT, file), OUT);
+  for (const file of ['index.html', 'sw.js', 'manifest.json', ...OLD_ADDRESSES]) expect(path.join(OUT, file), OUT);
 
   // 4. Gry v2 (v2/public/games → /games/<id>/): każda ze stroną z CSP i z metryczką:
   //    kopia (scripts/vendor-game.mjs) ma VENDORED.json, który mówi, skąd i z którego

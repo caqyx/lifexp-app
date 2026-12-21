@@ -5,6 +5,7 @@
 // devices that turned notifications on in v1 keep getting them without doing anything.
 // Loaded only when someone turns notifications on.
 import { doc, setDoc } from 'firebase/firestore';
+import { appRootUrl } from '@/lib/app-root';
 import { db, app } from './firebase';
 
 /** v1 core.js VAPID_KEY: the project's public Web Push key (public by design). */
@@ -17,7 +18,7 @@ export type PushTokenResult =
 /** The Service Worker that controls this page: v2's, at the site root. */
 async function siteWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) return null;
-  const registration = await navigator.serviceWorker.getRegistration();
+  const registration = await navigator.serviceWorker.getRegistration(appRootUrl());
   return registration?.active ? registration : null;
 }
 
