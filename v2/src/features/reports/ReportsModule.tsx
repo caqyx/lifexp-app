@@ -34,7 +34,7 @@ export default function ReportsModule({ path }: RouteProps) {
         <ViewSwitch label={t('reports.views')} links={links} />
         <ViewPanel index={links.findIndex((l) => l.current)}>
           {view === 'updates' ? (
-            <UpdatesView />
+            <UpdatesView isAdmin={isAdmin} />
           ) : view === 'broadcasts' ? (
             <BroadcastsView />
           ) : isAdmin ? (
