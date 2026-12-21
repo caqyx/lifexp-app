@@ -39,7 +39,7 @@ import { clickUrl, openWindowUrl, parsePushData, readPush } from './swPush';
 import { fill, type Connection } from './swFill';
 import { shellPath } from './swShell';
 
-declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (PrecacheEntry & { later?: true })[] };
+declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (string | PrecacheEntry)[] };
 
 /** v1's sw.js deletes every cache that is not its own `lifexp-shell-*`; ours start with this. */
 setCacheNameDetails({ prefix: 'lifexp-v2' });
@@ -47,7 +47,8 @@ setCacheNameDetails({ prefix: 'lifexp-v2' });
 /** A game's code waits this long for the network before its cached copy. */
 const NETWORK_TIMEOUT_MS = 3000;
 
-const MANIFEST = self.__WB_MANIFEST;
+/** Workbox's list, with the mark tools/start-files.ts puts on files that can wait. */
+const MANIFEST = self.__WB_MANIFEST as (PrecacheEntry & { later?: true })[];
 const precache = new PrecacheController();
 precache.addToCacheList(MANIFEST.filter((entry) => !entry.later).map(({ url, revision }) => ({ url, revision })));
 
