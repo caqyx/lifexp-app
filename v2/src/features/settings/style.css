@@ -1,0 +1,258 @@
+/* Settings → Nagrody i styl (rw-1). */
+
+.style-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.style-locked svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+/* ── Pickers: the picture is the choice, its name under it ── */
+
+.style-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.style-option {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+}
+
+.style-option--locked {
+  cursor: default;
+}
+
+.style-option__input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.style-option__tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.style-option__picture {
+  display: grid;
+  align-items: center;
+  height: 84px;
+}
+
+.style-option__picture .wallet-art {
+  width: auto;
+  height: 84px;
+  margin: 0 auto;
+}
+
+.style-option--locked .style-option__picture {
+  filter: grayscale(0.8);
+  opacity: 0.55;
+}
+
+.style-option__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.style-option__input:checked + .style-option__tile {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.style-option__input:checked + .style-option__tile .style-option__name {
+  color: var(--color-accent-text);
+}
+
+.style-option__input:focus-visible + .style-option__tile {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.style-hero {
+  display: grid;
+  place-items: center;
+  height: 72px;
+  border-radius: var(--radius-md);
+  background: var(--gradient-hero);
+  color: #ffffff;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ── Themes of one's own ── */
+
+.style-themes {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.style-theme {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.style-theme__body {
+  min-width: 0;
+}
+
+.style-theme__name {
+  font-weight: var(--font-weight-bold);
+}
+
+.style-theme__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.style-theme__actions svg {
+  width: 16px;
+  height: 16px;
+}
+
+.style-preview {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.style-preview__hero {
+  padding: 10px 12px;
+  border-radius: var(--card-radius);
+  background: var(--gradient-hero);
+  color: #ffffff;
+  font-weight: var(--font-weight-bold);
+}
+
+.style-preview__card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--card-radius);
+  background: var(--color-surface);
+}
+
+.style-preview__title {
+  font-weight: var(--font-weight-bold);
+}
+
+.style-preview__text {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.style-preview__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.style-preview__button {
+  padding: 6px 14px;
+  border-radius: var(--button-radius);
+  background: var(--gradient-accent);
+  color: var(--color-on-accent);
+}
+
+.style-preview__link {
+  color: var(--color-accent-text);
+}
+
+.style-colors {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.style-color {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+}
+
+.style-color input {
+  width: 72px;
+  height: var(--touch-target);
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--field-radius);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+}
+
+.style-code {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* ── Today's cards: shown or not, and in what order ── */
+
+.style-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.style-card {
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-2);
+}
+
+.style-card + .style-card {
+  border-top: 1px solid var(--color-separator);
+}
+
+.style-card__switch {
+  flex: 1;
+  min-width: 0;
+}
+
+.style-card .ui-button {
+  padding-inline: var(--space-2);
+}
+
+.style-card .ui-button svg {
+  width: 18px;
+  height: 18px;
+}

@@ -104,13 +104,18 @@
     "cardSave": "Save",
     "cardSaved": "Today's list saved.",
     "cardManage": "Add or remove chores",
-    "newBadge": "New badge: {{list}}!",
+    "newBadge": "New achievement: {{list}}!",
     "exus": {
       "label": "Ask Ex-us",
       "hint": "Commands start with /, e.g. /today.",
       "send": "Send to Ex-us",
       "sendShort": "Send"
-    }
+    },
+    "newBadgeSee": "See",
+    "walletIn": "In",
+    "walletOut": "Out",
+    "walletLast": "Latest: {{name}}, {{date}}",
+    "walletNone": "No transactions this month."
   },
   "stats": {
     "views": "Stats view",
@@ -145,8 +150,7 @@
     "loadFailed": "Could not load some of the data. Check your connection.",
     "badges": "Achievements",
     "badgesCount": "{{count}} of {{total}}",
-    "badgeEarned": "earned",
-    "badgeLocked": "not yet"
+    "badgeEarned": "earned"
   },
   "achievements": {
     "first_activity": {
@@ -172,10 +176,6 @@
     "streak_30": {
       "name": "Month legend",
       "desc": "30 day streak"
-    },
-    "gaming_hour": {
-      "name": "Gaming marathon",
-      "desc": "60 min of gaming in one day"
     },
     "daily_limit": {
       "name": "Limit smashed!",
@@ -1167,7 +1167,11 @@
       "hourRemoved": "Removed {{hour}}.",
       "hourAlready": "This hour is already on the list.",
       "hoursMax": "You can choose at most 3 hours."
-    }
+    },
+    "style": "Rewards and style",
+    "styleMeta": "Your themes, card looks, animations and the layout of Today",
+    "ownTheme": "Your own theme",
+    "ownThemeOn": "Your own theme is on. A choice above turns it off."
   },
   "setup": {
     "title": "Getting started",
@@ -2169,6 +2173,120 @@
         "title": "Everything at hand",
         "body": "On a phone the main screens are on the bottom bar and the rest in the menu. When a new version is out, \"Refresh\" appears at the top. The previous version stays in the menu for a while."
       }
+    }
+  },
+  "achievementsView": {
+    "lead": "Every achievement unlocks something new.",
+    "choose": "Rewards and style",
+    "all": "Achievements earned",
+    "left": "To earn",
+    "earned": "Earned",
+    "days": "{{value}} of {{target}} days",
+    "unlocks": "Unlocks: {{what}}",
+    "unlocked": "Unlocked: {{what}}",
+    "rewards": {
+      "first_activity": "the “Dawn” points card",
+      "pts_1000": "the “Aurora” and “Sunset” points cards",
+      "pts_5000": "the “Galaxy” and “Carbon” points cards",
+      "first_purchase": "animations: confetti, coins, stars",
+      "streak_7": "the theme maker (1 theme)",
+      "streak_30": "5 themes, gradients and theme codes",
+      "daily_limit": "your own layout of Today",
+      "money_100": "a leather wallet",
+      "money_500": "a denim wallet",
+      "money_1000": "a steel wallet",
+      "money_2500": "an emerald wallet",
+      "money_5000": "a gold wallet",
+      "money_10000": "an obsidian wallet"
+    }
+  },
+  "style": {
+    "lead": "Choose from what your achievements unlocked.",
+    "seeAchievements": "See achievements",
+    "lockedBy": "For “{{name}}”",
+    "themes": "Your themes",
+    "slots": "{{count}} of {{max}}",
+    "themesLocked": "Make a theme from your own colours. The first unlocks after 7 days in a row, and after 30 days you have 5.",
+    "moreThemes": "“{{name}}” unlocks more themes, gradients and codes to swap.",
+    "newTheme": "New theme",
+    "editTheme": "Edit theme",
+    "edit": "Edit",
+    "editNamed": "Edit theme {{name}}",
+    "themeName": "Name",
+    "nameRequired": "Give the theme a name.",
+    "saveTheme": "Save and turn on",
+    "deleteTheme": "Delete theme",
+    "themeSaved": "The theme “{{name}}” is on.",
+    "themeDeleted": "Theme “{{name}}” deleted.",
+    "noSlot": "You can have at most {{count}} themes. Delete one to add a new one.",
+    "themesWhere": "Themes are kept in your account. Which one is on, you choose on each device.",
+    "themeOn": "Turn on",
+    "themeOff": "Turn off",
+    "accent": "Accent colour",
+    "background": "Background colour",
+    "second": "Second accent colour",
+    "gradient": "Gradient",
+    "corners": "Corners",
+    "cornerNames": {
+      "sharp": "Sharp",
+      "soft": "Soft",
+      "round": "Round"
+    },
+    "contrastNote": "The lightness of the colours adjusts itself, so text is always readable.",
+    "previewTitle": "Theme preview",
+    "previewText": "Cards and text will look like this.",
+    "previewButton": "Button",
+    "previewLink": "Link",
+    "share": "Copy code",
+    "shareNamed": "Copy the code of theme {{name}}",
+    "codeCopied": "Theme code copied.",
+    "code": "A theme code from someone",
+    "codeWrong": "This is not a LifeXP theme code.",
+    "addCode": "Add from code",
+    "hero": "Points card",
+    "heroNames": {
+      "night": "Night",
+      "dawn": "Dawn",
+      "aurora": "Aurora",
+      "sunset": "Sunset",
+      "galaxy": "Galaxy",
+      "carbon": "Carbon"
+    },
+    "wallet": "Wallet",
+    "walletNames": {
+      "classic": "Classic",
+      "leather": "Leather",
+      "denim": "Denim",
+      "steel": "Steel",
+      "emerald": "Emerald",
+      "gold": "Gold",
+      "obsidian": "Obsidian"
+    },
+    "celebration": "Success animation",
+    "celebrationNames": {
+      "sparks": "Sparks",
+      "confetti": "Confetti",
+      "coins": "Coins",
+      "stars": "Stars",
+      "none": "No animation"
+    },
+    "today": "Layout of Today",
+    "todayLocked": "Change the order of the cards on Today and hide the ones you do not use.",
+    "todayReset": "Back to default",
+    "up": "Up",
+    "down": "Down",
+    "moveUp": "Up: {{name}}",
+    "moveDown": "Down: {{name}}",
+    "cards": {
+      "points": "Points and level",
+      "exus": "Ex-us field",
+      "plan": "Important today",
+      "day": "The day and streak",
+      "chores": "Chores",
+      "goals": "Goals",
+      "wallet": "Wallet",
+      "shortcuts": "Shortcuts",
+      "recent": "Latest activities"
     }
   }
 }

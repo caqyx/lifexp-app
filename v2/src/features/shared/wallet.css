@@ -1,0 +1,128 @@
+/* The wallet's materials (WalletArt.tsx). */
+
+.wallet-art {
+  --w-hi: #7d86ff;
+  --w-mid: #4c4fd6;
+  --w-lo: #2c2a8f;
+  --w-stitch: #c9ccff;
+  --w-clasp: #ffd166;
+  --w-clasp-in: #b57a10;
+  --w-card: #17a2a2;
+  --w-grain: 0;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.wallet-art--leather {
+  --w-hi: #b9774a;
+  --w-mid: #87502c;
+  --w-lo: #532d16;
+  --w-stitch: #f1cfa6;
+  --w-clasp: #e6c07a;
+  --w-clasp-in: #8a6420;
+  --w-card: #2f6f8f;
+  --w-grain: 0.1;
+}
+
+.wallet-art--denim {
+  --w-hi: #6d94c4;
+  --w-mid: #3f6699;
+  --w-lo: #243f66;
+  --w-stitch: #f2b05c;
+  --w-clasp: #d9915a;
+  --w-clasp-in: #7c4520;
+  --w-card: #d1495b;
+  --w-grain: 0.22;
+}
+
+.wallet-art--steel {
+  --w-hi: #eef2f7;
+  --w-mid: #9aa6b5;
+  --w-lo: #566172;
+  --w-stitch: #4a5464;
+  --w-clasp: #3d4654;
+  --w-clasp-in: #b9c3d0;
+  --w-card: #2458c5;
+}
+
+.wallet-art--emerald {
+  --w-hi: #3fcf96;
+  --w-mid: #12805a;
+  --w-lo: #074631;
+  --w-stitch: #ffe08a;
+  --w-clasp: #ffe08a;
+  --w-clasp-in: #a87a14;
+  --w-card: #0b2f4a;
+  --w-grain: 0.08;
+}
+
+.wallet-art--gold {
+  --w-hi: #fff0b3;
+  --w-mid: #e0a92e;
+  --w-lo: #8f5f0c;
+  --w-stitch: #6b4506;
+  --w-clasp: #fff6d8;
+  --w-clasp-in: #b07a10;
+  --w-card: #1d1f2b;
+}
+
+.wallet-art--obsidian {
+  --w-hi: #4b4660;
+  --w-mid: #1d1a28;
+  --w-lo: #08070d;
+  --w-stitch: #b79bff;
+  --w-clasp: #cdb8ff;
+  --w-clasp-in: #6a4bd0;
+  --w-card: #7c5cff;
+  --w-grain: 0.06;
+}
+
+.wallet-art__hi {
+  stop-color: var(--w-hi);
+}
+
+.wallet-art__mid {
+  stop-color: var(--w-mid);
+}
+
+.wallet-art__lo {
+  stop-color: var(--w-lo);
+}
+
+.wallet-art__card {
+  fill: var(--w-card);
+}
+
+.wallet-art__grain {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 0.8;
+  opacity: var(--w-grain);
+}
+
+.wallet-art__stitch {
+  fill: none;
+  stroke: var(--w-stitch);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.wallet-art__crease {
+  fill: none;
+  stroke: #000000;
+  stroke-opacity: 0.16;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.wallet-art__clasp {
+  fill: var(--w-clasp);
+}
+
+.wallet-art__clasp-in {
+  fill: var(--w-clasp-in);
+}

@@ -33,6 +33,15 @@
         var modes = families[pref.family];
         var mode = modes.indexOf(pref.mode) >= 0 ? pref.mode : modes[0];
         if (mode === 'system') mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        // A theme of the person's own (src/lib/custom-theme.ts): its mode and variables.
+        try {
+          var own = JSON.parse(localStorage.getItem('lifexp-v2-custom-theme'));
+          if (own && own.vars && (own.mode === 'dark' || own.mode === 'light')) {
+            pref.family = 'lifexp';
+            mode = own.mode;
+            for (var name in own.vars) if (name.slice(0, 2) === '--') document.documentElement.style.setProperty(name, own.vars[name]);
+          }
+        } catch (e) {}
         document.documentElement.setAttribute('data-theme', pref.family);
         document.documentElement.setAttribute('data-mode', mode);
       })();

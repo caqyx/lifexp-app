@@ -3,6 +3,7 @@
 // sheet (services/activity: one transaction, the daily limit read on the server),
 // the reads use the same domain functions as Today's streak card and the Stats
 // screen. Whatever they read is awaited first.
+import { groupName } from '@/domain/stats';
 import { activityLabel, findActivity, splitTypeDesc, whatNow } from '@/domain/exus/activities';
 import { periodStats, type StatsPeriod } from '@/domain/exus/stats';
 import {
@@ -206,7 +207,7 @@ export const ACTIVITY_HANDLERS = {
         t(stats.partial ? 'exus.stats.activityTimePartial' : 'exus.stats.activityTime', { time: formatDuration(stats.activityMinutes) }),
         t('exus.stats.gaming', { time: formatDuration(stats.gamingMinutes) }),
         stats.top
-          ? t('exus.stats.top', { name: sources.names.get(stats.top.type) ?? stats.top.type, count: stats.top.count })
+          ? t('exus.stats.top', { name: groupName(stats.top, sources.names), count: stats.top.count })
           : t('stats.noTop'),
       ];
       return { reply: lines.join('\n') };

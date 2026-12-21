@@ -6,7 +6,7 @@ import type { Language, Profile } from '@/domain/profile';
 import { language, languageChoice, setLanguage, t, V1_LANG_STORAGE_KEY } from '@/i18n';
 import { FAMILY_MODES, THEME_FAMILIES, type ModePreference, type ThemeFamily } from '@/lib/theme';
 import { saveLanguage } from '@/services/settings';
-import { setThemePreference, themePreference } from '@/stores/theme';
+import { customTheme, setThemePreference, themePreference } from '@/stores/theme';
 import { showToast } from '@/ui/toast';
 import { SegmentedControl } from '@/ui/components/Fields';
 import { Card, Section, Stack } from '@/ui/components/Layout';
@@ -51,7 +51,9 @@ export function AppearanceSection({ uid }: { uid: string; profile: Profile }) {
             ) : (
               <p class="settings-note">{t('settings.onlyDark')}</p>
             )}
-            <p class="settings-note">{t('settings.themeDevice')}</p>
+            <p class="settings-note">
+              {customTheme.value ? t('settings.ownThemeOn') : t('settings.themeDevice')} <a href="#/settings/style">{t('settings.style')}</a>
+            </p>
           </Stack>
         </Card>
       </Section>

@@ -104,13 +104,18 @@
     "cardSave": "Zapisz",
     "cardSaved": "Zapisano listę na „Dziś”.",
     "cardManage": "Dodaj lub usuń obowiązki",
-    "newBadge": "Nowa odznaka: {{list}}!",
+    "newBadge": "Nowe osiągnięcie: {{list}}!",
     "exus": {
       "label": "Zapytaj Ex-us",
       "hint": "Komendy zaczynają się od /, np. /dzis.",
       "send": "Wyślij do Ex-us",
       "sendShort": "Wyślij"
-    }
+    },
+    "newBadgeSee": "Zobacz",
+    "walletIn": "Wpływy",
+    "walletOut": "Wydatki",
+    "walletLast": "Ostatnio: {{name}}, {{date}}",
+    "walletNone": "W tym miesiącu bez transakcji."
   },
   "stats": {
     "views": "Widok statystyk",
@@ -145,8 +150,7 @@
     "loadFailed": "Nie udało się wczytać części danych. Sprawdź połączenie.",
     "badges": "Osiągnięcia",
     "badgesCount": "{{count}} z {{total}}",
-    "badgeEarned": "zdobyte",
-    "badgeLocked": "jeszcze nie"
+    "badgeEarned": "zdobyte"
   },
   "achievements": {
     "first_activity": {
@@ -172,10 +176,6 @@
     "streak_30": {
       "name": "Miesięczna legenda",
       "desc": "30 dni z rzędu"
-    },
-    "gaming_hour": {
-      "name": "Maraton gracza",
-      "desc": "60 min grania w jeden dzień"
     },
     "daily_limit": {
       "name": "Limit dobity!",
@@ -1167,7 +1167,11 @@
       "hourRemoved": "Usunięto {{hour}}.",
       "hourAlready": "Ta godzina już jest na liście.",
       "hoursMax": "Możesz wybrać najwyżej 3 godziny."
-    }
+    },
+    "style": "Nagrody i styl",
+    "styleMeta": "Własne motywy, wygląd kart, animacje i układ Dziś",
+    "ownTheme": "Własny motyw",
+    "ownThemeOn": "Włączony jest Twój własny motyw. Wybór powyżej go wyłączy."
   },
   "setup": {
     "title": "Pierwsze kroki",
@@ -2169,6 +2173,120 @@
         "title": "Wszystko pod ręką",
         "body": "Na telefonie najważniejsze ekrany są na dolnym pasku, a reszta w menu. Gdy wyjdzie nowa wersja, u góry pojawi się „Odśwież”. Poprzednia wersja zostaje jeszcze przez jakiś czas w menu."
       }
+    }
+  },
+  "achievementsView": {
+    "lead": "Każde osiągnięcie odblokowuje coś nowego.",
+    "choose": "Nagrody i styl",
+    "all": "Zdobyte osiągnięcia",
+    "left": "Do zdobycia",
+    "earned": "Zdobyte",
+    "days": "{{value}} z {{target}} dni",
+    "unlocks": "Odblokuje: {{what}}",
+    "unlocked": "Odblokowane: {{what}}",
+    "rewards": {
+      "first_activity": "karta punktów „Świt”",
+      "pts_1000": "karty punktów „Zorza” i „Zachód”",
+      "pts_5000": "karty punktów „Galaktyka” i „Karbon”",
+      "first_purchase": "animacje: konfetti, monety, gwiazdy",
+      "streak_7": "kreator motywów (1 motyw)",
+      "streak_30": "5 motywów, gradienty i kody motywów",
+      "daily_limit": "własny układ ekranu Dziś",
+      "money_100": "portfel ze skóry",
+      "money_500": "portfel z dżinsu",
+      "money_1000": "portfel ze stali",
+      "money_2500": "szmaragdowy portfel",
+      "money_5000": "złoty portfel",
+      "money_10000": "portfel z obsydianu"
+    }
+  },
+  "style": {
+    "lead": "Wybieraj z tego, co odblokowały Twoje osiągnięcia.",
+    "seeAchievements": "Zobacz osiągnięcia",
+    "lockedBy": "Za „{{name}}”",
+    "themes": "Własne motywy",
+    "slots": "{{count}} z {{max}}",
+    "themesLocked": "Stwórz motyw z własnych kolorów. Pierwszy odblokujesz za 7 dni z rzędu, a po 30 dniach masz ich 5.",
+    "moreThemes": "Więcej motywów, gradienty i kody do wymiany odblokuje „{{name}}”.",
+    "newTheme": "Nowy motyw",
+    "editTheme": "Edytuj motyw",
+    "edit": "Edytuj",
+    "editNamed": "Edytuj motyw {{name}}",
+    "themeName": "Nazwa",
+    "nameRequired": "Podaj nazwę motywu.",
+    "saveTheme": "Zapisz i włącz",
+    "deleteTheme": "Usuń motyw",
+    "themeSaved": "Motyw „{{name}}” jest włączony.",
+    "themeDeleted": "Motyw „{{name}}” usunięty.",
+    "noSlot": "Możesz mieć najwyżej {{count}} motywów. Usuń jeden, żeby dodać nowy.",
+    "themesWhere": "Motywy są na Twoim koncie. Który jest włączony, wybierasz osobno na każdym urządzeniu.",
+    "themeOn": "Włącz",
+    "themeOff": "Wyłącz",
+    "accent": "Kolor akcentu",
+    "background": "Kolor tła",
+    "second": "Drugi kolor akcentu",
+    "gradient": "Gradient",
+    "corners": "Rogi",
+    "cornerNames": {
+      "sharp": "Ostre",
+      "soft": "Miękkie",
+      "round": "Okrągłe"
+    },
+    "contrastNote": "Jasność kolorów dopasowuje się sama, żeby tekst zawsze był czytelny.",
+    "previewTitle": "Podgląd motywu",
+    "previewText": "Tak będą wyglądać karty i teksty.",
+    "previewButton": "Przycisk",
+    "previewLink": "Odnośnik",
+    "share": "Kopiuj kod",
+    "shareNamed": "Kopiuj kod motywu {{name}}",
+    "codeCopied": "Kod motywu skopiowany.",
+    "code": "Kod motywu od kogoś",
+    "codeWrong": "To nie jest kod motywu LifeXP.",
+    "addCode": "Dodaj z kodu",
+    "hero": "Karta punktów",
+    "heroNames": {
+      "night": "Noc",
+      "dawn": "Świt",
+      "aurora": "Zorza",
+      "sunset": "Zachód",
+      "galaxy": "Galaktyka",
+      "carbon": "Karbon"
+    },
+    "wallet": "Portfel",
+    "walletNames": {
+      "classic": "Klasyczny",
+      "leather": "Skóra",
+      "denim": "Dżins",
+      "steel": "Stal",
+      "emerald": "Szmaragd",
+      "gold": "Złoto",
+      "obsidian": "Obsydian"
+    },
+    "celebration": "Animacja sukcesu",
+    "celebrationNames": {
+      "sparks": "Iskry",
+      "confetti": "Konfetti",
+      "coins": "Monety",
+      "stars": "Gwiazdy",
+      "none": "Bez animacji"
+    },
+    "today": "Układ ekranu Dziś",
+    "todayLocked": "Zmieniaj kolejność kart na Dziś i ukrywaj te, których nie używasz.",
+    "todayReset": "Przywróć domyślny",
+    "up": "Wyżej",
+    "down": "Niżej",
+    "moveUp": "Wyżej: {{name}}",
+    "moveDown": "Niżej: {{name}}",
+    "cards": {
+      "points": "Punkty i poziom",
+      "exus": "Pole Ex-us",
+      "plan": "Ważne dzisiaj",
+      "day": "Dzień i seria",
+      "chores": "Obowiązki",
+      "goals": "Cele",
+      "wallet": "Portfel",
+      "shortcuts": "Na skróty",
+      "recent": "Ostatnie aktywności"
     }
   }
 }

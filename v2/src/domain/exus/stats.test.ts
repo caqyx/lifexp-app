@@ -66,7 +66,7 @@ describe('periodStats', () => {
     ];
     const week = periodStats(days, latest, TODAY, 7);
     expect(week.activityMinutes).toBe(110);
-    expect(week.top).toEqual({ type: 'reading', count: 2, points: 20 });
+    expect(week.top).toEqual({ type: 'reading', typeName: null, count: 2, points: 20 });
     expect(week.partial).toBe(false);
     const month = periodStats(days, latest, TODAY, 30);
     expect(month.activityMinutes).toBe(200);

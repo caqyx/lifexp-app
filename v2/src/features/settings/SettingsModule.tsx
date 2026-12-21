@@ -2,7 +2,7 @@
 // own address (#/settings/<section>), so Back returns to the list. The list says
 // what each section is set to now. Settings that belong to one module stay there
 // (chores in Obowiązki, the limit and categories in Pieniądze); the list links to them.
-import { Bell, Blocks, ClipboardCheck, Palette, ShieldCheck, Trophy, UserRound, Wallet, Zap } from 'lucide-preact';
+import { Bell, Blocks, ClipboardCheck, Palette, ShieldCheck, Sparkles, Trophy, UserRound, Wallet, Zap } from 'lucide-preact';
 import { OPTIONAL_MODULES, isModuleOn } from '@/domain/modules';
 import type { Profile } from '@/domain/profile';
 import { DAILY_LIMIT_DEFAULT } from '@/domain/points';
@@ -12,7 +12,7 @@ import { formatInteger } from '@/lib/format';
 import { formatClock } from '@/lib/dates';
 import { sortedHours } from '@/domain/push';
 import { account } from '@/stores/session';
-import { themePreference } from '@/stores/theme';
+import { customTheme, themePreference } from '@/stores/theme';
 import { ButtonLink } from '@/ui/components/ButtonLink';
 import { EmptyState, IconTile, List, ListRow } from '@/ui/components/Display';
 import { Card, Page, Section, Stack } from '@/ui/components/Layout';
@@ -23,11 +23,13 @@ import { ConsistencySection } from './ConsistencySection';
 import { ModulesSection } from './ModulesSection';
 import { NotificationsSection } from './NotificationsSection';
 import { PointsSection } from './PointsSection';
+import { StyleSection } from './StyleSection';
 import './settings.css';
 
 const SECTIONS = {
   modules: ModulesSection,
   appearance: AppearanceSection,
+  style: StyleSection,
   account: AccountSection,
   notifications: NotificationsSection,
   points: PointsSection,
@@ -44,8 +46,7 @@ function isSection(id: string): id is SectionId {
 function Home({ profile }: { profile: Profile }) {
   const theme = themePreference.value;
   const appearance = [
-    t(`settings.families.${theme.family}`),
-    t(`settings.modes.${theme.mode}`),
+    customTheme.value ? t('settings.ownTheme') : `${t(`settings.families.${theme.family}`)} · ${t(`settings.modes.${theme.mode}`)}`,
     t(`settings.languages.${language.value}`),
   ].join(' · ');
   return (
@@ -75,6 +76,16 @@ function Home({ profile }: { profile: Profile }) {
               title={t('settings.appearance')}
               meta={appearance}
               href="#/settings/appearance"
+            />
+            <ListRow
+              leading={
+                <IconTile>
+                  <Sparkles />
+                </IconTile>
+              }
+              title={t('settings.style')}
+              meta={t('settings.styleMeta')}
+              href="#/settings/style"
             />
             <ListRow
               leading={

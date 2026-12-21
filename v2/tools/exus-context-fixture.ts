@@ -5,6 +5,7 @@
 //
 // Regenerate:   npm run gen:exus-schema --prefix v2   (writes this and schema.gen.json)
 // Stale check:  tools/exus-schema.test.ts
+import { REWARDS_DEFAULT } from '../src/domain/rewards';
 import type { ChoreDef, ChoreEntry } from '@/domain/chores';
 import { buildContext } from '@/domain/exus/context';
 import type { ActivityDef } from '@/domain/activity';
@@ -44,6 +45,7 @@ const profile: Profile = {
   moneyIncomeAllTime: 50000,
   choresCard: { mode: 'random', ids: [] },
   achievements: [],
+  rewards: REWARDS_DEFAULT,
   lastBugReportAt: null,
   notifHours: [],
   dayKeyMode: 'utc',

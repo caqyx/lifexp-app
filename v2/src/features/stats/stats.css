@@ -65,64 +65,89 @@
   gap: var(--space-3);
 }
 
-/* ── Badges (G4): earned in colour, the rest dimmed, each with its condition ── */
+/* ── Achievements (AchievementsView.tsx) ── */
 
-.stats-badges {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+.badge-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.badge-summary__count {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.badge-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.stats-badge {
-  display: grid;
-  justify-items: center;
+.badge-row {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.badge-row + .badge-row {
+  border-top: 1px solid var(--color-separator);
+}
+
+.badge-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge-row__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.badge-row__done {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  text-align: center;
-}
-
-.stats-badge--earned {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-}
-
-.stats-badge__emoji {
-  font-size: var(--font-size-xl);
-  line-height: 1.2;
-}
-
-/* An earned badge's mark pops in once its tile has risen (.ui-stagger). */
-.stats-badge--earned .stats-badge__emoji {
-  display: inline-block;
-  animation: ui-pop-in var(--duration-enter) var(--ease-spring) backwards;
-  animation-delay: calc(var(--duration-fast) + var(--stagger-step) * 4);
-}
-
-.stats-badge:not(.stats-badge--earned) .stats-badge__emoji {
-  filter: grayscale(1);
-  opacity: 0.45;
-}
-
-.stats-badge__name {
-  font-size: var(--font-size-sm);
+  color: var(--color-positive);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
 }
 
-.stats-badge:not(.stats-badge--earned) .stats-badge__name {
-  color: var(--color-text-secondary);
+.badge-row svg {
+  flex-shrink: 0;
 }
 
-.stats-badge__desc {
+.badge-row__done svg,
+.badge-row__reward svg {
+  width: 14px;
+  height: 14px;
+}
+
+.badge-row__desc {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.badge-row__progress {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
 }
 
-/* On an earned badge's accent tint the secondary grey fell under 4.5:1 (Gold). */
-.stats-badge--earned .stats-badge__desc {
-  color: var(--color-text);
+.badge-row__reward {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
 }

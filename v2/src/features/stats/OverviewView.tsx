@@ -3,10 +3,10 @@
 // of its dashboard (docs/v2/GOLDEN.md G14). Nothing here writes.
 import { Lightbulb } from 'lucide-preact';
 import { useEffect } from 'preact/hooks';
-import { ACHIEVEMENTS } from '@/domain/achievements';
 import type { Profile } from '@/domain/profile';
 import { generalRate } from '@/domain/points';
 import {
+  groupName,
   statsFacts,
   statsWeeks,
   sumGaming,
@@ -62,14 +62,14 @@ function TopList({ top, names }: { top: readonly TopActivity[]; names: ReadonlyM
           <List label={t('stats.top')}>
             {top.slice(0, TOP_COUNT).map((group, i) => (
               <ListRow
-                key={group.type}
+                key={`${group.type}:${group.typeName ?? ''}`}
                 leading={
                   <IconTile>
                     <span class="stats-rank numeric">{i + 1}</span>
                   </IconTile>
                 }
-                // v1 names the group by its definition, else shows the raw id.
-                title={names.get(group.type) ?? group.type}
+                // By its definition, else the name saved with the entry (domain/stats groupName).
+                title={groupName(group, names)}
                 meta={t('stats.topCount', { count: group.count })}
                 value={t('units.pointsGained', { points: group.points })}
                 valueTone="positive"
@@ -86,7 +86,7 @@ function factText(fact: StatsFact, names: ReadonlyMap<string, string>): string {
   const lang = locale();
   switch (fact.kind) {
     case 'favoriteActivity':
-      return t('stats.fact.favoriteActivity', { name: names.get(fact.type) ?? fact.type, count: fact.count });
+      return t('stats.fact.favoriteActivity', { name: groupName(fact, names), count: fact.count });
     case 'moreThisWeek':
       return t('stats.fact.moreThisWeek', { diff: fact.diff, cur: fact.cur, prev: fact.prev });
     case 'moreLastWeek':
@@ -119,40 +119,6 @@ function Facts({ facts, names }: { facts: readonly StatsFact[]; names: ReadonlyM
               </p>
             </li>
           ))}
-        </ul>
-      </Card>
-    </Section>
-  );
-}
-
-/** G4: every badge, earned ones in full colour; each name with its condition. */
-function Badges({ held }: { held: readonly string[] }) {
-  const earned = ACHIEVEMENTS.filter((a) => held.includes(a.id)).length;
-  return (
-    <Section
-      title={t('stats.badges')}
-      action={
-        <span class="stats-note numeric" data-testid="badges-count">
-          {t('stats.badgesCount', { count: earned, total: ACHIEVEMENTS.length })}
-        </span>
-      }
-    >
-      <Card>
-        <ul class="stats-badges ui-stagger" aria-label={t('stats.badges')}>
-          {ACHIEVEMENTS.map((a) => {
-            const done = held.includes(a.id);
-            const key = a.id as 'first_activity';
-            return (
-              <li key={a.id} class={`stats-badge${done ? ' stats-badge--earned' : ''}`}>
-                <span class="stats-badge__emoji" aria-hidden="true">
-                  {a.emoji}
-                </span>
-                <span class="stats-badge__name">{t(`achievements.${key}.name`)}</span>
-                <span class="stats-badge__desc">{t(`achievements.${key}.desc`)}</span>
-                <span class="visually-hidden">{t(done ? 'stats.badgeEarned' : 'stats.badgeLocked')}</span>
-              </li>
-            );
-          })}
         </ul>
       </Card>
     </Section>
@@ -210,8 +176,6 @@ export function OverviewView({ uid, profile }: { uid: string; profile: Profile }
           names={sources.activityNames}
         />
       )}
-
-      <Badges held={profile.achievements} />
     </>
   );
 }

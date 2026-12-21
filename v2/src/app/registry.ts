@@ -165,11 +165,11 @@ export const FEATURES: readonly FeatureDef[] = [
     labelKey: 'nav.stats',
     optional: 'stats',
     icon: ChartLine,
-    paths: ['/stats', '/stats/history'],
+    paths: ['/stats', '/stats/history', '/stats/achievements'],
     nav: { section: 'system', order: 30 },
     stage: '2',
     view: () => import('@/features/stats/StatsModule'),
-    views: ['/stats', '/stats/history'],
+    views: ['/stats', '/stats/history', '/stats/achievements'],
   },
   {
     id: 'games',

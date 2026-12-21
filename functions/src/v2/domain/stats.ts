@@ -3,7 +3,7 @@
 // Statistics as v1 shows them (docs/v2/GOLDEN.md G14): the last 7 UTC days next to
 // the 7 before them, the most frequent activities among the latest entries, and
 // the "facts" sentences built from both.
-import type { Activity, DayLog } from './activity';
+import { GENERATED_TYPE, type Activity, type DayLog } from './activity';
 import { addDays } from '../lib/dates';
 import { pointsToGrosze } from './points';
 
@@ -55,8 +55,15 @@ export function sumGaming(days: readonly StatsDay[]): number {
 export interface TopActivity {
   /** activityDefs id; v1 names the group by its definition, else by the id. */
   type: string;
+  /** The name saved with the entries, when they have one (a task, the generator's pick). */
+  typeName: string | null;
   count: number;
   points: number;
+}
+
+/** What a group is called: its definition's name, else the one saved with it, else the id (as v1). */
+export function groupName(group: Pick<TopActivity, 'type' | 'typeName'>, names: ReadonlyMap<string, string>): string {
+  return names.get(group.type) ?? group.typeName ?? group.type;
 }
 
 /**
@@ -68,17 +75,19 @@ export function topActivities(activities: readonly Activity[]): TopActivity[] {
   const groups = new Map<string, TopActivity>();
   for (const activity of activities) {
     if (!activity.type) continue;
-    const group = groups.get(activity.type) ?? { type: activity.type, count: 0, points: 0 };
+    // The generator's picks share a type but are different things.
+    const key = activity.type === GENERATED_TYPE ? `${activity.type}:${activity.typeName ?? ''}` : activity.type;
+    const group = groups.get(key) ?? { type: activity.type, typeName: activity.typeName, count: 0, points: 0 };
     group.count += 1;
     group.points += activity.points;
-    groups.set(activity.type, group);
+    groups.set(key, group);
   }
   // Array.prototype.sort is stable, as v1 relies on.
   return [...groups.values()].sort((a, b) => b.count - a.count);
 }
 
 export type StatsFact =
-  | { kind: 'favoriteActivity'; type: string; count: number }
+  | { kind: 'favoriteActivity'; type: string; typeName: string | null; count: number }
   | { kind: 'moreThisWeek'; diff: number; cur: number; prev: number }
   | { kind: 'moreLastWeek'; diff: number }
   | { kind: 'sameAsLastWeek'; cur: number }
@@ -101,7 +110,7 @@ export function bestDay(week: readonly StatsDay[]): StatsDay | null {
 export function statsFacts(weeks: StatsWeeks, top: readonly TopActivity[], rate: number): StatsFact[] {
   const facts: StatsFact[] = [];
   const favorite = top[0];
-  if (favorite) facts.push({ kind: 'favoriteActivity', type: favorite.type, count: favorite.count });
+  if (favorite) facts.push({ kind: 'favoriteActivity', type: favorite.type, typeName: favorite.typeName, count: favorite.count });
 
   const cur = sumPoints(weeks.thisWeek);
   const prev = sumPoints(weeks.lastWeek);

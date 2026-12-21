@@ -1,5 +1,6 @@
+import { REWARDS_DEFAULT } from '@/domain/rewards';
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_NAME, choresCardFromData, profileFromData } from './profile';
+import { DEFAULT_NAME, choresCardFromData, profileFromData, rewardsFromData } from './profile';
 
 describe('profile converter', () => {
   test('parentAlerts (v2, 6-3b): on unless saved as false', () => {
@@ -64,6 +65,7 @@ describe('profile converter', () => {
       moneyIncomeAllTime: 1845,
       choresCard: { mode: 'random', ids: [] },
       achievements: ['first_activity', 'streak_7'],
+      rewards: REWARDS_DEFAULT,
       lastBugReportAt: null,
       notifHours: [],
       dayKeyMode: 'utc',
@@ -138,6 +140,7 @@ describe('profile converter', () => {
       moneyIncomeAllTime: null,
       choresCard: { mode: 'random', ids: [] },
       achievements: [],
+  rewards: REWARDS_DEFAULT,
       lastBugReportAt: null,
       notifHours: [],
       dayKeyMode: 'utc',
@@ -152,5 +155,17 @@ describe('choresCard (v2 only)', () => {
     expect(choresCardFromData({ mode: 'lottery', ids: ['a'] })).toEqual({ mode: 'random', ids: [] });
     expect(choresCardFromData({ mode: 'chosen', ids: ['a', 7, 'b'] })).toEqual({ mode: 'chosen', ids: ['a', 'b'] });
     expect(choresCardFromData({ mode: 'chosen' })).toEqual({ mode: 'chosen', ids: [] });
+  });
+
+  test('rewards: known choices are read, anything else is the default or dropped', () => {
+    const theme = { id: 'a', name: 'Las', mode: 'dark', accent: '#1f9d55', background: '#0c1a12', gradient: null, corners: 'round' };
+    expect(rewardsFromData({ hero: 'galaxy', wallet: 'plastik', celebration: 3, today: { order: ['wallet', 'x'], hidden: 'day' }, themes: [theme, { name: 'zły' }] })).toEqual({
+      hero: 'galaxy',
+      wallet: 'classic',
+      celebration: 'sparks',
+      today: { order: ['wallet'], hidden: [] },
+      themes: [theme],
+    });
+    for (const odd of [undefined, null, 'x', []]) expect(rewardsFromData(odd)).toEqual(REWARDS_DEFAULT);
   });
 });

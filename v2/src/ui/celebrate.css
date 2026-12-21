@@ -1,0 +1,43 @@
+/* The burst of a success (ui/celebrate.ts). */
+
+.ui-burst {
+  position: fixed;
+  z-index: var(--z-toast);
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ui-burst__piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--piece);
+}
+
+.ui-burst--sparks .ui-burst__piece {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.ui-burst--confetti .ui-burst__piece {
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.ui-burst--coins .ui-burst__piece {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4 0 18%, #ffd166 19% 58%, #c98a12 60% 68%, #f0b429 69%);
+}
+
+.ui-burst--stars .ui-burst__piece {
+  width: 18px;
+  height: 18px;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}

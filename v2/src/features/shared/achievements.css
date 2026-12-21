@@ -1,0 +1,49 @@
+/* The medal of an achievement: a metal rim by tier, a dark face, a light icon. */
+
+.badge-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 24%, rgb(255 255 255 / 28%), transparent 46%) padding-box,
+    linear-gradient(var(--badge-face), var(--badge-face)) padding-box,
+    linear-gradient(140deg, var(--badge-hi), var(--badge-lo) 55%, var(--badge-hi)) border-box;
+  color: var(--badge-icon);
+}
+
+.badge-mark svg {
+  width: 26px;
+  height: 26px;
+}
+
+.badge-mark--bronze {
+  --badge-hi: #f0b48a;
+  --badge-lo: #8a4a22;
+  --badge-face: #3a2216;
+  --badge-icon: #ffd2b0;
+}
+
+.badge-mark--silver {
+  --badge-hi: #f4f7fb;
+  --badge-lo: #7c8798;
+  --badge-face: #27303d;
+  --badge-icon: #eef3fa;
+}
+
+.badge-mark--gold {
+  --badge-hi: #ffe9a3;
+  --badge-lo: #b07a10;
+  --badge-face: #3b2a08;
+  --badge-icon: #ffe08a;
+}
+
+.badge-mark--locked {
+  --badge-hi: var(--color-border);
+  --badge-lo: var(--color-border);
+  --badge-face: var(--color-surface-raised);
+  --badge-icon: var(--color-text-secondary);
+}

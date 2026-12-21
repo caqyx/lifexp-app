@@ -7,12 +7,12 @@ const { test, expect, openSignedIn, screenSettled, skipWelcome } = require('../s
 test.use({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
 
 /**
- * Today's live Firestore listeners: the profile, the six sources of Today
+ * Today's live Firestore listeners: the profile, the seven sources of Today
  * (stores/today), broadcasts, the tasks (Today's task card, q-ui-2) and Plan's
- * events and categories (pl-1: the calendar is always on). A new listener on the start screen is a
+ * events and categories (pl-1: the calendar is always on); the wallet's transactions of the month (rw-1). A new listener on the start screen is a
  * decision: raise this with a line in PERF.md.
  */
-const TODAY_LISTENERS = 11;
+const TODAY_LISTENERS = 12;
 
 /** Counts Listen targets the page adds and removes (the bodies of Firestore's WebChannel requests). */
 function countListens(page) {

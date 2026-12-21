@@ -4,6 +4,7 @@
 // everything here is read from users/{uid} through data/converters/profile.ts.
 import type { ChoresCardSettings } from './chores';
 import type { Goal } from './goals';
+import type { Rewards } from './rewards';
 import type { DayKeyMode } from '../lib/dates';
 
 export type Language = 'pl' | 'en';
@@ -65,6 +66,8 @@ export interface Profile {
   choresCard: ChoresCardSettings;
   /** Ids of the badges earned (G4), never taken away. */
   achievements: readonly string[];
+  /** What the person chose of the rewards of achievements (v2 only, domain/rewards; use rewardsInForce). */
+  rewards: Rewards;
   /** ISO time of the day's bug report (v1 lastBugReportAt); null = never. */
   lastBugReportAt: string | null;
   /** v1 notifHours: hours (Warsaw clock) for push reminders, in the order added; [] = none. */

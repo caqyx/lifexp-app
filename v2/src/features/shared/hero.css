@@ -1,0 +1,32 @@
+/* Looks unlocked by achievements (domain/rewards HERO_STYLES): always dark under the white text. */
+:is(.today-hero, .style-hero).today-hero--dawn {
+  background: linear-gradient(135deg, #7a2f4c 0%, #a3432f 100%);
+}
+
+:is(.today-hero, .style-hero).today-hero--aurora {
+  background:
+    radial-gradient(120% 90% at 85% 0%, rgb(34 150 120 / 55%), transparent 60%),
+    linear-gradient(160deg, #0c2b3a 0%, #17335c 60%, #2b2260 100%);
+}
+
+:is(.today-hero, .style-hero).today-hero--sunset {
+  background: linear-gradient(160deg, #3b1d5e 0%, #8a2c5d 60%, #a5452c 100%);
+}
+
+:is(.today-hero, .style-hero).today-hero--galaxy {
+  background:
+    radial-gradient(1.5px 1.5px at 18% 24%, #ffffff, transparent),
+    radial-gradient(1px 1px at 36% 70%, #cfd6ff, transparent),
+    radial-gradient(1.5px 1.5px at 64% 16%, #ffffff, transparent),
+    radial-gradient(1px 1px at 78% 58%, #ffe9c4, transparent),
+    radial-gradient(1px 1px at 90% 32%, #ffffff, transparent),
+    radial-gradient(90% 120% at 70% 100%, rgb(120 60 190 / 55%), transparent 65%),
+    #0b0a22;
+}
+
+:is(.today-hero, .style-hero).today-hero--carbon {
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 4%) 0 3px, transparent 3px 6px),
+    repeating-linear-gradient(-45deg, rgb(0 0 0 / 30%) 0 3px, transparent 3px 6px),
+    linear-gradient(160deg, #2c2f36 0%, #121317 100%);
+}

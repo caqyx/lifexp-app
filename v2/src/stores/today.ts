@@ -4,6 +4,8 @@
 import { signal } from '@preact/signals';
 import type { Activity, ActivityDef, DayLog } from '@/domain/activity';
 import type { ChoreDef, ChoreEntry } from '@/domain/chores';
+import type { MoneyTx } from '@/domain/money';
+import { localDayKey } from '@/lib/dates';
 import { SCREEN_GRACE_MS, sharedWatch } from './shared';
 
 /** undefined = still loading. */
@@ -15,6 +17,8 @@ export interface TodaySources {
   activityNames: ReadonlyMap<string, string> | undefined;
   /** Grosze; null = no money/balance document. */
   balance: number | null | undefined;
+  /** This month's Money transactions (the local month in which the watch began, and later). */
+  monthTxs: readonly MoneyTx[] | undefined;
   choreDefs: readonly ChoreDef[] | undefined;
   /** Every unpaid chore entry. */
   choreEntries: readonly ChoreEntry[] | undefined;
@@ -27,6 +31,7 @@ const EMPTY: TodaySources = {
   activityDefs: undefined,
   activityNames: undefined,
   balance: undefined,
+  monthTxs: undefined,
   choreDefs: undefined,
   choreEntries: undefined,
   failed: false,
@@ -71,6 +76,7 @@ function start(uid: string): () => void {
           fail,
         ),
         repo.watchMoneyBalance(uid, (balance) => set({ balance }), fail),
+        repo.watchMoneySince(uid, `${localDayKey(new Date()).slice(0, 7)}-01`, (monthTxs) => set({ monthTxs }), fail),
         repo.watchChoreDefs(uid, (choreDefs) => set({ choreDefs }), fail),
         repo.watchChoreEntries(uid, (choreEntries) => set({ choreEntries }), fail),
       );
