@@ -12,6 +12,7 @@
 // - Without a service worker (or before it notices), the same check runs when the page
 //   comes back into view and every few minutes while it stays open.
 import { signal } from '@preact/signals';
+import { appUrl } from '@/lib/app-root';
 
 /** A newer build is deployed: the banner offers to reload into it. */
 export const updateReady = signal(false);
@@ -30,8 +31,11 @@ export type BuildVerdict = 'newer' | 'same' | 'unknown';
 export function buildVerdict(own: string | null, deployedHtml: string | null): BuildVerdict {
   const deployed = deployedHtml ? ENTRY_SCRIPT.exec(deployedHtml)?.[1] : undefined;
   if (!own || !deployed) return 'unknown';
-  return deployed === own ? 'same' : 'newer';
+  return entryName(deployed) === entryName(own) ? 'same' : 'newer';
 }
+
+/** The entry's path from the site root: a copy of the shell under v2/ names it "../assets/…" (tools/shell-copies.ts). */
+const entryName = (src: string): string => src.replace(/^(?:\.{1,2}\/)+/, '');
 
 function ownEntry(): string | null {
   return document.querySelector('script[type="module"][src]')?.getAttribute('src') ?? null;
@@ -40,7 +44,7 @@ function ownEntry(): string | null {
 /** Asks the server which build is deployed (a query the precache does not know, so it reaches the network). */
 async function checkBuild(): Promise<BuildVerdict> {
   try {
-    const response = await fetch(`./index.html?build-check=${Date.now()}`, { cache: 'no-store' });
+    const response = await fetch(appUrl(`index.html?build-check=${Date.now()}`), { cache: 'no-store' });
     return buildVerdict(ownEntry(), response.ok ? await response.text() : null);
   } catch {
     return 'unknown';

@@ -5,7 +5,7 @@ import { LogOut, Sparkles, Undo2 } from 'lucide-preact';
 import { isModuleOn, type ModuleChoice } from '@/domain/modules';
 import { t } from '@/i18n';
 import { isParent } from '@/stores/parent';
-import { isPlainClick, V1_APP } from './links';
+import { isPlainClick, v1AppUrl } from './links';
 import { featureHref, featurePath, navSections, type FeatureDef, type ModuleId } from './registry';
 
 export interface Account {
@@ -76,7 +76,7 @@ export function NavMenu({ activeId, onSelect, account, modules, onSignOut }: Nav
         );
       })}
       {/* The previous version (v1 under /v1/) stays in reach while it is kept as the fallback. */}
-      <a class="nav__classic" href={V1_APP}>
+      <a class="nav__classic" href={v1AppUrl()}>
         <Undo2 class="nav__icon" aria-hidden="true" />
         {t('nav.classicApp')}
       </a>

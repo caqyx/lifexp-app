@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { DEFAULT_TITLE, clickUrl, parsePushData, readPush } from './swPush';
+import { DEFAULT_TITLE, clickUrl, openWindowUrl, parsePushData, readPush } from './swPush';
 
 const SCOPE = 'https://caqyx.github.io/lifexp-app/v2/';
 
@@ -60,4 +60,19 @@ describe('clickUrl', () => {
       expect(clickUrl(link, SCOPE)).toBe(SCOPE);
     },
   );
+});
+
+describe('the open window a tap uses', () => {
+  const ROOT = 'https://caqyx.github.io/lifexp-app/';
+
+  test('an app installed under /v2/ changes the screen without leaving /v2/', () => {
+    expect(openWindowUrl(`${ROOT}v2/#/money`, `${ROOT}#/today`, ROOT)).toBe(`${ROOT}v2/#/today`);
+    expect(openWindowUrl(`${ROOT}v2/#/money`, `${ROOT}app.html`, ROOT)).toBe(`${ROOT}v2/#/today`);
+    expect(openWindowUrl(`${ROOT}v2/#/money`, `${ROOT}parent.html`, ROOT)).toBe(`${ROOT}v2/#/parent`);
+  });
+
+  test('other windows and other pages go to the address itself', () => {
+    expect(openWindowUrl(`${ROOT}#/money`, `${ROOT}#/today`, ROOT)).toBe(`${ROOT}#/today`);
+    expect(openWindowUrl(`${ROOT}v2/#/money`, `${ROOT}v1/app.html`, ROOT)).toBe(`${ROOT}v1/app.html`);
+  });
 });

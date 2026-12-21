@@ -105,6 +105,7 @@ export function gameById(id: string): GameDef | null {
  * app's i18n, so a game that has texts of its own (Flappy Bird) reads it from there;
  * the vendored games ignore it.
  */
-export function frameSrc(src: string, lang: string): string {
-  return `${src}${src.includes('?') ? '&' : '?'}lang=${encodeURIComponent(lang)}`;
+export function frameSrc(src: string, lang: string, root?: string): string {
+  const url = root ? new URL(src, root).href : src;
+  return `${url}${url.includes('?') ? '&' : '?'}lang=${encodeURIComponent(lang)}`;
 }
