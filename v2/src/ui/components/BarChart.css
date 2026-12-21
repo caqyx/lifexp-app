@@ -164,3 +164,36 @@
   opacity: 1;
   translate: 0 0;
 }
+
+/* Many bars: labels wider than their column, tooltips kept inside the chart. */
+.ui-bars-frame--dense .ui-bars__label,
+.ui-bars-frame--dense .ui-bars__value {
+  display: flex;
+  justify-content: center;
+  overflow: visible;
+}
+
+.ui-bars-frame--dense .ui-bars__value {
+  width: 0;
+}
+
+.ui-bars-frame--dense .ui-bars__bar {
+  width: min(24px, 72%);
+  border-radius: 3px 3px 0 0;
+}
+
+.ui-bars-frame--dense .ui-bars__item--start .ui-bars__tip {
+  left: 0;
+  transform: none;
+}
+
+.ui-bars-frame--dense .ui-bars__item--end .ui-bars__tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+/* The last label ends with the chart instead of past it. */
+.ui-bars-frame--dense .ui-bars__item:last-child .ui-bars__label {
+  justify-content: flex-end;
+}

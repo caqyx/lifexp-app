@@ -58,7 +58,8 @@ async function statsAccount() {
 }
 
 const text = (locator) => locator.evaluate((el) => el.textContent.replace(/\s+/g, ' ').trim());
-const metric = (page, label) => page.locator('.ui-metric', { hasText: label }).locator('.ui-metric__value');
+const figure = (page, label) => page.locator('.stats-figure', { hasText: label });
+const total = (page, label) => page.locator('.stats-total', { hasText: label }).locator('dd');
 
 test('Statistics shows v1 numbers, charts, top activities and facts, and writes nothing', async ({ page }) => {
   const account = await statsAccount();
@@ -66,28 +67,38 @@ test('Statistics shows v1 numbers, charts, top activities and facts, and writes 
 
   await openSignedIn(page, account, '#/stats');
   await expect(page.getByRole('link', { name: 'Przegląd' })).toHaveAttribute('aria-current', 'page');
-  await expect(metric(page, 'Łącznie zarobione')).toHaveText('620');
-  await expect(metric(page, 'Łącznie wydane')).toHaveText('50');
-  await expect(metric(page, 'Granie w 7 dni')).toHaveText('2 h');
+  // The last 7 days against the 7 before: 120 points to 50, 2 h of gaming to 30 min.
+  await expect(figure(page, 'Punkty')).toContainText('120');
+  await expect(figure(page, 'Punkty')).toContainText('140% więcej');
+  await expect(figure(page, 'Wartość')).toContainText('12,00 zł');
+  await expect(figure(page, 'Średnio dziennie')).toContainText('17 pkt');
+  await expect(figure(page, 'Aktywne dni')).toContainText('2 z 7');
+  await expect(figure(page, 'Czas aktywności')).toContainText('4 h');
+  await expect(figure(page, 'Czas aktywności')).toContainText('4 wpisy');
+  await expect(figure(page, 'Granie')).toContainText('2 h');
+  await expect(total(page, 'Łącznie zarobione')).toHaveText('620 pkt');
+  await expect(total(page, 'Łącznie wydane')).toHaveText('50 pkt');
+  await expect(total(page, 'Dni z punktami')).toHaveText('3 dni');
 
   // One bar per day, oldest first; every value is in the text, not only in the bar.
-  const points = page.getByRole('list', { name: 'Punkty — ostatnie 7 dni' }).getByRole('listitem');
+  const points = page.getByRole('list', { name: 'Punkty: 7 dni' }).getByRole('listitem');
   await expect(points).toHaveCount(7);
   await expect(points.nth(6)).toContainText(': 60 pkt');
   await expect(points.nth(4)).toContainText(': 60 pkt');
   await expect(points.nth(5)).toContainText(': 0 pkt');
-  const gaming = page.getByRole('list', { name: 'Granie — ostatnie 7 dni (minuty)' }).getByRole('listitem');
+  const gaming = page.getByRole('list', { name: 'Granie: 7 dni' }).getByRole('listitem');
   await expect(gaming.nth(4)).toContainText(': 1 h 30 min');
   // Direct labels only on the highest bar and today's.
   await expect(page.locator('.ui-bars').first().locator('.ui-bars__value')).toHaveText(['60', '60']);
 
-  const top = page.getByRole('list', { name: 'Najczęstsze aktywności' }).getByRole('listitem');
-  await expect(top).toHaveCount(2);
-  await expect(top.nth(0)).toContainText('Nauka');
-  await expect(top.nth(0)).toContainText('3×');
-  await expect(top.nth(0)).toContainText('+120 pkt');
+  const shares = page.getByRole('list', { name: 'Skąd masz punkty' }).getByRole('listitem');
+  await expect(shares).toHaveCount(2);
+  await expect(shares.nth(0)).toContainText('Nauka');
+  await expect(shares.nth(0)).toContainText('120 pkt');
+  await expect(shares.nth(0)).toContainText('89% · 3× · 3 h');
   // A type without a definition shows its raw id, as in v1.
-  await expect(top.nth(1)).toContainText('custom_type');
+  await expect(shares.nth(1)).toContainText('custom_type');
+  await expect(page.getByRole('img', { name: /^Ostatnie 16 tygodni: 3 z \d+ dni z punktami$/ })).toBeVisible();
 
   const facts = page.getByRole('list', { name: 'Ciekawostki' }).getByRole('listitem');
   await expect(facts).toHaveCount(5);
@@ -107,10 +118,26 @@ test('Statistics shows v1 numbers, charts, top activities and facts, and writes 
   expect(await snapshotAccount(account.uid)).toEqual(before);
 });
 
+test('a longer period: 30 days a bar each, 12 weeks a bar each, with their own figures', async ({ page }) => {
+  const account = await statsAccount();
+  await openSignedIn(page, account, '#/stats');
+  await page.getByRole('radio', { name: '30 dni' }).check({ force: true });
+  await expect(page.getByRole('list', { name: 'Punkty: 30 dni' }).getByRole('listitem')).toHaveCount(30);
+  await expect(figure(page, 'Punkty')).toContainText('170');
+  await expect(figure(page, 'Punkty')).toContainText('wcześniej 0');
+  await expect(figure(page, 'Aktywne dni')).toContainText('3 z 30');
+  await page.getByRole('radio', { name: '12 tygodni' }).check({ force: true });
+  const weeks = page.getByRole('list', { name: 'Punkty: 12 tygodni' }).getByRole('listitem');
+  await expect(weeks).toHaveCount(12);
+  await expect(weeks.last()).toContainText(': 120 pkt');
+  await expect(weeks.nth(10)).toContainText(': 50 pkt');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test('a bar shows its day and value on hover', async ({ page }) => {
   const account = await statsAccount();
   await openSignedIn(page, account, '#/stats');
-  const today = page.getByRole('list', { name: 'Punkty — ostatnie 7 dni' }).getByRole('listitem').last();
+  const today = page.getByRole('list', { name: 'Punkty: 7 dni' }).getByRole('listitem').last();
   const tip = today.locator('.ui-bars__tip');
   await expect(tip).toHaveCSS('opacity', '0');
   await today.hover();
@@ -187,8 +214,8 @@ test('History: newest first, 15 at a time, the rest on request, and writes nothi
 
 test('a fresh account: zeros, no facts, empty top list and history', async ({ page, account }) => {
   await openSignedIn(page, account, '#/stats');
-  await expect(metric(page, 'Łącznie zarobione')).toHaveText('0');
-  await expect(metric(page, 'Granie w 7 dni')).toHaveText('0 min');
+  await expect(total(page, 'Łącznie zarobione')).toHaveText('0 pkt');
+  await expect(figure(page, 'Granie')).toContainText('0 min');
   await expect(page.getByText('Brak danych. Zaloguj kilka aktywności!')).toBeVisible();
   await expect(page.getByRole('list', { name: 'Ciekawostki' })).toHaveCount(0);
   // Empty days draw no bars and no labels.

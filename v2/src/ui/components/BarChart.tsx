@@ -31,20 +31,26 @@ interface BarChartProps {
    * so a blank chart never looks like one that failed to load.
    */
   emptyText?: string;
+  /**
+   * Many bars (a month of days): only every n-th is labelled under the axis, counted from the
+   * last one, and only the highest carries its value.
+   */
+  labelEvery?: number;
 }
 
-export function BarChart({ label, data, emptyText }: BarChartProps) {
+export function BarChart({ label, data, emptyText, labelEvery = 1 }: BarChartProps) {
   const max = Math.max(0, ...data.map((d) => d.value));
   const highest = max > 0 ? data.findIndex((d) => d.value === max) : -1;
+  const dense = labelEvery > 1;
   return (
-    <div class="ui-bars-frame">
+    <div class={`ui-bars-frame${dense ? ' ui-bars-frame--dense' : ''}`}>
       <ol class="ui-bars" aria-label={label}>
         {data.map((d, i) => {
-          const labelled = d.value > 0 && (d.current || i === highest);
+          const labelled = d.value > 0 && ((d.current && !dense) || i === highest);
           return (
             <li
               key={d.key}
-              class={d.current ? 'ui-bars__item ui-bars__item--current' : 'ui-bars__item'}
+              class={`ui-bars__item${d.current ? ' ui-bars__item--current' : ''}${i < data.length / 4 ? ' ui-bars__item--start' : i >= (data.length * 3) / 4 ? ' ui-bars__item--end' : ''}`}
               // Focusable so keyboard and touch reach the tooltip; the text is in the list for screen readers.
               tabIndex={0}
               style={{ '--bar': String(max > 0 ? Math.max(0, d.value) / max : 0), '--i': String(i) }}
@@ -55,7 +61,7 @@ export function BarChart({ label, data, emptyText }: BarChartProps) {
                 {d.value > 0 && <span class="ui-bars__bar" />}
               </span>
               <span class="ui-bars__label" aria-hidden="true">
-                {d.label}
+                {(data.length - 1 - i) % labelEvery === 0 ? d.label : '\u00a0'}
               </span>
               <span class="ui-bars__tip" aria-hidden="true">
                 <span class="ui-bars__tip-title">{d.title}</span>

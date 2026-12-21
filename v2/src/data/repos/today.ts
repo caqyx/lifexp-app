@@ -71,6 +71,15 @@ export function watchMoneySince(uid: string, from: string, onChange: (txs: Money
   );
 }
 
+/** The activities since `from`, newest first (the statistics' longest period). */
+export function watchActivitiesSince(uid: string, from: Date, onChange: (activities: Activity[]) => void, onError: OnError) {
+  return onSnapshot(
+    query(collection(db, 'users', uid, 'activities'), where('timestamp', '>=', from), orderBy('timestamp', 'desc')),
+    (snap) => onChange(snap.docs.flatMap((d) => activityFromData(d.id, d.data()) ?? [])),
+    onError,
+  );
+}
+
 /** users/{uid}/choreDefs in v1's order. v1 seeds them when empty; v2 does not. */
 export function watchChoreDefs(uid: string, onChange: (defs: ChoreDef[]) => void, onError: OnError) {
   return onSnapshot(

@@ -3,6 +3,7 @@
 import { signal } from '@preact/signals';
 import type { ActivityPager } from '@/data/repos/history';
 import type { Activity, DayLog } from '@/domain/activity';
+import { LONGEST } from '@/domain/overview';
 import { TOP_SAMPLE } from '@/domain/stats';
 import { SCREEN_GRACE_MS, sharedWatch } from './shared';
 
@@ -47,6 +48,29 @@ function startStats(uid: string): () => void {
     for (const stop of stops) stop();
   };
 }
+
+/** Every activity of the overview's longest period (domain/overview LONGEST); undefined = still loading. */
+export const periodActivities = signal<readonly Activity[] | undefined>(undefined);
+
+export const watchPeriodActivities = sharedWatch((uid) => {
+  periodActivities.value = undefined;
+  let stopped = false;
+  let stop: (() => void) | null = null;
+  const fail = () => {
+    if (!stopped) stats.value = { ...stats.value, failed: true };
+  };
+  // A day more than the period: the edges of days differ between zones.
+  const from = new Date(Date.now() - (LONGEST + 1) * 86_400_000);
+  void import('@/data/repos/today')
+    .then((repo) => {
+      if (!stopped) stop = repo.watchActivitiesSince(uid, from, (list) => (periodActivities.value = list), fail);
+    })
+    .catch(fail);
+  return () => {
+    stopped = true;
+    stop?.();
+  };
+}, SCREEN_GRACE_MS, () => stats.peek().failed);
 
 /** v1 shows 15 activities per history page. */
 export const HISTORY_PAGE_SIZE = 15;
