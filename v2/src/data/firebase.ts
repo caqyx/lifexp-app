@@ -47,6 +47,24 @@ export const app = initializeApp(emulator ? { ...FIREBASE_CONFIG, projectId: emu
 export const auth = initializeAuth(app, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence, browserSessionPersistence],
 });
+
+/**
+ * A session stored on this device opens at once. The SDK otherwise asks the server about
+ * the account first and waits up to 30 s (60 s on a phone), and until it is done Firestore
+ * answers nothing, not even from its cache. Its only public switch is being offline, so
+ * this replaces the one internal step (the SDK is pinned to 10.12.x; without the step the
+ * start is merely slower, tests/v2/weak-network.spec.js notices). data/auth.ts asks the
+ * server right after, and signs out an account that is no longer valid.
+ */
+interface AuthStart {
+  directlySetCurrentUser?: (user: unknown) => Promise<void>;
+  reloadAndSetCurrentUserOrClear?: (user: unknown) => Promise<void>;
+}
+const start = auth as unknown as AuthStart;
+if (typeof start.reloadAndSetCurrentUserOrClear === 'function' && typeof start.directlySetCurrentUser === 'function') {
+  start.reloadAndSetCurrentUserOrClear = (user) => start.directlySetCurrentUser!(user);
+}
+
 export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentSingleTabManager({}) }),
 });

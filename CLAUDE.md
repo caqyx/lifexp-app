@@ -78,6 +78,9 @@ ui (design system) i i18n nie znają domeny ani danych
 - Service Worker v2: `src/sw.ts` (Workbox, scope = katalog główny strony, cache `lifexp-v2-*`), rejestracja w
   `app/pwa.ts`, manifest `manifest.json` w `vite.config.ts` (ten sam adres i `start_url` co manifest v1, więc
   zainstalowane PWA v1 przechodzą na v2). Nawigacje pod `/v1/` zostawia innym; kasuje `lifexp-shell-*`.
+- Start nie czeka na sieć (PERF.md „Słaby internet”): nawigację podaje zainstalowana powłoka, dane pokazuje pamięć
+  Firestore. Nie dodawaj przed pierwszym ekranem niczego, co czeka na serwer. Ekran potrzebny od razu offline wpisz
+  w `v2/tools/start-files.ts`; pozostałe trafiają do `lifexp-v2-screens` (`src/swFill.ts`).
 - Zainstalowana aplikacja nie może wychodzić poza swój zakres (pasek przeglądarki u góry): stare adresy podają
   powłokę na miejscu (`tools/shell-copies.ts`), nigdy przekierowanie. Adresy w kodzie (sw.js, gry, v1, build-check)
   przez `lib/app-root.ts`, nie względem strony.

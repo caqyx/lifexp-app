@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
 import { bundleBudget } from './tools/bundle-budget.ts';
 import { shellCopies } from './tools/shell-copies.ts';
+import { startFilesPlugin } from './tools/start-files.ts';
 
 /** The web app manifest (manifest.json, at v1's old address). */
 const MANIFEST: Partial<ManifestOptions> = {
@@ -25,6 +26,8 @@ const MANIFEST: Partial<ManifestOptions> = {
   ],
 };
 
+const startFiles = startFilesPlugin();
+
 export default defineConfig({
   // Relative base: the same build works at /lifexp-app/ on GitHub Pages and at any path in
   // local previews and tests (copies in other folders say where the root is: tools/shell-copies.ts).
@@ -33,6 +36,8 @@ export default defineConfig({
     preact(),
     // The start-up JS and CSS stay within budget (docs/v2/PERF.md).
     bundleBudget(),
+    // What the app needs to open: hinted in index.html, installed first (tools/start-files.ts).
+    startFiles.plugin,
     // The shell also at v1's old addresses and at /v2/, in place (tools/shell-copies.ts).
     shellCopies(MANIFEST),
     // Service Worker (src/sw.ts) and the web app manifest (docs/v2/PLAN.md 4.8, stage 1f).
@@ -45,16 +50,19 @@ export default defineConfig({
       injectManifest: {
         // Classic script: module Service Workers are too new on older iPhones.
         rollupFormat: 'iife',
+        // Workbox passes the extra field through to src/sw.ts.
+        manifestTransforms: [startFiles.markLater],
         globPatterns: ['**/*.{js,css,html,woff2,png,webmanifest,json}'],
         // Vendored games (public/games, stage g-1) are cached when first played, not
         // installed with the app: Wartime alone is ~4.5 MB (src/sw.ts). The same for the opt-in
-        // reader's pdf.js, JSZip and Literata (its pdf.js worker, .mjs, is not matched anyway).
+        // reader's pdf.js, JSZip and Literata.
         // Manrope's Cyrillic, Greek and Vietnamese files are fetched only for text in those
         // scripts (unicode-range), so Polish and English never need them (docs/v2/PERF.md).
         globIgnores: [
           'games/**',
           'assets/reader-pdf-*',
           'assets/reader-epub-*',
+          'assets/pdf.worker*',
           'assets/literata-*',
           'assets/manrope-cyrillic-*',
           'assets/manrope-greek-*',

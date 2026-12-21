@@ -39,7 +39,8 @@
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- The boot screen (app/BootScreen.tsx) before the script arrives; the app takes it over. -->
+    <div id="app"><div class="boot" role="status"><p class="boot__wordmark" aria-hidden="true">LifeXP</p></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

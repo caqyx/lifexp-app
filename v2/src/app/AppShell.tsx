@@ -18,6 +18,7 @@ import { playEnter } from '@/ui/motion';
 import { dragProgress, releaseVelocity, settlesOpen, TAP_SLOP, type DragSample } from '@/lib/gesture';
 import { AddSheet } from './AddSheet';
 import { NavMenu, type Account } from './NavMenu';
+import { SyncNote } from './SyncNote';
 import { TabBar } from './TabBar';
 import { isViewSwitch, type ModuleId } from './registry';
 import { navigate } from './router';
@@ -275,6 +276,7 @@ export function AppShell({ title, activeId, path, account, modules, onSignOut, c
       <div ref={contentRef} class="shell__content" inert={modal}>
         <header ref={topbarRef} class="topbar ui-glass">
           <h1 class="topbar__title">{title}</h1>
+          <SyncNote offline={offline} />
           {/* In-app reminders come with the calendar (c-3): its entries and the tasks' due dates. */}
           {remindersOn && uid && <NotificationBell uid={uid} navigate={navigate} />}
         </header>

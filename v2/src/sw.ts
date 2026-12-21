@@ -3,10 +3,13 @@
 // same registration), deletes v1's old `lifexp-shell-*` caches, and leaves /v1/ (the
 // fallback v1, with its own worker and longer scope) and the retired /v2/ alone.
 //
-// - Precache: every hashed asset plus index.html, installed as one set. An offline
-//   start always gets one consistent build (v1's bug B1 cannot happen).
-// - Navigations: network first (3 s), so an online start always gets the newest
-//   build; offline, or on a slow network, the precached index.html.
+// - Precache: index.html and what the app needs to open (tools/start-files.ts), installed
+//   as one set, so every start gets one consistent build (v1's bug B1 cannot happen).
+// - The other screens' files have their own cache: fetched with the install, or after a
+//   later start, on a good connection; on a weak one when the screen is opened (swFill.ts).
+// - Navigations: the installed shell at once, without asking the network (owner's
+//   decision 2026-12-21, for weak connections). A deploy installs in the background and
+//   the page offers it.
 // - Updates install in the background and wait (stage C2): the page offers
 //   "Dostępna nowa wersja LifeXP — Odśwież" and the new version takes over when the
 //   person taps it (app/update.ts); a page that already runs the new build lets it
@@ -29,18 +32,28 @@
 //   v2 does not subscribe before the cutover (R7), so until then nothing arrives here.
 /// <reference lib="webworker" />
 import { clientsClaim, setCacheNameDetails } from 'workbox-core';
-import { addRoute, cleanupOutdatedCaches, matchPrecache, precache, type PrecacheEntry } from 'workbox-precaching';
+import { cleanupOutdatedCaches, PrecacheController, PrecacheRoute, type PrecacheEntry } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
 import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies';
 import { clickUrl, openWindowUrl, parsePushData, readPush } from './swPush';
+import { fill, type Connection } from './swFill';
 import { shellPath } from './swShell';
 
-declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (string | PrecacheEntry)[] };
+declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: (PrecacheEntry & { later?: true })[] };
 
 /** v1's sw.js deletes every cache that is not its own `lifexp-shell-*`; ours start with this. */
 setCacheNameDetails({ prefix: 'lifexp-v2' });
 
+/** A game's code waits this long for the network before its cached copy. */
 const NETWORK_TIMEOUT_MS = 3000;
+
+const MANIFEST = self.__WB_MANIFEST;
+const precache = new PrecacheController();
+precache.addToCacheList(MANIFEST.filter((entry) => !entry.later).map(({ url, revision }) => ({ url, revision })));
+
+/** The other screens' files: hashed names, so a cached one is never out of date. */
+const LATER_CACHE = 'lifexp-v2-screens';
+const LATER = new Set(MANIFEST.filter((entry) => entry.later).map((entry) => new URL(entry.url, self.location.href).href));
 
 /**
  * The shell for a navigation: index.html, or its copy at that address (app.html,
@@ -49,20 +62,17 @@ const NETWORK_TIMEOUT_MS = 3000;
  */
 async function precachedShell(url: string): Promise<Response | undefined> {
   const path = shellPath(url, self.registration.scope);
-  return (path && (await matchPrecache(path))) || matchPrecache('index.html');
+  return path ? precache.matchPrecache(path) : undefined;
 }
 
-async function networkFirstShell(request: Request): Promise<Response> {
-  const shell = () => precachedShell(request.url);
+/** The installed shell at once, whatever the network; a page the build does not have (fps.html) from the network. */
+async function shellFirst(request: Request): Promise<Response> {
+  const installed = await precachedShell(request.url);
+  if (installed) return installed;
   try {
-    const response = await Promise.race([
-      fetch(request, { cache: 'no-store' }),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), NETWORK_TIMEOUT_MS)),
-    ]);
-    if (response.ok) return response;
-    return (await shell()) ?? response;
+    return await fetch(request);
   } catch {
-    return (await shell()) ?? Response.error();
+    return (await precache.matchPrecache('index.html')) ?? Response.error();
   }
 }
 
@@ -109,16 +119,55 @@ registerRoute(
 /** v1 under /v1/ is another app: its pages are never answered with v2's shell. */
 const OTHER_APPS = () => [new URL('v1/', self.registration.scope).pathname];
 
-// Registered before the precache route, so navigations (including ./ and
-// ./index.html) are network first instead of being answered from the precache.
+// Registered before the precache route, so an old address gets its own copy of the shell.
 registerRoute(
   ({ request, url }) => request.mode === 'navigate' && !OTHER_APPS().some((prefix) => url.pathname.startsWith(prefix)),
-  ({ request }) => networkFirstShell(request),
+  ({ request }) => shellFirst(request),
 );
 
-precache(self.__WB_MANIFEST);
-addRoute();
+registerRoute(({ url, request }) => request.method === 'GET' && LATER.has(url.href), new CacheFirst({ cacheName: LATER_CACHE }));
+registerRoute(new PrecacheRoute(precache));
 cleanupOutdatedCaches();
+
+async function missingLater(): Promise<string[]> {
+  const cache = await caches.open(LATER_CACHE);
+  const have = new Set((await cache.keys()).map((request) => request.url));
+  const missing: string[] = [];
+  for (const url of LATER) {
+    if (have.has(url)) continue;
+    // The same file from the previous version, which had everything in its precache.
+    const known = await caches.match(url);
+    if (known) await cache.put(url, known);
+    else missing.push(url);
+  }
+  return missing;
+}
+
+async function downloadLater(url: string): Promise<number> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(String(response.status));
+  const body = await response.clone().arrayBuffer();
+  await (await caches.open(LATER_CACHE)).put(url, response);
+  return body.byteLength;
+}
+
+let filling: Promise<unknown> | null = null;
+function fillLater(): Promise<unknown> {
+  filling ??= fill({
+    missing: missingLater,
+    download: downloadLater,
+    connection: () => (self.navigator as Navigator & { connection?: Connection }).connection,
+    now: () => performance.now(),
+  })
+    // Never a reason for the install to fail: the app opens without these files.
+    .catch(() => false)
+    .finally(() => (filling = null));
+  return filling;
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(precache.install(event).then(fillLater));
+});
 
 // A new version waits until the page says so (app/update.ts): "Odśwież" in the banner,
 // or at once when the page already runs this build. The first install has nobody to
@@ -126,6 +175,13 @@ cleanupOutdatedCaches();
 // v1's app-shell caches from before the cutover (its sw.js was this registration's script).
 // The fallback v1 under /v1/ names its caches `lifexp-v1-shell-*`, so they stay.
 self.addEventListener('activate', (event) => {
+  event.waitUntil(precache.activate(event));
+  event.waitUntil(
+    caches.open(LATER_CACHE).then(async (cache) => {
+      const old = (await cache.keys()).filter((request) => !LATER.has(request.url));
+      await Promise.all(old.map((request) => cache.delete(request)));
+    }),
+  );
   event.waitUntil(
     caches
       .keys()
@@ -134,7 +190,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  if ((event.data as { type?: unknown } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();
+  const type = (event.data as { type?: unknown } | null)?.type;
+  if (type === 'SKIP_WAITING') void self.skipWaiting();
+  // After a start (app/pwa.ts): the screens an earlier, weaker connection left out.
+  if (type === 'FILL') event.waitUntil(fillLater());
 });
 clientsClaim();
 
