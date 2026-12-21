@@ -59,10 +59,11 @@ interface AppShellProps {
   /** The modules the person uses (domain/modules): the menu, tab bar and "+" show only these. */
   modules: ModuleChoice;
   onSignOut: () => void;
+  onSwitch: (uid: string) => void;
   children: ComponentChildren;
 }
 
-export function AppShell({ title, activeId, path, account, modules, onSignOut, children }: AppShellProps) {
+export function AppShell({ title, activeId, path, account, modules, onSignOut, onSwitch, children }: AppShellProps) {
   const drawerMode = !isExpanded.value;
   const [open, setOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -263,6 +264,7 @@ export function AppShell({ title, activeId, path, account, modules, onSignOut, c
             onSelect={selectPath}
             account={account}
             modules={modules}
+            onSwitch={onSwitch}
             onSignOut={() => {
               // Take the drawer's history entry with it; the login screen replaces the shell.
               closeDrawer();

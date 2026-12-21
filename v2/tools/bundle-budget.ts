@@ -7,7 +7,7 @@ import type { Plugin } from 'vite';
 /** The entry chunk and the chunks it imports statically (index.html modulepreloads them). */
 export const INITIAL_JS_BUDGET = 240 * 1024;
 /** The stylesheet of the entry (tokens, base, shell): render-blocking. */
-export const INITIAL_CSS_BUDGET = 56 * 1024;
+export const INITIAL_CSS_BUDGET = 58 * 1024;
 
 /** Modules that must stay out of the start: each is loaded when something needs it. */
 export const LATER_MODULES: readonly { pattern: RegExp; why: string }[] = [

@@ -16,6 +16,7 @@ import { currentPath, startRouter } from '@/app/router';
 import { startThemeSync } from '@/app/theme';
 import { GlassFilters } from '@/ui/glass/GlassFilters';
 import { initI18n, pickLanguage, V1_LANG_STORAGE_KEY } from '@/i18n';
+import { followOtherTabs } from '@/stores/accounts';
 import { account, session, startSession } from '@/stores/session';
 
 function storedLanguage(): string | null {
@@ -33,6 +34,7 @@ startThemeSync();
 startRouter();
 reloadOnStaleChunk();
 removeSiriOus(localStorageOrNull());
+followOtherTabs();
 void startSession();
 // The first screen's code downloads while the profile loads, not after it (and not
 // alongside Firebase, which the profile needs first); the tab bar's screens once the

@@ -80,7 +80,7 @@ Czytnik 72 / 25 (+28 kB CSS). Firebase 395 / 117 kB. Precache Service Workera 18
 ## Budżety i testy
 
 - `v2/tools/bundle-budget.ts` — wtyczka Vite: `npm run build` pada, gdy JS startu (chunk wejścia + jego statyczne
-  importy) > **240 KiB** albo CSS startu > **56 KiB**, albo gdy Firebase, `en.json`, marked/DOMPurify lub
+  importy) > **240 KiB** albo CSS startu > **58 KiB**, albo gdy Firebase, `en.json`, marked/DOMPurify lub
   pdf.js/JSZip trafią do startu. Teraz: JS 220 KiB, CSS 49 KiB (stan sprzed q-perf by go przekroczył). Podnoszenie budżetu = świadoma decyzja z wpisem tutaj.
 - `v2/tools/bundle-budget.test.ts`, `v2/src/stores/shared.test.ts` — testy jednostkowe.
 - `tests/v2/perf.spec.js` (e2e, Pixel 7): nasłuchy Firestore na Dziś (9 — od q-ui-2 z zadaniami; 11 z Kalendarzem), druga wizyta na
@@ -92,6 +92,11 @@ Czytnik 72 / 25 (+28 kB CSS). Firebase 395 / 117 kB. Precache Service Workera 18
 
 Kalendarz i zadania to jeden moduł, włączony u wszystkich, więc Dziś ma 11 nasłuchów Firestore u każdego (wcześniej 9
 bez Kalendarza, 11 z nim): dochodzą wydarzenia i ich kategorie.
+
+## Budżet CSS startu 58 KiB (ac-1, 2026-12-21)
+
+Z 56 KiB: lista kont w menu jest częścią powłoki (surowe +0,9 kB, po kompresji ok. +0,3 kB). JS startu zostaje w 240 KiB:
+liczenie motywów (`lib/custom-theme`) ładuje się z edytorem, start czyta tylko gotowy zapis (`lib/applied-theme`).
 
 ## Portfel na Dziś (rw-1, 2026-12-21)
 

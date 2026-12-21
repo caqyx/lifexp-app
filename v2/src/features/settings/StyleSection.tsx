@@ -26,7 +26,7 @@ import {
 import { achievementName } from '@/features/shared/achievements';
 import { WalletArt } from '@/features/shared/WalletArt';
 import { t } from '@/i18n';
-import { themeCode, themeFromCode, type CustomTheme } from '@/lib/custom-theme';
+import { appliedTheme, themeCode, themeFromCode, type CustomTheme } from '@/lib/custom-theme';
 import { deleteTheme, saveRewards, saveTheme } from '@/services/rewards';
 import { applyCustomTheme, customTheme } from '@/stores/theme';
 import { showToast } from '@/ui/toast';
@@ -117,7 +117,7 @@ function Themes({ uid, profile }: { uid: string; profile: Profile }) {
       return false;
     }
     saved.catch(saveFailed);
-    applyCustomTheme(theme);
+    applyCustomTheme(appliedTheme(theme));
     showToast({ message: t('style.themeSaved', { name: theme.name }), tone: 'positive' });
     return true;
   };
@@ -160,7 +160,7 @@ function Themes({ uid, profile }: { uid: string; profile: Profile }) {
                           <Button
                             variant={active === theme.id ? 'secondary' : 'primary'}
                             aria-pressed={active === theme.id}
-                            onClick={() => applyCustomTheme(active === theme.id ? null : theme)}
+                            onClick={() => applyCustomTheme(active === theme.id ? null : appliedTheme(theme))}
                           >
                             {t(active === theme.id ? 'style.themeOff' : 'style.themeOn')}
                           </Button>

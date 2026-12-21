@@ -294,3 +294,64 @@
   align-items: end;
   gap: var(--space-3);
 }
+
+/* ── Accounts of this device (ac-1) ── */
+
+.accounts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accounts__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.accounts__row + .accounts__row {
+  border-top: 1px solid var(--color-separator);
+}
+
+.accounts__mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-bold);
+}
+
+.accounts__text {
+  display: flex;
+  flex: 1 1 150px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.accounts__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.accounts__lock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.accounts__lock svg {
+  width: 14px;
+  height: 14px;
+}
+
+.accounts__actions {
+  display: flex;
+  gap: var(--space-1);
+}

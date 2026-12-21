@@ -10,7 +10,7 @@ import {
   V1_THEME_STORAGE_KEY,
   type ThemePreference,
 } from '@/lib/theme';
-import { appliedTheme, CUSTOM_THEME_STORAGE_KEY, parseApplied, type AppliedTheme, type CustomTheme } from '@/lib/custom-theme';
+import { CUSTOM_THEME_STORAGE_KEY, parseApplied, type AppliedTheme } from '@/lib/applied-theme';
 
 function readStorage(key: string): string | null {
   try {
@@ -34,8 +34,8 @@ export const themePreference = signal<ThemePreference>(
 export const customTheme = signal<AppliedTheme | null>(parseApplied(readStorage(CUSTOM_THEME_STORAGE_KEY)));
 
 /** Uses the theme here, or (null) goes back to the preference. */
-export function applyCustomTheme(theme: CustomTheme | null): void {
-  customTheme.value = theme ? appliedTheme(theme) : null;
+export function applyCustomTheme(theme: AppliedTheme | null): void {
+  customTheme.value = theme;
   try {
     if (customTheme.value) localStorage.setItem(CUSTOM_THEME_STORAGE_KEY, JSON.stringify(customTheme.value));
     else localStorage.removeItem(CUSTOM_THEME_STORAGE_KEY);

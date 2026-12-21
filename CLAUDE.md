@@ -92,6 +92,8 @@ ui (design system) i i18n nie znają domeny ani danych
 - Aktualizacja v2: nowy SW czeka; `app/update.ts` pokazuje pasek „Dostępna nowa wersja LifeXP” (`UpdateBanner`) albo,
   gdy strona już działa na wdrożonym buildzie, każe mu przejąć po cichu. Przeładowanie tylko po dotknięciu „Odśwież”.
   Testy wdrożenia: `tests/support/deploy.js` (ciasteczko, z którym serwer testowy oddaje zmieniony `sw.js`).
+- Kilka kont (`data/accounts.ts`, `stores/accounts.ts`): używane konto jest zawsze w domyślnym `auth`. Dane zapisywane
+  na urządzeniu trzymaj pod uid konta; zmiana konta przeładowuje stronę, nie próbuj przełączać danych w miejscu.
 - Własny motyw użytkownika (`lib/custom-theme.ts`) nadpisuje tokeny kolorów i rogów na `<html>`: nowy token koloru
   dopisz też tam, inaczej zostanie z motywu LifeXP. Wybory z nagród czytaj przez `rewardsInForce`, nie z `profile.rewards`.
 - Akcent jako tekst albo ikona na powierzchni: `--color-accent-text`, nie `--color-accent` (to wypełnienie).

@@ -15,6 +15,7 @@ export type AuthErrorKey =
   | 'auth.errors.popupBlocked'
   | 'auth.errors.tooManyRequests'
   | 'auth.errors.network'
+  | 'auth.errors.sessionEnded'
   | 'auth.errors.unknown';
 
 const BY_CODE: Record<string, AuthErrorKey> = {
