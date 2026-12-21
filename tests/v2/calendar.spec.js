@@ -1,5 +1,5 @@
 // Calendar (docs/v2/PLAN.md 9.1, row c-1) on the Firebase emulators, on a Pixel 7:
-// an opt-in module (optInModules, v1's enabledModules untouched), entries with a
+// one module with the tasks ("Plan", row pl-1), on for everyone; entries with a
 // category and importance, repetition with single days ticked or skipped (no points),
 // the month, week and day views, categories, and the four themes.
 const { devices } = require('@playwright/test');
@@ -43,7 +43,7 @@ function seedEvent(uid, patch) {
   });
 }
 
-const calendarUser = (tag, profile = {}) => createUser({ tag, profile: { optInModules: ['calendar'], ...profile } });
+const calendarUser = (tag, profile = {}) => createUser({ tag, profile });
 
 function useTheme(page, family, mode) {
   return page.addInitScript(([f, m]) => localStorage.setItem('lifexp-v2-theme', JSON.stringify({ family: f, mode: m })), [family, mode]);
@@ -61,51 +61,44 @@ async function sheetSettled(sheet) {
   await sheet.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
 }
 
-test('the calendar is off until turned on in Settings, and only optInModules records it', async ({ page, account }) => {
+test('Plan: tasks and the calendar are one module, on for every account, under one switch', async ({ page, account }) => {
+  await seedTask(account.uid, { text: 'Lektura' });
+  await seedEvent(account.uid, { title: 'Spacer', startTime: '18:00' });
   await openSignedIn(page, account, '#/today');
-  const tabbar = page.locator('.tabbar');
+  await page.locator('.tabbar').getByRole('button', { name: 'Menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Nawigacja' });
-  await tabbar.getByRole('button', { name: 'Menu' }).click();
-  await expect(menu.getByRole('link', { name: 'Zadania' })).toBeVisible();
   await expect(menu.getByRole('link', { name: 'Kalendarz' })).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await tabbar.getByRole('button', { name: 'Dodaj' }).click();
-  await expect(page.getByRole('dialog', { name: 'Dodaj' }).getByRole('button', { name: 'Wydarzenie' })).toHaveCount(0);
-  await page.keyboard.press('Escape');
+  await expect(menu.getByRole('link', { name: 'Zadania' })).toHaveCount(0);
+  await menu.getByRole('link', { name: 'Plan' }).click();
+  await expect(page).toHaveURL(/#\/tasks$/);
 
-  // A link leads to Today while it is off.
-  await page.goto(appUrl('#/calendar/week'));
-  await expect(page).toHaveURL(/#\/today$/);
+  const views = page.getByRole('navigation', { name: 'Widoki planu' });
+  await expect(views.getByRole('link')).toHaveText(['Lista', 'Dzień', 'Tydzień', 'Miesiąc']);
+  await expect(views.getByRole('link', { name: 'Lista' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('list', { name: 'Na dziś' })).toContainText('Lektura');
 
+  // The day holds both; the title stays Plan's.
+  await views.getByRole('link', { name: 'Dzień', exact: true }).click();
+  await expect(page).toHaveURL(/#\/calendar\/day$/);
+  await expect(page.locator('.topbar__title')).toHaveText('Plan');
+  await expect(page.locator('.cal-row', { hasText: 'Lektura' })).toBeVisible();
+  await expect(page.locator('.cal-block', { hasText: 'Spacer' })).toBeVisible();
+
+  // A task added from here lands on the chosen day.
+  await page.getByRole('button', { name: 'Nowe zadanie' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Nowe zadanie' });
+  await sheetSettled(sheet);
+  await expect(sheet.getByLabel('Termin')).toHaveValue(localDay(0));
+  await sheet.getByLabel('Co jest do zrobienia?').fill('Plakat');
+  await sheet.getByRole('button', { name: 'Dodaj zadanie' }).click();
+  await expect(page.locator('.cal-row', { hasText: 'Plakat' })).toBeVisible();
+
+  // Categories are one step further, and not a module switch in Settings.
+  await page.getByRole('link', { name: 'Kategorie' }).click();
+  await expect(page).toHaveURL(/#\/calendar\/categories$/);
   await page.goto(appUrl('#/settings/modules'));
-  const sw = page.getByRole('switch', { name: 'Kalendarz' });
-  await expect(sw).not.toBeChecked();
-  await sw.check();
-  await expect(page.getByText('Moduł zaktualizowany.')).toBeVisible();
-  await expect
-    .poll(async () => {
-      const { enabledModules, disabledModules, optInModules } = (await db.doc(`users/${account.uid}`).get()).data();
-      return { enabledModules, disabledModules, optInModules };
-    })
-    .toEqual({
-      enabledModules: ['chores', 'money', 'games', 'stats', 'notes', 'aichat'],
-      disabledModules: [],
-      optInModules: ['calendar'],
-    });
-
-  // In the menu next to Tasks and Goals.
-  await tabbar.getByRole('button', { name: 'Menu' }).click();
-  const links = await menu.getByRole('link').allTextContents();
-  const at = links.findIndex((l) => l.includes('Kalendarz'));
-  expect(links[at - 1]).toContain('Zadania');
-  expect(links[at + 1]).toContain('Cele');
-  await menu.getByRole('link', { name: 'Kalendarz' }).click();
-  await expect(page).toHaveURL(/#\/calendar$/);
-  await expect(page.getByRole('heading', { name: 'Kalendarz' })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Widoki kalendarza' }).getByRole('link', { name: 'Miesiąc', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(page.getByRole('switch', { name: 'Czytnik' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Kalendarz' })).toHaveCount(0);
 });
 
 test('Spacer Mon/Wed/Fri 18:00 with a new category: the documents, the week, ticking one day gives no points', async ({ page }) => {
@@ -396,22 +389,13 @@ test('tasks show on their due day among the entries; ticking and editing go thro
   await seeToast(page, 'Zadanie zapisane.');
   await expect.poll(async () => (await big.get()).data().text).toBe('Wypracowanie z historii, 2 strony');
 
-  // Ticking it: done (final, no undo), pieces for the PC build in time (v1 rules).
+  // Ticking it: done (final, no undo), points in time.
   await day.nth(0).getByRole('button', { name: 'Oznacz zadanie jako zrobione: Wypracowanie z historii, 2 strony' }).click();
-  await expect(page.getByText('Nieźle — +3 kawałki do budowy.')).toBeVisible();
+  await expect(page.getByText('Zrobione: +20 pkt.')).toBeVisible();
   await expect.poll(async () => (await big.get()).data().done).toBe(true);
-  const build = (await db.doc(`users/${account.uid}`).get()).data().pcBuild;
-  expect(Object.values(build.progress).reduce((a, b) => a + b, 0)).toBe(3);
+  expect((await db.doc(`users/${account.uid}`).get()).data().points.total).toBe(20);
   await expect(page.locator('.cal-row--done', { hasText: 'Wypracowanie' })).toHaveCount(1);
   await expect(page.locator('.cal-row--done', { hasText: 'Wypracowanie' }).getByRole('button', { name: /Oznacz/ })).toHaveCount(0);
-});
-
-test('Today shows "Ważne dzisiaj" only with the calendar on', async ({ page, account }) => {
-  await seedEvent(account.uid, { title: 'Sprawdzian', extraImportance: 5 });
-  await openSignedIn(page, account, '#/today');
-  await expect(page.getByRole('heading', { name: 'Cele', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Ważne dzisiaj' })).toHaveCount(0);
-  await expect(page.getByText('Sprawdzian')).toHaveCount(0);
 });
 
 test('"Ważne dzisiaj": today\'s entries and tasks, overdue ones too, the most important first', async ({ page }) => {
@@ -456,9 +440,9 @@ test('"Ważne dzisiaj": today\'s entries and tasks, overdue ones too, the most i
   await expect.poll(async () => (await exam.get()).data().marks).toEqual({});
   await expect(rows).toHaveCount(4);
 
-  // The overdue task: done late, no pieces (v1 rules), through the tasks service.
+  // The overdue task: done late, no points, through the tasks service.
   await rows.nth(1).getByRole('button', { name: 'Oznacz zadanie jako zrobione: Zaległe ćwiczenia' }).click();
-  await expect(page.getByText('Zrobione, ale po terminie — tym razem bez kawałków.')).toBeVisible();
+  await expect(page.getByText('Zrobione po terminie, więc bez punktów.')).toBeVisible();
   await expect.poll(async () => (await late.get()).data().done).toBe(true);
   await expect(rows).toHaveCount(3);
 

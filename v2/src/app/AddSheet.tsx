@@ -23,7 +23,7 @@ interface AddItem {
 const ITEMS: readonly AddItem[] = [
   { icon: Zap, labelKey: 'add.activity', stage: '3e', path: '/today/activity', module: 'stats' },
   { icon: ListTodo, labelKey: 'add.task', stage: '3a', path: '/tasks/new' },
-  { icon: CalendarPlus, labelKey: 'add.event', stage: 'c-1', path: '/calendar/new', module: 'calendar' },
+  { icon: CalendarPlus, labelKey: 'add.event', stage: 'c-1', path: '/calendar/new' },
   { icon: ClipboardCheck, labelKey: 'add.chore', stage: '3b', path: '/chores/new', module: 'chores' },
   { icon: Wallet, labelKey: 'add.expense', stage: '3c', path: '/money/new', module: 'money' },
   { icon: NotebookPen, labelKey: 'add.note', stage: '3a', path: '/notes/new', module: 'notes' },

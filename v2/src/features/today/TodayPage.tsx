@@ -541,7 +541,6 @@ export default function TodayPage({ path, navigate }: RouteProps) {
               uid={uid}
               today={choresToday}
               navigate={navigate}
-              withCalendar={isModuleOn('calendar', profile)}
             />
 
             {sources.days ? (

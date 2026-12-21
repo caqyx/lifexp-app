@@ -3,12 +3,11 @@
 // this list: adding a module = one folder + one entry here.
 import {
   BookOpen,
-  CalendarDays,
+  CalendarCheck2,
   ChartLine,
   ClipboardCheck,
   Gamepad2,
   House,
-  ListTodo,
   type LucideIcon,
   Megaphone,
   NotebookPen,
@@ -32,7 +31,6 @@ export type ModuleId =
   | 'chores'
   | 'money'
   | 'notes'
-  | 'calendar'
   | 'stats'
   | 'games'
   | 'reader'
@@ -47,7 +45,7 @@ export type ModuleId =
  * together sit together). Planning first; what earns and spends money; what is
  * written and read; play; and at the bottom the person's overview and the app
  * itself, Statistics next to Settings. A section whose modules are all off is not
- * shown. A new module only names its section here (e.g. a calendar: 'plan').
+ * shown. A new module only names its section here (e.g. a planner: 'plan').
  */
 export const NAV_SECTIONS = ['plan', 'money', 'writing', 'fun', 'system'] as const;
 export type NavSection = (typeof NAV_SECTIONS)[number];
@@ -108,24 +106,16 @@ export const FEATURES: readonly FeatureDef[] = [
     },
   },
   {
+    // Tasks and the calendar are one module, "Plan" (pl-1): the list and the calendar's
+    // views under one switch. The addresses stay what they were, for links and reminders.
     id: 'tasks',
     labelKey: 'nav.tasks',
-    icon: ListTodo,
-    paths: ['/tasks', '/tasks/new'],
+    icon: CalendarCheck2,
+    paths: ['/tasks', '/tasks/new', '/calendar/day', '/calendar/week', '/calendar', '/calendar/categories', '/calendar/new'],
     nav: { section: 'plan', order: 20 },
     stage: '3a',
-    view: () => import('@/features/tasks/TasksPage'),
-  },
-  {
-    id: 'calendar',
-    labelKey: 'nav.calendar',
-    optional: 'calendar',
-    icon: CalendarDays,
-    paths: ['/calendar', '/calendar/week', '/calendar/day', '/calendar/categories', '/calendar/new'],
-    nav: { section: 'plan', order: 25 },
-    stage: 'c-1',
-    view: () => import('@/features/calendar/CalendarModule'),
-    views: ['/calendar', '/calendar/week', '/calendar/day', '/calendar/categories'],
+    view: () => import('@/features/plan/PlanModule'),
+    views: ['/tasks', '/calendar/day', '/calendar/week', '/calendar', '/calendar/categories'],
   },
   {
     id: 'goals',

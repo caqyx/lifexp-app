@@ -1,23 +1,22 @@
-// Tasks (docs/v2/PLAN.md 9, stage 3a; GOLDEN G9): what is overdue, what is left,
-// what is done, and the PC they build. Ticking a task is final; in time it adds
-// pieces, overdue tasks take one back — applied here, when the list opens, as v1
-// does, but through a service and never while rendering (B15).
+// Plan's list of tasks (docs/v2/PLAN.md 9, stage 3a and pl-1; GOLDEN G9): what is
+// overdue, due today, due later and done. Ticking a task is final; in time it
+// earns its size's points.
 import { Check, Plus } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { canAddTask, groupTasks, isOverdue, TASKS_MAX, tasksToPenalise, type Task, type TaskDraft } from '@/domain/tasks';
+import { canAddTask, completionPoints, groupTasks, isOverdue, TASKS_MAX, type Task, type TaskDraft } from '@/domain/tasks';
+import { rewardToast } from '@/features/shared/tasks';
 import { locale, t } from '@/i18n';
 import { formatShortDate, localDayKey } from '@/lib/dates';
 import type { RouteProps } from '@/lib/route-match';
-import { applyOverduePenalties, completeTask, createTask, deleteTask, updateTask } from '@/services/tasks';
+import { completeTask, createTask, deleteTask, updateTask } from '@/services/tasks';
 import { account } from '@/stores/session';
 import { tasks as tasksState, watchTasks } from '@/stores/tasks';
 import { dismissToast, showToast, type ToastInput } from '@/ui/toast';
 import { Button } from '@/ui/components/Button';
 import { EmptyState, MotionList, Skeleton } from '@/ui/components/Display';
-import { Card, Page, Section, Stack } from '@/ui/components/Layout';
+import { Card, Section } from '@/ui/components/Layout';
 import { Markdown } from '@/ui/components/Markdown';
-import { PcBuildCard } from './PcBuildCard';
 import { TaskSheet } from './TaskSheet';
 import './tasks.css';
 
@@ -74,6 +73,7 @@ function TaskRow({ task, today, busy, onComplete, onOpen, onDelete }: TaskRowPro
           <Markdown text={task.text} />
           <span class="tasks-row__meta">
             <span class="tasks-size">{task.size}</span> {dueText(task, today)}
+            {completionPoints(task, today) > 0 && <span class="tasks-points numeric">{t('tasks.worth', { count: completionPoints(task, today) })}</span>}
           </span>
         </button>
       )}
@@ -105,7 +105,7 @@ interface SheetState {
   key: number;
 }
 
-export default function TasksPage({ path, navigate }: RouteProps) {
+export function TaskList({ path, navigate }: RouteProps) {
   const current = account.value;
   const uid = current?.user.uid;
   useEffect(() => (uid ? watchTasks(uid) : undefined), [uid]);
@@ -117,12 +117,6 @@ export default function TasksPage({ path, navigate }: RouteProps) {
 
   const list = tasksState.value.list;
   const today = localDayKey(new Date());
-  // Overdue tasks not penalised yet: apply once they are known. A failure (offline)
-  // leaves them for the next visit; the transaction skips any another tab handled.
-  const penaltyKey = list ? tasksToPenalise(list, today).map((task) => task.id).join(',') : '';
-  useEffect(() => {
-    if (uid && list && penaltyKey) applyOverduePenalties(uid, list, today).catch(() => {});
-  }, [uid, penaltyKey]);
 
   // #/tasks/new (the "+" sheet): the list's address, with the form open on top.
   useEffect(() => {
@@ -154,7 +148,7 @@ export default function TasksPage({ path, navigate }: RouteProps) {
     if (!list) return null;
     const result = sheet.task
       ? updateTask(uid, sheet.task.id, draft, today)
-      : createTask(uid, draft, list, current.profile.pcBuild !== null, today);
+      : createTask(uid, draft, list, today);
     if (!result.ok) {
       if (result.problem !== 'limit') return result.problem;
       notify({ message: t('tasks.maxTasks', { max: TASKS_MAX }), tone: 'negative' });
@@ -169,13 +163,7 @@ export default function TasksPage({ path, navigate }: RouteProps) {
   const complete = (task: Task) => {
     setBusyIds((ids) => new Set(ids).add(task.id));
     completeTask(uid, task.id)
-      .then((pieces) =>
-        notify(
-          pieces > 0
-            ? { message: t('tasks.piecesEarned', { count: pieces }), tone: 'positive' }
-            : { message: t('tasks.lateNoPieces') },
-        ),
-      )
+      .then((reward) => notify(rewardToast(reward)))
       .catch(failed('tasks.completeFailed'))
       .finally(() =>
         setBusyIds((ids) => {
@@ -215,8 +203,7 @@ export default function TasksPage({ path, navigate }: RouteProps) {
   );
 
   return (
-    <Page>
-      <Stack>
+    <div class="stack">
         {tasksState.value.failed && (
           <p class="tasks-error" role="alert">
             {t('tasks.loadFailed')}
@@ -235,20 +222,18 @@ export default function TasksPage({ path, navigate }: RouteProps) {
           <Card>
             <Skeleton lines={4} />
           </Card>
-        ) : groups.overdue.length + groups.open.length + groups.done.length === 0 ? (
+        ) : list?.length === 0 ? (
           <Card>
             <EmptyState title={t('tasks.empty')} body={t('tasks.emptyBody')} />
           </Card>
         ) : (
           <>
             {groups.overdue.length > 0 && <TaskGroup title={t('tasks.overdue')}>{groups.overdue.map(row)}</TaskGroup>}
-            {groups.open.length > 0 && <TaskGroup title={t('tasks.open')}>{groups.open.map(row)}</TaskGroup>}
+            {groups.today.length > 0 && <TaskGroup title={t('tasks.today')}>{groups.today.map(row)}</TaskGroup>}
+            {groups.later.length > 0 && <TaskGroup title={t('tasks.later')}>{groups.later.map(row)}</TaskGroup>}
             {groups.done.length > 0 && <TaskGroup title={t('tasks.done')}>{groups.done.map(row)}</TaskGroup>}
           </>
         )}
-
-        <PcBuildCard build={current.profile.pcBuild} />
-      </Stack>
 
       {sheet.key > 0 && (
         <TaskSheet
@@ -261,6 +246,6 @@ export default function TasksPage({ path, navigate }: RouteProps) {
           onDelete={remove}
         />
       )}
-    </Page>
+    </div>
   );
 }

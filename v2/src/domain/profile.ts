@@ -2,7 +2,6 @@
 // everything here is read from users/{uid} through data/converters/profile.ts.
 import type { ChoresCardSettings } from './chores';
 import type { Goal } from './goals';
-import type { PcBuild } from './tasks';
 import type { DayKeyMode } from '@/lib/dates';
 
 export type Language = 'pl' | 'en';
@@ -56,8 +55,6 @@ export interface Profile {
   rateChores: { zloty: number | null; points: number | null };
   /** UTC day key of the last streak freeze, if any (G3). */
   streakFreezeLastUsed: string | null;
-  /** The PC built by doing tasks (G9); null until the first task, or when malformed. */
-  pcBuild: PcBuild | null;
   /** users.goals (G7), at most three. */
   goals: readonly Goal[];
   /** Grosze ever received in Money; null until v1 or v2 backfills it (M2). */

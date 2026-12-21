@@ -210,7 +210,7 @@ test.describe('v1 on a desktop', () => {
   });
 });
 
-// q-ui-2 (docs/v2/QUALITY.md D1-D3): today's tasks are on Today without the calendar,
+// q-ui-2 (docs/v2/QUALITY.md D1-D3): today's tasks are on Today,
 // the level sits on the points card, the streak in the day card, and a wide screen
 // shows two columns.
 function seedTodo(uid, patch) {
@@ -225,32 +225,31 @@ function seedTodo(uid, patch) {
   });
 }
 
-test('without the calendar, Today lists the tasks due today and overdue, and ticks them off', async ({ page, account }) => {
+test('Today lists the tasks due today and overdue, and ticks them off', async ({ page, account }) => {
   const late = await seedTodo(account.uid, { text: 'Zaległe ćwiczenia', dueDate: localDaysAgo(2), size: 'M' });
   await seedTodo(account.uid, { text: 'Lektura' });
   await seedTodo(account.uid, { text: 'Za tydzień', dueDate: localDaysAgo(-7) });
   await openSignedIn(page, account, '#/today');
 
-  await expect(page.getByRole('heading', { name: 'Ważne dzisiaj' })).toHaveCount(0);
-  const section = page.locator('.ui-section', { has: page.getByRole('heading', { name: 'Zadania na dziś' }) });
-  await expect(section.getByRole('link', { name: 'Zadania' })).toHaveAttribute('href', '#/tasks');
-  const rows = page.getByRole('list', { name: 'Zadania na dziś' }).getByRole('listitem');
+  const section = page.locator('.ui-section', { has: page.getByRole('heading', { name: 'Ważne dzisiaj' }) });
+  await expect(section.getByRole('link', { name: 'Plan' })).toHaveAttribute('href', '#/calendar/day');
+  const rows = page.getByRole('list', { name: 'Ważne dzisiaj' }).getByRole('listitem');
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText('Zaległe ćwiczenia');
   await expect(rows.nth(1)).toContainText('Lektura');
   // Above the day's points and the goals: what to do comes first.
   const order = await page.locator('.ui-section__title').allTextContents();
-  expect(order.indexOf('Zadania na dziś')).toBeLessThan(order.indexOf('Cele'));
+  expect(order.indexOf('Ważne dzisiaj')).toBeLessThan(order.indexOf('Cele'));
 
   await rows.nth(0).getByRole('button', { name: 'Oznacz zadanie jako zrobione: Zaległe ćwiczenia' }).click();
-  await expect(page.getByText('Zrobione, ale po terminie — tym razem bez kawałków.')).toBeVisible();
+  await expect(page.getByText('Zrobione po terminie, więc bez punktów.')).toBeVisible();
   await expect.poll(async () => (await late.get()).data().done).toBe(true);
   await expect(rows).toHaveCount(1);
 });
 
 test('no tasks for today: the card says where they will appear', async ({ page, account }) => {
   await openSignedIn(page, account, '#/today');
-  await expect(page.getByText('Na dziś nic. Zadania z terminem na dziś i zaległe pojawią się tutaj.')).toBeVisible();
+  await expect(page.getByText('Na dziś nic zaplanowanego. Wydarzenia i zadania z terminem na dziś pojawią się tutaj.')).toBeVisible();
 });
 
 test('an account without activity types shows "no activities" after every reload, not a skeleton', async ({ page, account }) => {

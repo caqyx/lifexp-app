@@ -1104,15 +1104,17 @@ function seedTask(uid, patch) {
 
 const replies = (page) => page.locator('.exus-msg--exus');
 
-test('/zrobione writes what the Tasks screen writes: done, and the pieces of the PC build', async ({ page }) => {
+test('/zrobione writes what the Tasks screen writes: done, and the points', async ({ page }) => {
   const account = await createUser({ tag: 'exus-complete', profile: { pcBuild: build([2], 0) } });
   const task = await seedTask(account.uid, { text: 'Duże zadanie', size: 'L' });
   await openSignedIn(page, account, '#/exus');
 
   await send(page, '/zrobione duże');
-  await expect(replies(page).last()).toHaveText('Zrobione: „Duże zadanie”. Nieźle — +3 kawałki do budowy.');
+  await expect(replies(page).last()).toHaveText('Zrobione: „Duże zadanie”. Zrobione: +20 pkt.');
   await expect.poll(async () => (await task.get()).data().done).toBe(true);
-  expect(await pcBuildOf(account.uid)).toEqual(build([3, 0], 1));
+  // The PC build v1 left stays as it was.
+  expect(await pcBuildOf(account.uid)).toEqual(build([2], 0));
+  expect((await userDoc(account.uid).get()).data().points.total).toBe(20);
   // Done is final: there is nothing to take it back with.
   await expect(page.getByRole('button', { name: 'Cofnij' })).toHaveCount(0);
   await send(page, '/cofnij');
@@ -1127,7 +1129,7 @@ test('/zrobione writes what the Tasks screen writes: done, and the pieces of the
   await expectCard(page, 'zrobione', ['zadanie']);
 });
 
-test('/zrobione after the due day gives no pieces (G9.3); several fits are listed', async ({ page }) => {
+test('/zrobione after the due day gives no points; several fits are listed', async ({ page }) => {
   const account = await createUser({ tag: 'exus-complete-late', profile: { pcBuild: build([3, 1], 1) } });
   const late = await seedTask(account.uid, { text: 'Kupić mleko', dueDate: localDay(-2), penaltyApplied: true });
   await seedTask(account.uid, { text: 'Kupić chleb' });
@@ -1138,7 +1140,7 @@ test('/zrobione after the due day gives no pieces (G9.3); several fits are liste
   await expect(replies(page).last()).toContainText('„Kupić mleko”');
   await expect(replies(page).last()).toContainText('„Kupić chleb”');
   await send(page, '/zrobione mleko');
-  await expect(replies(page).last()).toHaveText('Zrobione: „Kupić mleko”. Zrobione, ale po terminie — tym razem bez kawałków.');
+  await expect(replies(page).last()).toHaveText('Zrobione: „Kupić mleko”. Zrobione po terminie, więc bez punktów.');
   await expect.poll(async () => (await late.get()).data().done).toBe(true);
   expect(await pcBuildOf(account.uid)).toEqual(build([3, 1], 1));
 });
@@ -1224,7 +1226,7 @@ test('/usun-zadanie asks first; Anuluj changes nothing, Wykonaj deletes the task
 
   await send(page, '/usun-zadanie usun');
   await expect(dialog).toContainText('Wykonać /usun-zadanie?');
-  await expect(dialog).toContainText('Zadanie „Do usunięcia” zniknie z listy. Budowa PC zostaje bez zmian.');
+  await expect(dialog).toContainText('Zadanie „Do usunięcia” zniknie z listy. Zdobyte za nie punkty zostają.');
   await dialog.getByRole('button', { name: 'Anuluj' }).click();
   await expect(log(page)).toContainText('Anulowano, nic się nie zmieniło.');
   expect((await ref.get()).exists).toBe(true);
@@ -1504,14 +1506,14 @@ test('/idz opens a screen by name, with or without Polish letters, and honours t
   await send(page, '/idz');
   await expect(replies(page).last()).toContainText('Brakuje: ekran.');
   await send(page, '/idz z');
-  await expect(replies(page).last()).toContainText('Pasuje kilka ekranów: „Zadania”, „Zgłoszenia i aktualizacje”.');
+  await expect(replies(page).last()).toContainText('Pasuje kilka ekranów: „Plan”, „Zgłoszenia i aktualizacje”.');
   await send(page, '/idz pieniądze');
   await expect(replies(page).last()).toContainText('Ekran „Pieniądze” jest wyłączony.');
   await expect(page).toHaveURL(/#\/exus$/);
 
   await send(page, '/idz zadania');
   await expect(page).toHaveURL(/#\/tasks$/);
-  await expect(page.getByRole('heading', { name: 'Zadania', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible();
   await page.evaluate(() => (location.hash = '#/exus'));
   await send(page, '/idz obowiazki');
   await expect(page).toHaveURL(/#\/chores$/);
@@ -1541,7 +1543,7 @@ test('the task, note and settings commands wait for their data under a CPU 6 tim
   await send(page, '/limit 100');
   await expect(log(page)).toContainText('• Powolna notatka — treść');
   await expect(log(page)).toContainText('• Powolne zadanie — na dziś, M');
-  await expect(log(page)).toContainText('Zrobione: „Powolne zadanie”. Nieźle — +2 kawałki do budowy.');
+  await expect(log(page)).toContainText('Zrobione: „Powolne zadanie”. Zrobione: +10 pkt.');
   await expect(log(page)).toContainText('Dzienny limit: 100 pkt (było 150 pkt).');
   await expect.poll(async () => (await task.get()).data().done).toBe(true);
   await expect.poll(async () => (await userDoc(account.uid).get()).data().dailyLimit).toBe(100);

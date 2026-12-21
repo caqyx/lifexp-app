@@ -56,7 +56,6 @@ describe('profile converter', () => {
       rateGeneral: { zloty: 2, points: 10 },
       rateChores: { zloty: 0.5, points: 1 },
       streakFreezeLastUsed: '2026-09-20',
-      pcBuild: null,
       goals: [
         { id: 'g1', name: '', type: 'money', target: 0, saved: 1250, celebrated: false },
         { id: 'g2', name: '', type: 'points', target: 0, saved: 9900, celebrated: false },
@@ -135,7 +134,6 @@ describe('profile converter', () => {
       rateGeneral: { zloty: null, points: null },
       rateChores: { zloty: null, points: null },
       streakFreezeLastUsed: null,
-      pcBuild: null,
       goals: [],
       moneyIncomeAllTime: null,
       choresCard: { mode: 'random', ids: [] },

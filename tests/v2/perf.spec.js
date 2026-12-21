@@ -8,12 +8,11 @@ test.use({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true
 
 /**
  * Today's live Firestore listeners: the profile, the six sources of Today
- * (stores/today), broadcasts, the tasks (Today's task card, q-ui-2) and, with the
- * calendar on, its two collections. A new listener on the start screen is a
+ * (stores/today), broadcasts, the tasks (Today's task card, q-ui-2) and Plan's
+ * events and categories (pl-1: the calendar is always on). A new listener on the start screen is a
  * decision: raise this with a line in PERF.md.
  */
-const TODAY_LISTENERS = 9;
-const TODAY_LISTENERS_WITH_CALENDAR = 11;
+const TODAY_LISTENERS = 11;
 
 /** Counts Listen targets the page adds and removes (the bodies of Firestore's WebChannel requests). */
 function countListens(page) {
@@ -65,7 +64,7 @@ async function listenersSettled(page, listens) {
 }
 
 const TOUR = [
-  ['#/tasks', 'Zadania'],
+  ['#/tasks', 'Plan'],
   ['#/money', 'Pieniądze'],
   ['#/notes', 'Notatki'],
   ['#/chores', 'Obowiązki'],
@@ -105,15 +104,6 @@ test('Today starts a fixed number of listeners; screens visited again reuse thei
   // Once the grace is over, every screen has stopped what it started; Today's stay.
   await page.waitForTimeout(31_000);
   await expect.poll(() => listens.live(), { timeout: 10000 }).toBe(TODAY_LISTENERS);
-});
-
-test('with the calendar on, Today adds only its entries, categories and tasks', async ({ page }) => {
-  const account = await createUser({ tag: 'perf-cal', profile: { optInModules: ['calendar'] } });
-  const listens = countListens(page);
-  await openSignedIn(page, account, '#/today');
-  await expect(page.getByTestId('points-total')).toBeVisible();
-  await listenersSettled(page, listens);
-  expect(listens.live()).toBe(TODAY_LISTENERS_WITH_CALENDAR);
 });
 
 test('a Polish start does not download the English dictionary; English loads it and shows English', async ({ page, browser }) => {

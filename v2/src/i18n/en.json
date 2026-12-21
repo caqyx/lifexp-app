@@ -12,8 +12,7 @@
     "closeMenu": "Close menu",
     "askExus": "Ask Ex-us",
     "today": "Today",
-    "tasks": "Tasks",
-    "calendar": "Calendar",
+    "tasks": "Plan",
     "goals": "Goals",
     "chores": "Chores",
     "money": "Money",
@@ -32,7 +31,7 @@
     "add": "Add",
     "parent": "Parent",
     "sections": {
-      "plan": "Plan",
+      "plan": "Planning",
       "money": "Finances",
       "writing": "Writing and reading",
       "fun": "Fun",
@@ -76,9 +75,6 @@
     "recent": "Recent activities",
     "noRecent": "No activities yet. Start earning points!",
     "recentAll": "History",
-    "tasksToday": "Tasks for today",
-    "tasksOpen": "Tasks",
-    "tasksNone": "Nothing for today. Tasks due today and overdue ones show up here.",
     "balance": "Balance",
     "chores": "Chores today",
     "choresProgress": "{{done}} of {{total}} done",
@@ -296,20 +292,17 @@
     "new": "New task",
     "edit": "Edit task",
     "overdue": "Overdue",
-    "open": "To do",
+    "today": "Due today",
+    "later": "Later",
     "done": "Done",
     "empty": "No tasks yet.",
-    "emptyBody": "Every task done in time gives you pieces to build a computer.",
+    "emptyBody": "A task done in time earns points: 5, 10 or 20, by its size.",
     "text": "What needs doing?",
     "textPh": "e.g. Finish the history essay",
     "due": "Due",
     "size": "Size",
-    "sizes": {
-      "S": "S · 1 piece",
-      "M": "M · 2 pieces",
-      "L": "L · 3 pieces"
-    },
-    "addWarning": "Not doing it by {{date}} takes a piece off your PC build.",
+    "sizePoints": "{{size}} · {{points}} pts",
+    "addNote": "Done by {{date}}: +{{count}} pts.",
     "add": "Add task",
     "save": "Save",
     "saved": "Task saved.",
@@ -322,33 +315,19 @@
     "dueOn": "by {{date}}",
     "dueToday": "today",
     "overdueTag": "overdue",
-    "piecesEarned_one": "Nice — +{{count}} piece for the build.",
-    "piecesEarned_few": "Nice — +{{count}} pieces for the build.",
-    "piecesEarned_many": "Nice — +{{count}} pieces for the build.",
-    "piecesEarned_other": "Nice — +{{count}} pieces for the build.",
-    "lateNoPieces": "Done, but after the due date — no pieces this time.",
+    "pointsEarned": "Done: +{{count}} pts.",
+    "worth": "+{{count}} pts",
+    "lateNoPoints": "Done after the due date, so no points.",
+    "limitNoPoints": "Done. The daily limit of {{limit}} pts is already full, so no points.",
+    "alreadyDone": "This task is already done.",
+    "activityName": "Task",
     "completeFailed": "Could not mark the task. Check your connection and try again.",
     "saveFailed": "Could not save the task. Check your connection and try again.",
     "delete": "Delete",
     "deleteTask": "Delete task",
     "deleteNamed": "Delete: {{text}}",
     "deleted": "Task deleted.",
-    "loadFailed": "Could not load the tasks. Check your connection.",
-    "pc": {
-      "title": "PC build",
-      "current": "Building now: {{name}}",
-      "complete": "PC complete — every component at 3/3.",
-      "noBuild": "Add your first task to start building.",
-      "pieces": "{{n}}/{{max}}",
-      "components": {
-        "case": "Case",
-        "motherboard": "Motherboard",
-        "gpu": "GPU",
-        "cpu": "CPU",
-        "psu": "Power supply",
-        "ram": "RAM"
-      }
-    }
+    "loadFailed": "Could not load the tasks. Check your connection."
   },
   "chores": {
     "month": "Month",
@@ -959,7 +938,7 @@
     "modules": "Modules",
     "modulesMeta": "On: {{on}} of {{all}}",
     "yourModules": "Your modules",
-    "modulesHint": "Turn parts of LifeXP on or off. Turning one off deletes nothing: the data comes back when you turn it on. Tasks, goals and Today are always there.",
+    "modulesHint": "Turn parts of LifeXP on or off. Turning one off deletes nothing: the data comes back when you turn it on. Today, Plan and Goals are always there.",
     "moduleToggled": "Module updated.",
     "moduleNames": {
       "chores": "Chores",
@@ -968,8 +947,7 @@
       "stats": "XP stats",
       "games": "Games",
       "aichat": "Ex-us",
-      "reader": "Reader",
-      "calendar": "Calendar"
+      "reader": "Reader"
     },
     "moduleDescriptions": {
       "chores": "Household and one-time chores for points, paid out to Money.",
@@ -978,8 +956,7 @@
       "stats": "Points, level and streak on Today, logging activities, history, stats and badges.",
       "games": "Games in the app; playing time counts itself, no points.",
       "aichat": "An AI assistant that helps you log and plan.",
-      "reader": "PDF, EPUB, TXT and Markdown books, sentence by sentence. They stay on this device; no points.",
-      "calendar": "Events with categories and importance; month, week and day views, tasks in the calendar and in-app notifications. No points."
+      "reader": "PDF, EPUB, TXT and Markdown books, sentence by sentence. They stay on this device; no points."
     },
     "theme": "Theme",
     "family": "Style",
@@ -1391,10 +1368,10 @@
       "streak": "Streak of days with points and the streak freeze",
       "stats": "Points and activity time of the last 7 or 30 days",
       "what-now": "What now? Picks an idea for the time given, saves nothing",
-      "complete-task": "Mark a task done (PC build pieces only when on time)",
+      "complete-task": "Mark a task done (points only when on time)",
       "tasks": "Tasks: today and overdue by default, or today, overdue, all",
       "edit-task": "Change the text, due date or size of a task",
-      "delete-task": "Delete a task (the PC build stays as it is)",
+      "delete-task": "Delete a task (the points it earned stay)",
       "create-note": "A new note: the first word (or the quoted words) is the title, the rest is the content",
       "archive-note": "Move a note to the archive",
       "find-note": "Search the titles and contents of notes",
@@ -1655,7 +1632,7 @@
       "nothingToEdit": "Say what to change: the text, the due date or the size.\n{{syntax}}",
       "editOverdue": "The due date cannot be in the past, and this task is overdue. Give a new due date, e.g. due=tomorrow.",
       "edited": "Changed the task “{{text}}”: due {{date}}, size {{size}}.",
-      "deleteEffect": "The task “{{text}}” will leave the list. The PC build stays as it is.",
+      "deleteEffect": "The task “{{text}}” will leave the list. The points it earned stay.",
       "deleted": "Deleted the task “{{text}}”."
     },
     "note": {
@@ -1973,12 +1950,13 @@
     }
   },
   "calendar": {
-    "views": "Calendar views",
+    "views": "Plan views",
     "view": {
       "month": "Month",
       "week": "Week",
       "day": "Day",
-      "categories": "Categories"
+      "categories": "Categories",
+      "list": "List"
     },
     "loadFailed": "Couldn't load the calendar. Check your connection.",
     "saveFailed": "Couldn't save the calendar change. Try again.",
@@ -2127,7 +2105,7 @@
     "taskOverdue": "overdue ({{date}})",
     "taskDone": "Mark the task as done: {{title}}",
     "importantToday": "Important today",
-    "openCalendar": "Calendar",
+    "openCalendar": "Plan",
     "importantNone": "Nothing planned for today. Events and tasks due today will show up here.",
     "importantAllDone": "Everything for today is done.",
     "importantMore_one": "{{count}} more in the calendar",
@@ -2137,7 +2115,9 @@
     "importantSettled_one": "{{count}} done today",
     "importantSettled_few": "{{count}} done today",
     "importantSettled_many": "{{count}} done today",
-    "importantSettled_other": "{{count}} done today"
+    "importantSettled_other": "{{count}} done today",
+    "newTask": "Task",
+    "newEventShort": "Event"
   },
   "notifications": {
     "title": "Notifications",
@@ -2178,12 +2158,12 @@
         "body": "LifeXP has a new look and themes: LifeXP light and dark, iOS and Gold. Your account, points, money and history are the same as before."
       },
       "modules": {
-        "title": "Calendar, Reader and games",
-        "body": "New modules: a Calendar with tasks and events, a book Reader and games, including Rush, Valley Wardens and Glimmer. Turn them on in Settings → Modules."
+        "title": "Plan, Reader and games",
+        "body": "Plan brings tasks and the calendar together. There is also a book Reader (turn it on in Settings → Modules) and games, including Rush, Valley Wardens and Glimmer."
       },
       "assistant": {
         "title": "Ex-us and notifications",
-        "body": "Ex-us carries out commands at once, even offline. The Calendar reminds you of events in the app, and you set push notifications and their hours in Settings → Notifications."
+        "body": "Ex-us carries out commands at once, even offline. Plan reminds you of events and tasks in the app, and you set push notifications and their hours in Settings → Notifications."
       },
       "layout": {
         "title": "Everything at hand",

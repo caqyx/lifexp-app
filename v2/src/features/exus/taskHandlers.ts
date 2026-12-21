@@ -1,15 +1,16 @@
 // The task commands (docs/v2/PLAN.md 6.5, "Zadania"): /zrobione, /zadania,
 // /edytuj-zadanie, /usun-zadanie. They go through the same services as the Tasks
-// screen (services/tasks), so the same rules hold: pieces of the PC build only
+// screen (services/tasks), so the same rules hold: points only
 // when done on time, a due date never in the past, and every task counts toward
 // the limit of 30. They wait for the task list instead of answering from nothing.
 import { findCommand } from '@/domain/exus/commands';
 import { matchTask, tasksInScope, type TasksScope } from '@/domain/exus/tasks';
 import { noteExcerpt } from '@/domain/notes';
-import { isOverdue, taskProblem, TASKS_MAX, TASK_TEXT_MAX, type Task, type TaskDraft, type TaskSize } from '@/domain/tasks';
+import { isOverdue, taskProblem, TASKS_MAX, TASK_TEXT_MAX, type Task, type TaskDraft, type TaskReward, type TaskSize } from '@/domain/tasks';
 import { locale, t } from '@/i18n';
 import { formatDayMonth } from '@/lib/dates';
 import { completeTask, deleteTask, updateTask } from '@/services/tasks';
+import { rewardText } from '@/features/shared/tasks';
 import { tasks } from '@/stores/tasks';
 import type { CommandHandler, HandlerResult } from './handlers';
 import { loadedTasks } from './loaded';
@@ -49,18 +50,18 @@ export const TASK_HANDLERS = {
       const found = findTask(args, open(list));
       if ('reply' in found) return found;
       const { task } = found;
-      let pieces: number;
+      let reward: TaskReward;
       try {
-        // The screen's own transaction: done is final, the pieces go to the build only when it is in time.
-        pieces = await completeTask(uid, task.id);
+        // The screen's own transaction: done is final, points only when it is in time.
+        reward = await completeTask(uid, task.id);
       } catch {
         return { reply: t('tasks.completeFailed') };
       }
-      const earned = pieces > 0 ? t('tasks.piecesEarned', { count: pieces }) : t('tasks.lateNoPieces');
-      // No undo: done is final in v1 and the services have no way back (the pieces would stay in the build).
+      const earned = rewardText(reward);
+      // No undo: done is final in v1 and the services have no way back (the points would stay).
       return {
         reply: `${t('exus.task.completed', { text: shortText(task) })} ${earned}`,
-        write: { saved: Promise.resolve(), ...(pieces > 0 ? { toast: earned } : {}), failed: t('tasks.completeFailed') },
+        write: { saved: Promise.resolve(), ...(reward.kind === 'points' ? { toast: earned } : {}), failed: t('tasks.completeFailed') },
       };
     },
   },

@@ -148,8 +148,12 @@ export function creditActivity(
   earnedToday: number,
   dailyLimit: number | null,
 ): ActivityCredit {
+  return creditPoints(earnedPoints(minutes, pointsPerHour), earnedToday, dailyLimit);
+}
+
+/** G1's limit for points earned any way: an activity's time or a task done. */
+export function creditPoints(earned: number, earnedToday: number, dailyLimit: number | null): ActivityCredit {
   const limit = dailyLimit || DAILY_LIMIT_DEFAULT;
-  const earned = earnedPoints(minutes, pointsPerHour);
   return { earned, points: Math.min(earned, Math.max(0, limit - earnedToday)), limit };
 }
 

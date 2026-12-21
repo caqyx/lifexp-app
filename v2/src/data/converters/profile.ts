@@ -6,7 +6,6 @@ import type { DocumentData } from 'firebase/firestore';
 import { CHORES_CARD_DEFAULT, type ChoresCardSettings } from '@/domain/chores';
 import type { Profile } from '@/domain/profile';
 import { DEFAULT_PROFILE_NAME } from '@/domain/signup';
-import { pcBuildOrNull } from '@/domain/tasks';
 import { notifHoursFromData } from '@/domain/push';
 import { goalsFromData } from './goals';
 import { groszeFromZloty } from '@/lib/money';
@@ -47,7 +46,6 @@ export function profileFromData(data: DocumentData): Profile {
     rateGeneral: { zloty: numberOrNull(data.pointsRateGeneralZl), points: numberOrNull(data.pointsRateGeneralPts) },
     rateChores: { zloty: numberOrNull(data.pointsRateChoresZl), points: numberOrNull(data.pointsRateChoresPts) },
     streakFreezeLastUsed: dayKeyOrNull(data.streakFreezeLastUsed),
-    pcBuild: pcBuildOrNull(data.pcBuild),
     goals: goalsFromData(data.goals),
     moneyIncomeAllTime: typeof data.moneyIncomeAllTime === 'number' ? groszeFromZloty(data.moneyIncomeAllTime) : null,
     choresCard: choresCardFromData(data.choresCard),

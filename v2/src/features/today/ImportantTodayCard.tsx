@@ -1,12 +1,12 @@
 // Today's tasks on Today (docs/v2/PLAN.md 7.6; QUALITY.md D1): the tasks due today
 // and overdue ones still open, the most important first (domain/calendar/items
-// importantToday). With the calendar on it is the calendar's "Ważne dzisiaj" (row c-2):
-// the day's entries among the tasks. Ticking an entry marks the day (no points, with
+// importantToday), with the day's entries of the calendar among them ("Ważne dzisiaj"). Ticking an entry marks the day (no points, with
 // "Cofnij"); ticking a task goes through the tasks service (v1 rules). A row opens it
-// where it lives: the entry in the calendar's day, the task in Tasks.
+// where it lives: the entry in Plan's day, the task in its list.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { importantToday, type CalendarItem } from '@/domain/calendar/items';
 import { ItemList, ItemRow } from '@/features/calendar/parts';
+import { rewardToast } from '@/features/shared/tasks';
 import { t } from '@/i18n';
 import type { Navigate } from '@/lib/route-match';
 import { markOccurrence } from '@/services/calendar';
@@ -21,27 +21,23 @@ interface ImportantTodayCardProps {
   uid: string;
   today: string;
   navigate: Navigate;
-  /** The calendar module is on: its entries join the tasks ("Ważne dzisiaj"). */
-  withCalendar: boolean;
 }
 
-const NO_EVENTS: readonly never[] = [];
-
-export function ImportantTodayCard({ uid, today, navigate, withCalendar }: ImportantTodayCardProps) {
-  useEffect(() => (withCalendar ? watchCalendar(uid) : undefined), [uid, withCalendar]);
+export function ImportantTodayCard({ uid, today, navigate }: ImportantTodayCardProps) {
+  useEffect(() => watchCalendar(uid), [uid]);
   useEffect(() => watchTasks(uid), [uid]);
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const lastToast = useRef<number | null>(null);
 
-  const { events, categories } = withCalendar ? calendarState.value : { events: NO_EVENTS, categories: NO_EVENTS };
+  const { events, categories } = calendarState.value;
   const taskList = tasksState.value.list;
   const notify = (input: ToastInput) => {
     if (lastToast.current !== null) dismissToast(lastToast.current);
     lastToast.current = showToast(input);
   };
 
-  const title = t(withCalendar ? 'calendar.importantToday' : 'today.tasksToday');
-  const link = withCalendar ? (
+  const title = t('calendar.importantToday');
+  const link = (
     <a
       href="#/calendar/day"
       onClick={() => {
@@ -50,8 +46,6 @@ export function ImportantTodayCard({ uid, today, navigate, withCalendar }: Impor
     >
       {t('calendar.openCalendar')}
     </a>
-  ) : (
-    <a href="#/tasks">{t('today.tasksOpen')}</a>
   );
 
   if (!events || !categories || !taskList) {
@@ -81,13 +75,7 @@ export function ImportantTodayCard({ uid, today, navigate, withCalendar }: Impor
     }
     setBusy((keys) => new Set(keys).add(item.key));
     completeTask(uid, item.task.id)
-      .then((pieces) =>
-        notify(
-          pieces > 0
-            ? { message: t('tasks.piecesEarned', { count: pieces }), tone: 'positive' }
-            : { message: t('tasks.lateNoPieces') },
-        ),
-      )
+      .then((reward) => notify(rewardToast(reward)))
       .catch(() => notify({ message: t('tasks.completeFailed'), tone: 'negative' }))
       .finally(() =>
         setBusy((keys) => {
@@ -112,7 +100,7 @@ export function ImportantTodayCard({ uid, today, navigate, withCalendar }: Impor
       <Card padding={items.length === 0 ? 'md' : 'none'}>
         {items.length === 0 ? (
           <p class="today-important__empty">
-            {t(settled > 0 ? 'calendar.importantAllDone' : withCalendar ? 'calendar.importantNone' : 'today.tasksNone')}
+            {t(settled > 0 ? 'calendar.importantAllDone' : 'calendar.importantNone')}
           </p>
         ) : (
           <ItemList label={title}>

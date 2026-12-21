@@ -37,7 +37,6 @@ const profile: Profile = {
   rateGeneral: { zloty: null, points: null },
   rateChores: { zloty: null, points: null },
   streakFreezeLastUsed: null,
-  pcBuild: null,
   goals: [
     { id: 'goal-id-1', name: 'Rower', type: 'money', target: 150000, saved: 12000, celebrated: false },
     { id: 'goal-id-2', name: 'Nowa gra', type: 'points', target: 2000, saved: 0, celebrated: false },
