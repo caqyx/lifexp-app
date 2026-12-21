@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { appliedTheme, contrast, parseApplied, THEME_CORNERS, themeCode, themeFrom, themeFromCode, themeVars, type CustomTheme } from './custom-theme';
+import { parseApplied } from './applied-theme';
+import { appliedTheme, contrast, THEME_CORNERS, themeCode, themeFrom, themeFromCode, themeVars, type CustomTheme } from './custom-theme';
 
 const theme = (patch: Partial<CustomTheme> = {}): CustomTheme => ({
   id: 'a',

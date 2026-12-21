@@ -5,6 +5,7 @@
 // readable: every colour that carries or holds text is moved, in lightness only, to the
 // nearest one with WCAG AA contrast. Pure; app/theme.ts puts the variables on <html>,
 // index.html repeats that before the first paint from the stored copy.
+import type { AppliedTheme } from './applied-theme';
 import type { ThemeMode } from './theme';
 
 export const THEME_CORNERS = ['sharp', 'soft', 'round'] as const;
@@ -24,14 +25,6 @@ export interface CustomTheme {
 
 export const THEME_NAME_MAX = 24;
 export const NEW_THEME: Omit<CustomTheme, 'id' | 'name'> = { mode: 'dark', accent: '#7c5cff', background: '#10131c', gradient: null, corners: 'soft' };
-
-/** The theme in use on this device: its id and what index.html needs before the app loads. */
-export const CUSTOM_THEME_STORAGE_KEY = 'lifexp-v2-custom-theme';
-export interface AppliedTheme {
-  id: string;
-  mode: ThemeMode;
-  vars: Record<string, string>;
-}
 
 type Rgb = readonly [number, number, number];
 interface Hsl {
@@ -174,19 +167,6 @@ export function themeVars(theme: Pick<CustomTheme, 'mode' | 'accent' | 'backgrou
 }
 
 export const appliedTheme = (theme: CustomTheme): AppliedTheme => ({ id: theme.id, mode: theme.mode, vars: themeVars(theme) });
-
-/** The stored copy, or null when there is none or it is broken. */
-export function parseApplied(raw: string | null): AppliedTheme | null {
-  if (!raw) return null;
-  try {
-    const value = JSON.parse(raw) as Partial<AppliedTheme> | null;
-    if (!value || typeof value.id !== 'string' || (value.mode !== 'dark' && value.mode !== 'light') || typeof value.vars !== 'object' || !value.vars) return null;
-    const vars = Object.fromEntries(Object.entries(value.vars).filter(([k, v]) => k.startsWith('--') && typeof v === 'string'));
-    return { id: value.id, mode: value.mode, vars };
-  } catch {
-    return null;
-  }
-}
 
 /** A theme from a document or a shared code; null when a part is missing or wrong. */
 export function themeFrom(value: unknown): CustomTheme | null {

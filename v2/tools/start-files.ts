@@ -93,7 +93,11 @@ export function startFilesPlugin(): { plugin: Plugin; markLater: (entries: Manif
       },
     },
     markLater(entries) {
-      if (start.size === 0) throw new Error('start files unknown: index.html was not built before the service worker');
+      if (start.size === 0) {
+        // The page's build failed: its own error is the one to show, so this must not cover it.
+        if (!entries.some((entry) => entry.url === 'index.html')) return { manifest: entries };
+        throw new Error('start files unknown: index.html was not built before the service worker');
+      }
       return { manifest: entries.map((entry) => (isLater(entry.url, start) ? { ...entry, later: true as const } : entry)) };
     },
   };

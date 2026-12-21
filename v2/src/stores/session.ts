@@ -2,7 +2,9 @@
 // is loaded after the first paint (its own chunk), so the boot screen shows at once.
 import { computed, signal } from '@preact/signals';
 import type { Profile, SessionUser } from '@/domain/profile';
+import { handThemeOver } from '@/lib/applied-theme';
 import type { DayKeyMode } from '@/lib/dates';
+import { rememberAccount } from './accounts';
 
 export type ProfileState = Profile | null | 'loading' | 'error';
 
@@ -36,6 +38,12 @@ export function dayKeyModeNow(): DayKeyMode {
   return account.peek()?.profile.dayKeyMode ?? 'utc';
 }
 
+/**
+ * An open sheet or menu goes with the shell and takes its own history entry back, which
+ * would cancel a reload started at the same moment.
+ */
+const HISTORY_SETTLES_MS = 150;
+
 export async function startSession(): Promise<void> {
   let modules;
   try {
@@ -46,18 +54,34 @@ export async function startSession(): Promise<void> {
   }
   const [{ watchAuth, confirmSession }, { watchProfile, whenProfileSynced }] = modules;
   let stopProfile: (() => void) | null = null;
+  let leaving = false;
 
   watchAuth((user) => {
     stopProfile?.();
     stopProfile = null;
     syncing.value = false;
+    // Another account took over (a switch here, or a sign-in in another tab): start afresh,
+    // so nothing one account has loaded is shown, or written, under the other.
+    const before = session.peek();
+    if (user && before.status === 'signedIn' && before.user.uid !== user.uid) {
+      leaving = true;
+      session.value = { status: 'loading' };
+      handThemeOver(before.user.uid, user.uid);
+      setTimeout(() => {
+        history.replaceState(null, '', '#/today');
+        location.reload();
+      }, HISTORY_SETTLES_MS);
+    }
+    if (leaving) return;
     if (!user) {
       session.value = { status: 'signedOut' };
       return;
     }
     const setProfile = (profile: ProfileState) => {
       const current = session.value;
-      if (current.status === 'signedIn' && current.user.uid === user.uid) session.value = { ...current, profile };
+      if (current.status !== 'signedIn' || current.user.uid !== user.uid) return;
+      session.value = { ...current, profile };
+      if (typeof profile === 'object' && profile) rememberAccount(user.uid, profile.name, user.email);
     };
     session.value = { status: 'signedIn', user, profile: 'loading' };
     syncing.value = true;

@@ -1,14 +1,16 @@
 // Menu content (docs/v2/PLAN.md 7.4), generated from the registry: modules in
 // labelled sections (registry NAV_SECTIONS), each module's icon next to its name (D9). Right-hand metadata ("2 po terminie") arrives with
 // the modules' data (stage 2+).
-import { LogOut, Sparkles, Undo2 } from 'lucide-preact';
+import { Lock, LogOut, Sparkles, Undo2, Users } from 'lucide-preact';
 import { isModuleOn, type ModuleChoice } from '@/domain/modules';
 import { t } from '@/i18n';
+import { accounts } from '@/stores/accounts';
 import { isParent } from '@/stores/parent';
 import { isPlainClick, v1AppUrl } from './links';
 import { featureHref, featurePath, navSections, type FeatureDef, type ModuleId } from './registry';
 
 export interface Account {
+  uid: string;
   name: string;
   email: string;
 }
@@ -20,11 +22,13 @@ interface NavMenuProps {
   /** What the person turned off is not listed. */
   modules: ModuleChoice;
   onSignOut: () => void;
+  onSwitch: (uid: string) => void;
 }
 
-export function NavMenu({ activeId, onSelect, account, modules, onSignOut }: NavMenuProps) {
+export function NavMenu({ activeId, onSelect, account, modules, onSignOut, onSwitch }: NavMenuProps) {
   // "Rodzic" only for a parent (stores/parent: some child entered this e-mail).
   const parent = isParent(account.email);
+  const others = accounts.value.filter((a) => a.uid !== account.uid);
   const item = (feature: FeatureDef) => {
     const Icon = feature.icon;
     return (
@@ -83,6 +87,36 @@ export function NavMenu({ activeId, onSelect, account, modules, onSignOut }: Nav
       <section class="nav__account" aria-label={t('nav.account')}>
         <p class="nav__account-name">{account.name}</p>
         {account.email && <p class="nav__account-email">{account.email}</p>}
+        {others.length > 0 && (
+          <ul class="nav__others" aria-label={t('accounts.switch')}>
+            {others.map((other) => (
+              <li key={other.uid}>
+                <button type="button" class="nav__other" aria-label={t('accounts.switchTo', { name: other.name, email: other.email })} onClick={() => onSwitch(other.uid)}>
+                  <span class="nav__other-mark" aria-hidden="true">
+                    {[...other.name][0]?.toUpperCase()}
+                  </span>
+                  <span class="nav__other-text">
+                    <span class="user-text clamp-1">{other.name}</span>
+                    <span class="nav__account-email">{other.email}</span>
+                  </span>
+                  {other.pin && <Lock class="nav__other-lock" aria-hidden="true" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <a
+          class="nav__sign-out"
+          href="#/settings/accounts"
+          onClick={(e) => {
+            if (!isPlainClick(e)) return;
+            e.preventDefault();
+            onSelect('/settings/accounts');
+          }}
+        >
+          <Users class="nav__icon" aria-hidden="true" />
+          {t(others.length > 0 ? 'accounts.manage' : 'accounts.add')}
+        </a>
         <button type="button" class="nav__sign-out" onClick={onSignOut}>
           <LogOut class="nav__icon" aria-hidden="true" />
           {t('nav.signOut')}

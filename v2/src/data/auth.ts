@@ -13,7 +13,7 @@ import {
   type User,
 } from 'firebase/auth';
 import type { SessionUser } from '@/domain/profile';
-import { auth } from './firebase';
+import { auth, authOf } from './firebase';
 
 function toSessionUser(user: User): SessionUser {
   return { uid: user.uid, email: user.email ?? '', displayName: user.displayName, emailVerified: user.emailVerified };
@@ -39,9 +39,14 @@ export async function confirmSession(onConfirmed: (user: SessionUser) => void): 
     await user.reload();
     if (auth.currentUser?.uid === user.uid) onConfirmed(toSessionUser(auth.currentUser));
   } catch (error) {
-    if (auth.currentUser?.uid !== user.uid) return;
-    if (SESSION_ENDED.has((error as { code?: string }).code ?? '')) await signOut(auth);
-    else addEventListener('online', () => void confirmSession(onConfirmed), { once: true });
+    if (SESSION_ENDED.has((error as { code?: string }).code ?? '')) {
+      // Its kept copy (data/accounts.ts) is just as dead: switching to it must ask to sign in.
+      await signOut(authOf(`lifexp-${user.uid}`));
+      // The SDK ends some of these sessions by itself.
+      if (auth.currentUser?.uid === user.uid) await signOut(auth);
+    } else if (auth.currentUser?.uid === user.uid) {
+      addEventListener('online', () => void confirmSession(onConfirmed), { once: true });
+    }
   }
 }
 

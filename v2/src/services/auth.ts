@@ -1,8 +1,9 @@
 // Sign-in and sign-up use cases. Results instead of exceptions, so screens only translate a key.
-import { createEmailAccount, currentAuthUser, sendPasswordReset, signInWithEmail, signInWithGoogle, signOutUser } from '@/data/auth';
+import { createEmailAccount, currentAuthUser, sendPasswordReset, signInWithEmail, signInWithGoogle } from '@/data/auth';
 import { createProfileIfMissing } from '@/data/repos/profile';
 import type { Language, SessionUser } from '@/domain/profile';
 import { newProfileData, signUpProblem, type NewProfileInput, type SignUpForm } from '@/domain/signup';
+import { unlock } from '@/stores/accounts';
 import { authErrorKey, type AuthErrorKey } from './auth-errors';
 
 export type AuthResult = { ok: true } | { ok: false; error: AuthErrorKey };
@@ -11,6 +12,9 @@ export async function login(email: string, password: string): Promise<AuthResult
   if (!email.trim() || !password) return { ok: false, error: 'auth.errors.fillAll' };
   try {
     await signInWithEmail(email.trim(), password);
+    // The password proves more than a PIN would.
+    const user = currentAuthUser();
+    if (user) unlock(user.uid);
     return { ok: true };
   } catch (e) {
     return { ok: false, error: authErrorKey(e) };
@@ -101,8 +105,4 @@ export async function requestPasswordReset(email: string, languageCode: string):
     const error = authErrorKey(e);
     return error === 'auth.errors.userNotFound' ? { ok: true } : { ok: false, error };
   }
-}
-
-export function logout(): Promise<void> {
-  return signOutUser();
 }

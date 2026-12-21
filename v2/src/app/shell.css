@@ -621,6 +621,64 @@
   background: var(--color-accent-soft);
 }
 
+a.nav__sign-out {
+  text-decoration: none;
+}
+
+/* The other accounts of this device: a tap switches. */
+.nav__others {
+  margin: var(--space-3) calc(-1 * var(--space-3)) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__other {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav__other:hover {
+  background: var(--color-accent-soft);
+}
+
+.nav__other-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.nav__other-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nav__other-lock {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-secondary);
+}
+
 /* ── Boot screen ────────────────────────────────────────────────────────── */
 
 .boot {

@@ -7,11 +7,14 @@ import { language, languageChoice, LANGUAGES, setLanguage, t, type Language } fr
 import { SIGNUP_LIMITS } from '@/domain/signup';
 import type { AuthErrorKey } from '@/services/auth-errors';
 import { login, loginWithGoogle, register, requestPasswordReset, type AuthResult } from '@/services/auth';
+import { switchAccount } from '@/services/accounts';
+import { accounts, type SavedAccount } from '@/stores/accounts';
 import { Button } from '@/ui/components/Button';
 import { SegmentedControl, TextField } from '@/ui/components/Fields';
+import { SavedAccounts } from './SavedAccounts';
 import './auth.css';
 
-type Pending = 'email' | 'google' | 'reset' | null;
+type Pending = 'email' | 'google' | 'reset' | 'saved' | null;
 export type AuthMode = 'login' | 'signup';
 
 interface LoginPageProps {
@@ -58,6 +61,17 @@ export default function LoginPage({ mode, onModeChange }: LoginPageProps) {
     else setError(result.error);
   };
 
+  /** An account of this device, without its password while its session is kept (ac-1). */
+  const goOnAs = async (account: SavedAccount) => {
+    setPending('saved');
+    setError(null);
+    const switched = await switchAccount(account.uid).catch(() => false);
+    if (switched) return;
+    setPending(null);
+    setEmail(account.email);
+    setError('auth.errors.sessionEnded');
+  };
+
   const switchMode = (next: AuthMode) => {
     onModeChange(next);
     setError(null);
@@ -76,6 +90,8 @@ export default function LoginPage({ mode, onModeChange }: LoginPageProps) {
         <p class="auth__wordmark">{t('app.name')}</p>
         <h1 class="auth__title">{t(signup ? 'auth.signup.title' : 'auth.title')}</h1>
         <p class="auth__intro">{t(signup ? 'auth.signup.intro' : 'auth.intro')}</p>
+
+        {!signup && <SavedAccounts list={accounts.value} disabled={pending !== null} onChoose={(account) => void goOnAs(account)} />}
 
         <form
           class="auth__form"

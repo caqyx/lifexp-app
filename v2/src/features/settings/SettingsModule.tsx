@@ -2,7 +2,7 @@
 // own address (#/settings/<section>), so Back returns to the list. The list says
 // what each section is set to now. Settings that belong to one module stay there
 // (chores in Obowiązki, the limit and categories in Pieniądze); the list links to them.
-import { Bell, Blocks, ClipboardCheck, Palette, ShieldCheck, Sparkles, Trophy, UserRound, Wallet, Zap } from 'lucide-preact';
+import { Bell, Blocks, ClipboardCheck, Palette, ShieldCheck, Sparkles, Trophy, UserRound, Users, Wallet, Zap } from 'lucide-preact';
 import { OPTIONAL_MODULES, isModuleOn } from '@/domain/modules';
 import type { Profile } from '@/domain/profile';
 import { DAILY_LIMIT_DEFAULT } from '@/domain/points';
@@ -11,11 +11,13 @@ import type { RouteProps } from '@/lib/route-match';
 import { formatInteger } from '@/lib/format';
 import { formatClock } from '@/lib/dates';
 import { sortedHours } from '@/domain/push';
+import { accounts } from '@/stores/accounts';
 import { account } from '@/stores/session';
 import { customTheme, themePreference } from '@/stores/theme';
 import { ButtonLink } from '@/ui/components/ButtonLink';
 import { EmptyState, IconTile, List, ListRow } from '@/ui/components/Display';
 import { Card, Page, Section, Stack } from '@/ui/components/Layout';
+import { AccountsSection } from './AccountsSection';
 import { AccountSection } from './AccountSection';
 import { ActivitiesSection } from './ActivitiesSection';
 import { AppearanceSection } from './AppearanceSection';
@@ -31,6 +33,7 @@ const SECTIONS = {
   appearance: AppearanceSection,
   style: StyleSection,
   account: AccountSection,
+  accounts: AccountsSection,
   notifications: NotificationsSection,
   points: PointsSection,
   activities: ActivitiesSection,
@@ -96,6 +99,16 @@ function Home({ profile }: { profile: Profile }) {
               title={t('settings.account')}
               meta={profile.name}
               href="#/settings/account"
+            />
+            <ListRow
+              leading={
+                <IconTile>
+                  <Users />
+                </IconTile>
+              }
+              title={t('settings.accounts')}
+              meta={t('accounts.count', { count: Math.max(1, accounts.value.length) })}
+              href="#/settings/accounts"
             />
             <ListRow
               leading={

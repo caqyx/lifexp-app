@@ -4,6 +4,7 @@ import { BroadcastBanner } from '@/features/broadcasts/BroadcastBanner';
 import { DraftsReview } from '@/features/offline/DraftsReview';
 import { generalRate } from '@/domain/points';
 import { language, t } from '@/i18n';
+import { isLocked } from '@/stores/accounts';
 import { findParentChildren } from '@/stores/parent';
 import { session } from '@/stores/session';
 import { AppShell } from './AppShell';
@@ -14,13 +15,14 @@ import { LazyView } from './LazyView';
 import { ToastHost } from '@/ui/components/ToastHost';
 import { DEFAULT_PATH, featureOn, isBareRoute, resolveRoute } from './registry';
 import { currentPath, navigate } from './router';
-import { signOut } from './sign-out';
+import { signOut, switchTo } from './sign-out';
 import { markWelcomeSeen, welcomeSeen } from './welcome';
 
 const loadLoginPage = () => import('@/features/auth/LoginPage');
 const loadSetupPage = () => import('@/features/auth/SetupPage');
 const loadVerifyPage = () => import('@/features/auth/VerifyPage');
 const loadCreatingProfilePage = () => import('@/features/auth/CreatingProfilePage');
+const loadLockPage = () => import('@/features/auth/LockPage');
 const loadParentPage = () => import('@/features/parent/ParentPage');
 const loadWelcomePage = () => import('@/features/welcome/WelcomePage');
 
@@ -152,11 +154,17 @@ export function App() {
   const [, setWelcomeDone] = useState(0);
   const welcome = gate.kind === 'ready' && !alone && !welcomeSeen(gate.user.uid);
 
-  const title = alone ? t('nav.parent') : gate.kind === 'ready' ? (route ? t(route.feature.labelKey) : '') : gateTitle(gate, path);
+  const locked = session.value.status === 'signedIn' && isLocked(session.value.user.uid);
+  const title = locked ? t('accounts.locked') : alone ? t('nav.parent') : gate.kind === 'ready' ? (route ? t(route.feature.labelKey) : '') : gateTitle(gate, path);
   useEffect(() => {
     document.title = title ? `${title} · ${t('app.name')}` : t('app.name');
   }, [title]);
 
+  // A PIN on the account in use (ac-1): asked before anything of it shows.
+  if (locked && session.value.status === 'signedIn') {
+    const { user } = session.value;
+    return <LazyView load={loadLockPage} props={{ uid: user.uid, email: user.email, onSignOut: signOut, onSwitch: switchTo }} fallback={<BootScreen />} />;
+  }
   if (alone) return <ParentAlone />;
   if (gate.kind !== 'ready') return <GateScreen gate={gate} path={path} />;
   if (!route || off) return null;
@@ -186,7 +194,7 @@ export function App() {
     );
   }
 
-  const account = { name: gate.profile.name, email: gate.user.email };
+  const account = { uid: gate.user.uid, name: gate.profile.name, email: gate.user.email };
   return (
     <AppShell
       title={title}
@@ -195,6 +203,7 @@ export function App() {
       account={account}
       modules={gate.profile}
       onSignOut={signOut}
+      onSwitch={switchTo}
     >
       {route.feature.view ? (
         <LazyView load={route.feature.view} props={{ path, params: route.params, navigate }} />
