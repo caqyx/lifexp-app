@@ -14,6 +14,14 @@ describe('toast queue', () => {
     expect(toasts.value.map((t) => t.id)).toEqual([b]);
   });
 
+  test('an answer to a tap goes before a notice, shown or waiting; notices keep their order', () => {
+    showToast({ message: 'n1', notice: true });
+    showToast({ message: 'n2', notice: true });
+    showToast({ message: 'a' });
+    showToast({ message: 'b' });
+    expect(toasts.value.map((t) => t.message)).toEqual(['a', 'b', 'n1', 'n2']);
+  });
+
   test('time on screen: longer with an action or an error, overridable', () => {
     expect(toastDuration({ message: 'x' })).toBe(4000);
     expect(toastDuration({ message: 'x', tone: 'negative' })).toBe(6000);

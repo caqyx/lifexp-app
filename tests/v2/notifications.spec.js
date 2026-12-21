@@ -53,7 +53,7 @@ function seedTask(uid, patch) {
   });
 }
 
-const calendarUser = (tag, profile = {}) => createUser({ tag, profile: { optInModules: ['calendar'], ...profile } });
+const calendarUser = (tag, profile = {}) => createUser({ tag, profile });
 const banner = (page) => page.getByTestId('notification-banner');
 const bell = (page) => page.locator('.notice-bell');
 
@@ -79,7 +79,7 @@ test('a due reminder slides in once; tapping it opens the day; the bell keeps it
   await openSignedIn(page, account, '#/today');
 
   await expect(banner(page)).toBeVisible();
-  await expect(banner(page)).toContainText('Kalendarz');
+  await expect(banner(page)).toContainText('Wydarzenie');
   await expect(banner(page)).toContainText('Dentysta');
   await expect(banner(page)).toContainText('Dziś · 12:50');
   await expect(bell(page)).toHaveAccessibleName('Powiadomienia, 1 nowe');
@@ -177,7 +177,7 @@ test('tasks remind on the due morning and the morning after; tapping opens Tasks
   await openSignedIn(page, account, '#/today');
 
   await expect(banner(page)).toBeVisible();
-  await expect(banner(page)).toContainText('Zadania');
+  await expect(banner(page)).toContainText('Zadanie');
   await expect(banner(page)).toContainText('Zaległe ćwiczenia');
   await expect(banner(page)).toContainText(/Zadanie po terminie \(.+\) · Ważne · i jeszcze 1 przypomnienie/);
   await banner(page).getByRole('button', { name: /Zaległe/ }).click();
@@ -187,17 +187,6 @@ test('tasks remind on the due morning and the morning after; tapping opens Tasks
   const rows = page.getByRole('dialog', { name: 'Powiadomienia' }).getByRole('listitem');
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(1)).toContainText(/Lektura.*Termin zadania: dziś/);
-});
-
-test('with the calendar off there is no bell and no reminder', async ({ page }) => {
-  const account = await createUser({ tag: 'notify-off' });
-  await seedEvent(account.uid, { title: 'Dentysta', startTime: '12:50' });
-  await seedTask(account.uid, { text: 'Lektura' });
-  await page.clock.install({ time: todayAt(12) });
-  await openSignedIn(page, account, '#/today');
-  await expect(page.getByRole('heading', { name: 'Cele', exact: true })).toBeVisible();
-  await expectNoBannerFor(page, 35_000);
-  await expect(bell(page)).toHaveCount(0);
 });
 
 test('reduced motion: the banner appears and leaves without moving', async ({ page }) => {

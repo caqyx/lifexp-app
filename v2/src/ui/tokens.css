@@ -108,6 +108,8 @@
      spine is a larger move than a screen rising in, so it takes about twice
      --duration-enter; it starts gently and settles (in-out), like a turned page. */
   --duration-page-turn: 560ms;
+  /* The burst of a success (ui/celebrate.ts): it plays over the page and blocks nothing. */
+  --duration-celebrate: 1700ms;
   --ease-page-turn: cubic-bezier(0.45, 0.05, 0.25, 1);
 
   /* Shell */
@@ -128,6 +130,7 @@
     --duration-drawer: 0ms;
     --duration-drawer-settle: 0ms;
     --duration-page-turn: 0ms;
+    --duration-celebrate: 0ms;
     --stagger-step: 0ms;
   }
 }

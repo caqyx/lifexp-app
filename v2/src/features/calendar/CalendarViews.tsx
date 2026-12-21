@@ -1,10 +1,9 @@
-// Calendar (docs/v2/PLAN.md 9.1, row c-1): an opt-in module, off until turned on in
-// Settings. Four views of one screen, each with its own address — the month
-// (#/calendar), the week, the day and the categories — over the same chosen day.
-// Entries are weighed by importance (their category plus extra points): the more
-// important stand higher and show stronger. Ticking one done gives no points.
-// Tasks show on their due day, weighed by size (domain/calendar/items); they open
-// in the Tasks sheet and are ticked through the tasks service, with v1's rules.
+// Plan's calendar views (docs/v2/PLAN.md 9.1, rows c-1 and pl-1): the month, the week,
+// the day and the event categories, over the same chosen day. Entries are weighed by
+// importance (their category plus extra points): the more important stand higher and
+// show stronger. Ticking one done gives no points. Tasks show on their due day, weighed
+// by size (domain/calendar/items); they are added, opened in the Tasks sheet and ticked
+// here too, through the tasks service.
 import { Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { monthGrid } from '@/domain/calendar/agenda';
@@ -18,7 +17,8 @@ import {
   type OccurrenceMark,
 } from '@/domain/calendar/events';
 import { itemsByDay, type CalendarItem } from '@/domain/calendar/items';
-import type { Task, TaskDraft } from '@/domain/tasks';
+import { canAddTask, TASKS_MAX, type Task, type TaskDraft } from '@/domain/tasks';
+import { rewardToast } from '@/features/shared/tasks';
 import { TaskSheet } from '@/features/tasks/TaskSheet';
 import { t } from '@/i18n';
 import { localDayKey, monthKeyOfDay, weekOf } from '@/lib/dates';
@@ -33,15 +33,16 @@ import {
   updateEvent,
   type EventRejection,
 } from '@/services/calendar';
-import { completeTask, deleteTask, updateTask } from '@/services/tasks';
+import { completeTask, createTask, deleteTask, updateTask } from '@/services/tasks';
 import { calendar as calendarState, calendarFocus, watchCalendar } from '@/stores/calendar';
 import { account } from '@/stores/session';
 import { tasks as tasksState, watchTasks } from '@/stores/tasks';
 import { dismissToast, showToast, type ToastInput } from '@/ui/toast';
 import { Button } from '@/ui/components/Button';
+import { ButtonLink } from '@/ui/components/ButtonLink';
 import { Skeleton } from '@/ui/components/Display';
-import { Card, Page, Stack } from '@/ui/components/Layout';
-import { ViewPanel, ViewSwitch } from '@/ui/components/ViewSwitch';
+import { Card } from '@/ui/components/Layout';
+import { ViewPanel } from '@/ui/components/ViewSwitch';
 import { CategoriesView } from './CategoriesView';
 import { CategorySheet } from './CategorySheet';
 import { DayView } from './DayView';
@@ -49,18 +50,12 @@ import { EventSheet } from './EventSheet';
 import { MonthView } from './MonthView';
 import { WeekView } from './WeekView';
 
-type View = 'month' | 'week' | 'day' | 'categories';
+export type CalendarView = 'month' | 'week' | 'day' | 'categories';
 
-const VIEW_PATHS: Readonly<Record<View, string>> = {
-  month: '/calendar',
-  week: '/calendar/week',
-  day: '/calendar/day',
-  categories: '/calendar/categories',
-};
-const VIEWS: readonly View[] = ['month', 'week', 'day', 'categories'];
-
-function viewOf(path: string): View {
-  return VIEWS.find((v) => VIEW_PATHS[v] === path) ?? 'month';
+interface CalendarViewsProps extends RouteProps {
+  view: CalendarView;
+  /** The view's place in Plan's switch (ViewPanel). */
+  index: number;
 }
 
 /** The sheet stays mounted while it closes (exit animation); `key` gives each opening a fresh form. */
@@ -75,6 +70,8 @@ interface TaskSheetState {
   open: boolean;
   key: number;
   task: Task | null;
+  /** A new task's day. */
+  due: string;
 }
 
 interface CategorySheetState {
@@ -83,14 +80,14 @@ interface CategorySheetState {
   category: CalendarCategory | null;
 }
 
-export default function CalendarModule({ path, navigate }: RouteProps) {
+export function CalendarViews({ path, navigate, view, index }: CalendarViewsProps) {
   const current = account.value;
   const uid = current?.user.uid;
   useEffect(() => (uid ? watchCalendar(uid) : undefined), [uid]);
   useEffect(() => (uid ? watchTasks(uid) : undefined), [uid]);
 
   const [eventSheet, setEventSheet] = useState<EventSheetState>({ open: false, key: 0, event: null, day: '' });
-  const [taskSheet, setTaskSheet] = useState<TaskSheetState>({ open: false, key: 0, task: null });
+  const [taskSheet, setTaskSheet] = useState<TaskSheetState>({ open: false, key: 0, task: null, due: '' });
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [categorySheet, setCategorySheet] = useState<CategorySheetState>({ open: false, key: 0, category: null });
   const sheetKey = useRef(0);
@@ -99,7 +96,6 @@ export default function CalendarModule({ path, navigate }: RouteProps) {
   const { events, categories, failed } = calendarState.value;
   const today = localDayKey(new Date());
   const focus = calendarFocus.value ?? today;
-  const view = viewOf(path);
 
   const notify = (input: ToastInput) => {
     if (lastToast.current !== null) dismissToast(lastToast.current);
@@ -161,17 +157,11 @@ export default function CalendarModule({ path, navigate }: RouteProps) {
       return next;
     });
 
-  /** v1 markTodoDone() through the tasks service: final, pieces only in time. */
+  /** Through the tasks service: final, points only in time. */
   const finishTask = (task: Task, key: string) => {
     setBusyKey(key, true);
     completeTask(uid, task.id)
-      .then((pieces) =>
-        notify(
-          pieces > 0
-            ? { message: t('tasks.piecesEarned', { count: pieces }), tone: 'positive' }
-            : { message: t('tasks.lateNoPieces') },
-        ),
-      )
+      .then((reward) => notify(rewardToast(reward)))
       .catch(() => notify({ message: t('tasks.completeFailed'), tone: 'negative' }))
       .finally(() => setBusyKey(key, false));
   };
@@ -242,19 +232,34 @@ export default function CalendarModule({ path, navigate }: RouteProps) {
     });
   };
 
+  const openTask = (task: Task | null, due: string) => {
+    sheetKey.current += 1;
+    setTaskSheet({ open: true, key: sheetKey.current, task, due });
+  };
+  const taskLimit = () => notify({ message: t('tasks.maxTasks', { max: TASKS_MAX }), tone: 'negative' });
+  /** On the chosen day; a day already past has no new tasks, so today then. */
+  const startTask = () => {
+    const list = tasksState.value.list;
+    if (list && !canAddTask(list)) taskLimit();
+    else openTask(null, focus < today ? today : focus);
+  };
   const openItem = (item: CalendarItem) => {
     if (item.kind === 'event') {
       openEvent(item.occurrence.event, item.day);
       return;
     }
-    sheetKey.current += 1;
-    setTaskSheet({ open: true, key: sheetKey.current, task: item.task });
+    openTask(item.task, item.day);
   };
   const closeTask = () => setTaskSheet((s) => ({ ...s, open: false }));
   const saveTask = (draft: TaskDraft) => {
-    if (!taskSheet.task) return null;
-    const result = updateTask(uid, taskSheet.task.id, draft, today);
-    if (!result.ok) return result.problem === 'limit' ? null : result.problem;
+    const list = tasksState.value.list;
+    if (!list) return null;
+    const result = taskSheet.task ? updateTask(uid, taskSheet.task.id, draft, today) : createTask(uid, draft, list, today);
+    if (!result.ok) {
+      if (result.problem !== 'limit') return result.problem;
+      taskLimit();
+      return null;
+    }
     result.saved.catch(() => notify({ message: t('tasks.saveFailed'), tone: 'negative' }));
     notify({ message: t('tasks.saved'), tone: 'positive' });
     closeTask();
@@ -271,12 +276,7 @@ export default function CalendarModule({ path, navigate }: RouteProps) {
   const loaded = events !== undefined && categories !== undefined;
 
   return (
-    <Page>
-      <Stack>
-        <ViewSwitch
-          label={t('calendar.views')}
-          links={VIEWS.map((v) => ({ href: `#${VIEW_PATHS[v]}`, label: t(`calendar.view.${v}`), current: v === view }))}
-        />
+    <>
         {failed && (
           <p class="cal-error" role="alert">
             {t('calendar.loadFailed')}
@@ -287,13 +287,19 @@ export default function CalendarModule({ path, navigate }: RouteProps) {
             <Button variant="secondary" onClick={() => setFocus(today)} disabled={focus === today}>
               {t('calendar.today')}
             </Button>
-            <Button variant="primary" onClick={() => startNew(focus)} disabled={!loaded}>
-              <Plus aria-hidden="true" />
-              {t('calendar.newEvent')}
-            </Button>
+            <div class="cal-head__add">
+              <Button variant="secondary" onClick={startTask} disabled={!tasksState.value.list} aria-label={t('tasks.new')}>
+                <Plus aria-hidden="true" />
+                {t('calendar.newTask')}
+              </Button>
+              <Button variant="primary" onClick={() => startNew(focus)} disabled={!loaded} aria-label={t('calendar.newEvent')}>
+                <Plus aria-hidden="true" />
+                {t('calendar.newEventShort')}
+              </Button>
+            </div>
           </div>
         )}
-        <ViewPanel index={VIEWS.indexOf(view)}>
+        <ViewPanel index={index}>
           {!loaded ? (
             <Card>
               <Skeleton lines={5} />
@@ -308,7 +314,11 @@ export default function CalendarModule({ path, navigate }: RouteProps) {
             <CategoriesView categories={categories} events={events} onOpen={openCategory} onNew={() => openCategory(null)} />
           )}
         </ViewPanel>
-      </Stack>
+        {view !== 'categories' && (
+          <ButtonLink variant="quiet" href="#/calendar/categories">
+            {t('calendar.view.categories')}
+          </ButtonLink>
+        )}
 
       {eventSheet.key > 0 && categories && (
         <EventSheet
@@ -328,6 +338,7 @@ export default function CalendarModule({ path, navigate }: RouteProps) {
           key={taskSheet.key}
           open={taskSheet.open}
           task={taskSheet.task}
+          due={taskSheet.due}
           today={today}
           onClose={closeTask}
           onSave={saveTask}
@@ -345,6 +356,6 @@ export default function CalendarModule({ path, navigate }: RouteProps) {
           onDelete={removeCategory}
         />
       )}
-    </Page>
+    </>
   );
 }

@@ -105,7 +105,7 @@ test('content cards stay solid; the tab bar floats as a capsule', async ({ page,
 });
 
 test('controls on glass: the bell, the segmented thumb and the sheet and dialog buttons', async ({ page }) => {
-  const account = await createUser({ tag: 'glass-controls', profile: { optInModules: ['calendar'] } });
+  const account = await createUser({ tag: 'glass-controls' });
   await useTheme(page, 'ios', 'light');
   await openSignedIn(page, account, '#/money');
   await screenSettled(page);
@@ -132,7 +132,7 @@ test('controls on glass: the bell, the segmented thumb and the sheet and dialog 
 });
 
 test('filters stay few after many screens, sheets and toasts: shared by size, capped', async ({ page }) => {
-  const account = await createUser({ tag: 'glass-many', profile: { optInModules: ['calendar'] } });
+  const account = await createUser({ tag: 'glass-many' });
   await useTheme(page, 'ios', 'light');
   await openSignedIn(page, account, '#/today');
   for (const hash of ['#/chores', '#/money', '#/money/loans', '#/notes', '#/stats', '#/calendar', '#/settings', '#/ui', '#/today']) {

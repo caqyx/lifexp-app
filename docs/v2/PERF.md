@@ -88,6 +88,16 @@ Czytnik 72 / 25 (+28 kB CSS). Firebase 395 / 117 kB. Precache Service Workera 18
   renderu; otwarcie menu bez odczytów układu wierszy listy; bezczynne Dziś bez zmian DOM przez 5 s. Liczy rzeczy
   niezależne od szybkości maszyny — testu z progami czasu w CI nie ma (byłby niestabilny).
 
+## Plan zawsze włączony (pl-1, 2026-12-21)
+
+Kalendarz i zadania to jeden moduł, włączony u wszystkich, więc Dziś ma 11 nasłuchów Firestore u każdego (wcześniej 9
+bez Kalendarza, 11 z nim): dochodzą wydarzenia i ich kategorie.
+
+## Portfel na Dziś (rw-1, 2026-12-21)
+
+Dwunasty nasłuch Firestore na Dziś: transakcje bieżącego miesiąca (`watchMoneySince`), dla wpływów, wydatków i ostatniej
+transakcji na karcie portfela.
+
 ## Słaby internet (net-1, 2026-12-21)
 
 Decyzje właściciela: aplikacja otwiera się od razu z urządzenia, zapisane dane widać przed odpowiedzią serwera

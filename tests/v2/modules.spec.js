@@ -31,7 +31,7 @@ test('turning Money off takes it out of the tab bar, the menu, "+" and Today; tu
   });
   // The bar stays full: the next module of the menu takes the place.
   await expect(tabbar.getByRole('link', { name: 'Pieniądze' })).toHaveCount(0);
-  await expect(tabbar.getByRole('link')).toHaveText(['Dziś', 'Obowiązki', 'Zadania']);
+  await expect(tabbar.getByRole('link')).toHaveText(['Dziś', 'Obowiązki', 'Plan']);
   await tabbar.getByRole('button', { name: 'Menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Nawigacja' });
   await expect(menu.getByRole('link', { name: 'Notatki' })).toBeVisible();

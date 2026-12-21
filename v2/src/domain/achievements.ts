@@ -1,31 +1,48 @@
-// Achievements (docs/v2/GOLDEN.md G4; v1 checkAchievements): 14 badges, added and
-// never taken away. v1 checks them on every dashboard load and after an income in
+// Achievements (docs/v2/GOLDEN.md G4; v1 checkAchievements): 13 badges, added and
+// never taken away; what each unlocks is domain/rewards. v1 checks them on every dashboard load and after an income in
 // Money; v2 checks them on Today and records new ones through a service.
 
+/** v1's ids, kept in users.achievements, in v1's order. v1's gaming_hour is gone from v2 (owner, 2026-12-21); who has it keeps the id. */
+export const ACHIEVEMENT_IDS = [
+  'first_activity',
+  'pts_1000',
+  'pts_5000',
+  'first_purchase',
+  'streak_7',
+  'streak_30',
+  'daily_limit',
+  'money_100',
+  'money_500',
+  'money_1000',
+  'money_2500',
+  'money_5000',
+  'money_10000',
+] as const;
+export type AchievementId = (typeof ACHIEVEMENT_IDS)[number];
+
 export interface Achievement {
-  /** v1's id, kept in users.achievements. */
-  id: string;
-  /** Shown next to the badge's name (content, as v1 shows it). */
-  emoji: string;
+  id: AchievementId;
+  /** How hard it is, for the look of its medal. */
+  tier: 'bronze' | 'silver' | 'gold';
 }
 
-/** v1 ACHIEVEMENTS, in v1's order. */
-export const ACHIEVEMENTS: readonly Achievement[] = [
-  { id: 'first_activity', emoji: '✨' },
-  { id: 'pts_1000', emoji: '💰' },
-  { id: 'pts_5000', emoji: '💎' },
-  { id: 'first_purchase', emoji: '🛒' },
-  { id: 'streak_7', emoji: '🔥' },
-  { id: 'streak_30', emoji: '🏆' },
-  { id: 'gaming_hour', emoji: '🎮' },
-  { id: 'daily_limit', emoji: '⚡' },
-  { id: 'money_100', emoji: '💵' },
-  { id: 'money_500', emoji: '💶' },
-  { id: 'money_1000', emoji: '🤑' },
-  { id: 'money_2500', emoji: '🪙' },
-  { id: 'money_5000', emoji: '🏦' },
-  { id: 'money_10000', emoji: '👑' },
-];
+const TIERS: Record<AchievementId, Achievement['tier']> = {
+  first_activity: 'bronze',
+  pts_1000: 'silver',
+  pts_5000: 'gold',
+  first_purchase: 'bronze',
+  streak_7: 'silver',
+  streak_30: 'gold',
+  daily_limit: 'bronze',
+  money_100: 'bronze',
+  money_500: 'bronze',
+  money_1000: 'silver',
+  money_2500: 'silver',
+  money_5000: 'gold',
+  money_10000: 'gold',
+};
+
+export const ACHIEVEMENTS: readonly Achievement[] = ACHIEVEMENT_IDS.map((id) => ({ id, tier: TIERS[id] }));
 
 export interface AchievementInput {
   earnedAllTime: number;
@@ -34,7 +51,6 @@ export interface AchievementInput {
   streak: number;
   /** The UTC day's dailyLog. */
   pointsToday: number;
-  gamingMinutesToday: number;
   /** The daily limit in force (the profile's, or v1's default). */
   dailyLimit: number;
   /** Grosze; null = not counted yet (M2), as 0 in v1. */
@@ -43,44 +59,51 @@ export interface AchievementInput {
 
 const ZLOTY = 100;
 
-/** G4: whether each badge's condition holds now. */
-function holds(id: string, input: AchievementInput): boolean {
-  const income = input.moneyIncomeAllTime ?? 0;
+export interface AchievementProgress {
+  value: number;
+  target: number;
+  unit: 'points' | 'grosze' | 'days' | 'none';
+}
+
+/** How far each badge is; held once value reaches target. */
+export function achievementProgress(id: AchievementId, input: AchievementInput): AchievementProgress {
+  const points = (target: number): AchievementProgress => ({ value: input.earnedAllTime, target, unit: 'points' });
+  const income = (zloty: number): AchievementProgress => ({ value: input.moneyIncomeAllTime ?? 0, target: zloty * ZLOTY, unit: 'grosze' });
+  const days = (target: number): AchievementProgress => ({ value: input.streak, target, unit: 'days' });
   switch (id) {
     case 'first_activity':
-      return input.earnedAllTime > 0;
-    case 'pts_1000':
-      return input.earnedAllTime >= 1000;
-    case 'pts_5000':
-      return input.earnedAllTime >= 5000;
+      return { value: input.earnedAllTime > 0 ? 1 : 0, target: 1, unit: 'none' };
     case 'first_purchase':
-      return input.spentAllTime > 0;
+      return { value: input.spentAllTime > 0 ? 1 : 0, target: 1, unit: 'none' };
+    case 'pts_1000':
+      return points(1000);
+    case 'pts_5000':
+      return points(5000);
     case 'streak_7':
-      return input.streak >= 7;
+      return days(7);
     case 'streak_30':
-      return input.streak >= 30;
-    case 'gaming_hour':
-      return input.gamingMinutesToday >= 60;
+      return days(30);
     case 'daily_limit':
-      return input.pointsToday >= input.dailyLimit;
+      return { value: input.pointsToday, target: input.dailyLimit, unit: 'points' };
     case 'money_100':
-      return income >= 100 * ZLOTY;
+      return income(100);
     case 'money_500':
-      return income >= 500 * ZLOTY;
+      return income(500);
     case 'money_1000':
-      return income >= 1000 * ZLOTY;
+      return income(1000);
     case 'money_2500':
-      return income >= 2500 * ZLOTY;
+      return income(2500);
     case 'money_5000':
-      return income >= 5000 * ZLOTY;
+      return income(5000);
     case 'money_10000':
-      return income >= 10000 * ZLOTY;
-    default:
-      return false;
+      return income(10000);
   }
 }
 
 /** G4: the badges earned now and not held yet, in v1's order. */
 export function newAchievements(held: readonly string[], input: AchievementInput): Achievement[] {
-  return ACHIEVEMENTS.filter((a) => !held.includes(a.id) && holds(a.id, input));
+  return ACHIEVEMENTS.filter((a) => {
+    const { value, target } = achievementProgress(a.id, input);
+    return !held.includes(a.id) && value >= target;
+  });
 }

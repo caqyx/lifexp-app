@@ -12,8 +12,7 @@
     "closeMenu": "Close menu",
     "askExus": "Ask Ex-us",
     "today": "Today",
-    "tasks": "Tasks",
-    "calendar": "Calendar",
+    "tasks": "Plan",
     "goals": "Goals",
     "chores": "Chores",
     "money": "Money",
@@ -32,7 +31,7 @@
     "add": "Add",
     "parent": "Parent",
     "sections": {
-      "plan": "Plan",
+      "plan": "Planning",
       "money": "Finances",
       "writing": "Writing and reading",
       "fun": "Fun",
@@ -76,9 +75,6 @@
     "recent": "Recent activities",
     "noRecent": "No activities yet. Start earning points!",
     "recentAll": "History",
-    "tasksToday": "Tasks for today",
-    "tasksOpen": "Tasks",
-    "tasksNone": "Nothing for today. Tasks due today and overdue ones show up here.",
     "balance": "Balance",
     "chores": "Chores today",
     "choresProgress": "{{done}} of {{total}} done",
@@ -108,13 +104,18 @@
     "cardSave": "Save",
     "cardSaved": "Today's list saved.",
     "cardManage": "Add or remove chores",
-    "newBadge": "New badge: {{list}}!",
+    "newBadge": "New achievement: {{list}}!",
     "exus": {
       "label": "Ask Ex-us",
       "hint": "Commands start with /, e.g. /today.",
       "send": "Send to Ex-us",
       "sendShort": "Send"
-    }
+    },
+    "newBadgeSee": "See",
+    "walletIn": "In",
+    "walletOut": "Out",
+    "walletLast": "Latest: {{name}}, {{date}}",
+    "walletNone": "No transactions this month."
   },
   "stats": {
     "views": "Stats view",
@@ -122,12 +123,9 @@
     "history": "History",
     "totalEarned": "Total earned",
     "totalSpent": "Total spent",
-    "gamingWeek": "Gaming in 7 days",
-    "pointsChart": "Points — last 7 days",
-    "gamingChart": "Gaming — last 7 days (minutes)",
+    "pointsChart": "Points: {{period}}",
+    "gamingChart": "Gaming: {{period}}",
     "dayValue": "{{day}}: {{value}}",
-    "top": "Most frequent activities",
-    "topNote": "From the last 50 entries",
     "topCount": "{{count}}×",
     "noTop": "No data yet. Log a few activities!",
     "facts": "Fun facts",
@@ -150,7 +148,54 @@
     "badges": "Achievements",
     "badgesCount": "{{count}} of {{total}}",
     "badgeEarned": "earned",
-    "badgeLocked": "not yet"
+    "periodLabel": "Period",
+    "period": {
+      "7": "7 days",
+      "30": "30 days",
+      "84": "12 weeks"
+    },
+    "figures": {
+      "points": "Points",
+      "worth": "Worth",
+      "worthNote": "at the present rate",
+      "average": "Daily average",
+      "activeDays": "Active days",
+      "daysOf": "{{value}} of {{all}}",
+      "time": "Activity time",
+      "entries_one": "{{count}} entry",
+      "entries_few": "{{count}} entries",
+      "entries_many": "{{count}} entries",
+      "entries_other": "{{count}} entries",
+      "gaming": "Gaming"
+    },
+    "change": {
+      "up": "{{percent}}% more",
+      "down": "{{percent}}% less",
+      "same": "the same"
+    },
+    "comparedTo": "Compared with the previous {{period}}.",
+    "changeNew": "0 before",
+    "changeNone": "no change",
+    "bestOf": "Best day: {{day}}, {{points}} pts.",
+    "weekFromTo": "{{from}} – {{to}}",
+    "shares": "Where your points come from",
+    "sharePercent": "{{percent}}%",
+    "rhythm": "Rhythm of the week",
+    "rhythmBest": "Best day: {{day}}, {{points}} pts on average (last 12 weeks).",
+    "onAverage": "{{points}} pts on average",
+    "map": "Activity map",
+    "mapLabel": "The last 16 weeks: points on {{active}} of {{all}} days",
+    "mapLess": "less",
+    "mapMore": "more",
+    "totals": "Since the beginning",
+    "level": "Level",
+    "streakNow": "Present streak",
+    "streakBest": "Longest streak",
+    "activeDaysAll": "Days with points",
+    "days_one": "{{count}} day",
+    "days_few": "{{count}} days",
+    "days_many": "{{count}} days",
+    "days_other": "{{count}} days"
   },
   "achievements": {
     "first_activity": {
@@ -176,10 +221,6 @@
     "streak_30": {
       "name": "Month legend",
       "desc": "30 day streak"
-    },
-    "gaming_hour": {
-      "name": "Gaming marathon",
-      "desc": "60 min of gaming in one day"
     },
     "daily_limit": {
       "name": "Limit smashed!",
@@ -296,20 +337,17 @@
     "new": "New task",
     "edit": "Edit task",
     "overdue": "Overdue",
-    "open": "To do",
+    "today": "Due today",
+    "later": "Later",
     "done": "Done",
     "empty": "No tasks yet.",
-    "emptyBody": "Every task done in time gives you pieces to build a computer.",
+    "emptyBody": "A task done in time earns points: 5, 10 or 20, by its size.",
     "text": "What needs doing?",
     "textPh": "e.g. Finish the history essay",
     "due": "Due",
     "size": "Size",
-    "sizes": {
-      "S": "S · 1 piece",
-      "M": "M · 2 pieces",
-      "L": "L · 3 pieces"
-    },
-    "addWarning": "Not doing it by {{date}} takes a piece off your PC build.",
+    "sizePoints": "{{size}} · {{points}} pts",
+    "addNote": "Done by {{date}}: +{{count}} pts.",
     "add": "Add task",
     "save": "Save",
     "saved": "Task saved.",
@@ -322,33 +360,19 @@
     "dueOn": "by {{date}}",
     "dueToday": "today",
     "overdueTag": "overdue",
-    "piecesEarned_one": "Nice — +{{count}} piece for the build.",
-    "piecesEarned_few": "Nice — +{{count}} pieces for the build.",
-    "piecesEarned_many": "Nice — +{{count}} pieces for the build.",
-    "piecesEarned_other": "Nice — +{{count}} pieces for the build.",
-    "lateNoPieces": "Done, but after the due date — no pieces this time.",
+    "pointsEarned": "Done: +{{count}} pts.",
+    "worth": "+{{count}} pts",
+    "lateNoPoints": "Done after the due date, so no points.",
+    "limitNoPoints": "Done. The daily limit of {{limit}} pts is already full, so no points.",
+    "alreadyDone": "This task is already done.",
+    "activityName": "Task",
     "completeFailed": "Could not mark the task. Check your connection and try again.",
     "saveFailed": "Could not save the task. Check your connection and try again.",
     "delete": "Delete",
     "deleteTask": "Delete task",
     "deleteNamed": "Delete: {{text}}",
     "deleted": "Task deleted.",
-    "loadFailed": "Could not load the tasks. Check your connection.",
-    "pc": {
-      "title": "PC build",
-      "current": "Building now: {{name}}",
-      "complete": "PC complete — every component at 3/3.",
-      "noBuild": "Add your first task to start building.",
-      "pieces": "{{n}}/{{max}}",
-      "components": {
-        "case": "Case",
-        "motherboard": "Motherboard",
-        "gpu": "GPU",
-        "cpu": "CPU",
-        "psu": "Power supply",
-        "ram": "RAM"
-      }
-    }
+    "loadFailed": "Could not load the tasks. Check your connection."
   },
   "chores": {
     "month": "Month",
@@ -959,7 +983,7 @@
     "modules": "Modules",
     "modulesMeta": "On: {{on}} of {{all}}",
     "yourModules": "Your modules",
-    "modulesHint": "Turn parts of LifeXP on or off. Turning one off deletes nothing: the data comes back when you turn it on. Tasks, goals and Today are always there.",
+    "modulesHint": "Turn parts of LifeXP on or off. Turning one off deletes nothing: the data comes back when you turn it on. Today, Plan and Goals are always there.",
     "moduleToggled": "Module updated.",
     "moduleNames": {
       "chores": "Chores",
@@ -968,8 +992,7 @@
       "stats": "XP stats",
       "games": "Games",
       "aichat": "Ex-us",
-      "reader": "Reader",
-      "calendar": "Calendar"
+      "reader": "Reader"
     },
     "moduleDescriptions": {
       "chores": "Household and one-time chores for points, paid out to Money.",
@@ -978,8 +1001,7 @@
       "stats": "Points, level and streak on Today, logging activities, history, stats and badges.",
       "games": "Games in the app; playing time counts itself, no points.",
       "aichat": "An AI assistant that helps you log and plan.",
-      "reader": "PDF, EPUB, TXT and Markdown books, sentence by sentence. They stay on this device; no points.",
-      "calendar": "Events with categories and importance; month, week and day views, tasks in the calendar and in-app notifications. No points."
+      "reader": "PDF, EPUB, TXT and Markdown books, sentence by sentence. They stay on this device; no points."
     },
     "theme": "Theme",
     "family": "Style",
@@ -1190,7 +1212,11 @@
       "hourRemoved": "Removed {{hour}}.",
       "hourAlready": "This hour is already on the list.",
       "hoursMax": "You can choose at most 3 hours."
-    }
+    },
+    "style": "Rewards and style",
+    "styleMeta": "Your themes, card looks, animations and the layout of Today",
+    "ownTheme": "Your own theme",
+    "ownThemeOn": "Your own theme is on. A choice above turns it off."
   },
   "setup": {
     "title": "Getting started",
@@ -1391,10 +1417,10 @@
       "streak": "Streak of days with points and the streak freeze",
       "stats": "Points and activity time of the last 7 or 30 days",
       "what-now": "What now? Picks an idea for the time given, saves nothing",
-      "complete-task": "Mark a task done (PC build pieces only when on time)",
+      "complete-task": "Mark a task done (points only when on time)",
       "tasks": "Tasks: today and overdue by default, or today, overdue, all",
       "edit-task": "Change the text, due date or size of a task",
-      "delete-task": "Delete a task (the PC build stays as it is)",
+      "delete-task": "Delete a task (the points it earned stay)",
       "create-note": "A new note: the first word (or the quoted words) is the title, the rest is the content",
       "archive-note": "Move a note to the archive",
       "find-note": "Search the titles and contents of notes",
@@ -1655,7 +1681,7 @@
       "nothingToEdit": "Say what to change: the text, the due date or the size.\n{{syntax}}",
       "editOverdue": "The due date cannot be in the past, and this task is overdue. Give a new due date, e.g. due=tomorrow.",
       "edited": "Changed the task “{{text}}”: due {{date}}, size {{size}}.",
-      "deleteEffect": "The task “{{text}}” will leave the list. The PC build stays as it is.",
+      "deleteEffect": "The task “{{text}}” will leave the list. The points it earned stay.",
       "deleted": "Deleted the task “{{text}}”."
     },
     "note": {
@@ -1973,12 +1999,13 @@
     }
   },
   "calendar": {
-    "views": "Calendar views",
+    "views": "Plan views",
     "view": {
       "month": "Month",
       "week": "Week",
       "day": "Day",
-      "categories": "Categories"
+      "categories": "Categories",
+      "list": "List"
     },
     "loadFailed": "Couldn't load the calendar. Check your connection.",
     "saveFailed": "Couldn't save the calendar change. Try again.",
@@ -2127,7 +2154,7 @@
     "taskOverdue": "overdue ({{date}})",
     "taskDone": "Mark the task as done: {{title}}",
     "importantToday": "Important today",
-    "openCalendar": "Calendar",
+    "openCalendar": "Plan",
     "importantNone": "Nothing planned for today. Events and tasks due today will show up here.",
     "importantAllDone": "Everything for today is done.",
     "importantMore_one": "{{count}} more in the calendar",
@@ -2137,7 +2164,9 @@
     "importantSettled_one": "{{count}} done today",
     "importantSettled_few": "{{count}} done today",
     "importantSettled_many": "{{count}} done today",
-    "importantSettled_other": "{{count}} done today"
+    "importantSettled_other": "{{count}} done today",
+    "newTask": "Task",
+    "newEventShort": "Event"
   },
   "notifications": {
     "title": "Notifications",
@@ -2175,20 +2204,134 @@
     "slides": {
       "look": {
         "title": "A new look, the same data",
-        "body": "LifeXP has a new look and themes: LifeXP light and dark, iOS and Gold. Your account, points, money and history are the same as before."
+        "body": "LifeXP has a new look and themes: LifeXP light and dark, iOS and Gold. Your account, points, money and history are the same."
       },
       "modules": {
-        "title": "Calendar, Reader and games",
-        "body": "New modules: a Calendar with tasks and events, a book Reader and games, including Rush, Valley Wardens and Glimmer. Turn them on in Settings → Modules."
+        "title": "Plan, Reader and games",
+        "body": "Plan brings tasks and the calendar together. There is also a book Reader (turn it on in Settings → Modules) and games, including Rush, Valley Wardens and Glimmer."
       },
       "assistant": {
         "title": "Ex-us and notifications",
-        "body": "Ex-us carries out commands at once, even offline. The Calendar reminds you of events in the app, and you set push notifications and their hours in Settings → Notifications."
+        "body": "Ex-us carries out commands at once, even offline. Plan reminds you of events and tasks in the app, and you set push notifications and their hours in Settings → Notifications."
       },
       "layout": {
         "title": "Everything at hand",
         "body": "On a phone the main screens are on the bottom bar and the rest in the menu. When a new version is out, \"Refresh\" appears at the top. The previous version stays in the menu for a while."
       }
+    }
+  },
+  "achievementsView": {
+    "lead": "Every achievement unlocks something new.",
+    "choose": "Rewards and style",
+    "all": "Achievements earned",
+    "left": "To earn",
+    "earned": "Earned",
+    "days": "{{value}} of {{target}} days",
+    "unlocks": "Unlocks: {{what}}",
+    "unlocked": "Unlocked: {{what}}",
+    "rewards": {
+      "first_activity": "the “Dawn” points card",
+      "pts_1000": "the “Aurora” and “Sunset” points cards",
+      "pts_5000": "the “Galaxy” and “Carbon” points cards",
+      "first_purchase": "animations: confetti, coins, stars",
+      "streak_7": "the theme maker (1 theme)",
+      "streak_30": "5 themes, gradients and theme codes",
+      "daily_limit": "your own layout of Today",
+      "money_100": "a leather wallet",
+      "money_500": "a denim wallet",
+      "money_1000": "a steel wallet",
+      "money_2500": "an emerald wallet",
+      "money_5000": "a gold wallet",
+      "money_10000": "an obsidian wallet"
+    }
+  },
+  "style": {
+    "lead": "Choose from what your achievements unlocked.",
+    "seeAchievements": "See achievements",
+    "lockedBy": "For “{{name}}”",
+    "themes": "Your themes",
+    "slots": "{{count}} of {{max}}",
+    "themesLocked": "Make a theme from your own colours. The first unlocks after 7 days in a row, and after 30 days you have 5.",
+    "moreThemes": "“{{name}}” unlocks more themes, gradients and codes to swap.",
+    "newTheme": "New theme",
+    "editTheme": "Edit theme",
+    "edit": "Edit",
+    "editNamed": "Edit theme {{name}}",
+    "themeName": "Name",
+    "nameRequired": "Give the theme a name.",
+    "saveTheme": "Save and turn on",
+    "deleteTheme": "Delete theme",
+    "themeSaved": "The theme “{{name}}” is on.",
+    "themeDeleted": "Theme “{{name}}” deleted.",
+    "noSlot": "You can have at most {{count}} themes. Delete one to add a new one.",
+    "themesWhere": "Themes are kept in your account. Which one is on, you choose on each device.",
+    "themeOn": "Turn on",
+    "themeOff": "Turn off",
+    "accent": "Accent colour",
+    "background": "Background colour",
+    "second": "Second accent colour",
+    "gradient": "Gradient",
+    "corners": "Corners",
+    "cornerNames": {
+      "sharp": "Sharp",
+      "soft": "Soft",
+      "round": "Round"
+    },
+    "contrastNote": "The lightness of the colours adjusts itself, so text is always readable.",
+    "previewTitle": "Theme preview",
+    "previewText": "Cards and text will look like this.",
+    "previewButton": "Button",
+    "previewLink": "Link",
+    "share": "Copy code",
+    "shareNamed": "Copy the code of theme {{name}}",
+    "codeCopied": "Theme code copied.",
+    "code": "A theme code from someone",
+    "codeWrong": "This is not a LifeXP theme code.",
+    "addCode": "Add from code",
+    "hero": "Points card",
+    "heroNames": {
+      "night": "Night",
+      "dawn": "Dawn",
+      "aurora": "Aurora",
+      "sunset": "Sunset",
+      "galaxy": "Galaxy",
+      "carbon": "Carbon"
+    },
+    "wallet": "Wallet",
+    "walletNames": {
+      "classic": "Classic",
+      "leather": "Leather",
+      "denim": "Denim",
+      "steel": "Steel",
+      "emerald": "Emerald",
+      "gold": "Gold",
+      "obsidian": "Obsidian"
+    },
+    "celebration": "Success animation",
+    "celebrationNames": {
+      "sparks": "Sparks",
+      "confetti": "Confetti",
+      "coins": "Coins",
+      "stars": "Stars",
+      "none": "No animation"
+    },
+    "today": "Layout of Today",
+    "todayLocked": "Change the order of the cards on Today and hide the ones you do not use.",
+    "todayReset": "Back to default",
+    "up": "Up",
+    "down": "Down",
+    "moveUp": "Up: {{name}}",
+    "moveDown": "Down: {{name}}",
+    "cards": {
+      "points": "Points and level",
+      "exus": "Ex-us field",
+      "plan": "Important today",
+      "day": "The day and streak",
+      "chores": "Chores",
+      "goals": "Goals",
+      "wallet": "Wallet",
+      "shortcuts": "Shortcuts",
+      "recent": "Latest activities"
     }
   }
 }

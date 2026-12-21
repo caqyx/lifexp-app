@@ -1,8 +1,8 @@
 // Adding or editing a task in a sheet (PLAN.md 7.6: forms always in a Sheet): what,
-// by when, how big. A new task says up front what missing the date costs (v1 asks
-// for a confirmation in a dialog; here the warning sits next to the button).
+// by when, how big. A new task says up front that points are for one
+// done in time.
 import { useState } from 'preact/hooks';
-import { TASK_SIZES, TASK_TEXT_MAX, type Task, type TaskDraft, type TaskProblem, type TaskSize } from '@/domain/tasks';
+import { SIZE_POINTS, TASK_SIZES, TASK_TEXT_MAX, type Task, type TaskDraft, type TaskProblem, type TaskSize } from '@/domain/tasks';
 import { locale, t } from '@/i18n';
 import { formatLongDate } from '@/lib/dates';
 import { Button } from '@/ui/components/Button';
@@ -29,16 +29,18 @@ interface TaskSheetProps {
   /** null = a new task. */
   task: Task | null;
   today: string;
+  /** A new task's due day to start from (the day chosen in the calendar). */
+  due?: string;
   onClose: () => void;
   /** Returns a problem to show, or null when saved. */
   onSave: (draft: TaskDraft) => TaskProblem | null;
   onDelete?: (task: Task) => void;
 }
 
-export function TaskSheet({ open, task, today, onClose, onSave, onDelete }: TaskSheetProps) {
+export function TaskSheet({ open, task, today, due = '', onClose, onSave, onDelete }: TaskSheetProps) {
   const [draft, setDraft] = useState<TaskDraft>(() => ({
     text: task?.text ?? '',
-    dueDate: task?.dueDate ?? '',
+    dueDate: task?.dueDate ?? due,
     size: task?.size ?? 'S',
   }));
   const [problem, setProblem] = useState<TaskProblem | null>(null);
@@ -56,7 +58,7 @@ export function TaskSheet({ open, task, today, onClose, onSave, onDelete }: Task
       footer={
         <div class="tasks-sheet__footer">
           {!task && draft.dueDate && draft.dueDate >= today && (
-            <p class="tasks-sheet__warning">{t('tasks.addWarning', { date: dueLabel(draft.dueDate) })}</p>
+            <p class="tasks-sheet__warning">{t('tasks.addNote', { count: SIZE_POINTS[draft.size], date: dueLabel(draft.dueDate) })}</p>
           )}
           <Button type="submit" form={FORM_ID} variant="primary" size="lg" block>
             {t(task ? 'tasks.save' : 'tasks.add')}
@@ -98,7 +100,7 @@ export function TaskSheet({ open, task, today, onClose, onSave, onDelete }: Task
         <SegmentedControl<TaskSize>
           label={t('tasks.size')}
           value={draft.size}
-          options={TASK_SIZES.map((size) => ({ value: size, label: t(`tasks.sizes.${size}`) }))}
+          options={TASK_SIZES.map((size) => ({ value: size, label: t('tasks.sizePoints', { size, points: SIZE_POINTS[size] }) }))}
           onChange={(size) => set({ size })}
         />
       </form>

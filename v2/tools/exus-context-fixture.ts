@@ -5,6 +5,7 @@
 //
 // Regenerate:   npm run gen:exus-schema --prefix v2   (writes this and schema.gen.json)
 // Stale check:  tools/exus-schema.test.ts
+import { REWARDS_DEFAULT } from '../src/domain/rewards';
 import type { ChoreDef, ChoreEntry } from '@/domain/chores';
 import { buildContext } from '@/domain/exus/context';
 import type { ActivityDef } from '@/domain/activity';
@@ -37,7 +38,6 @@ const profile: Profile = {
   rateGeneral: { zloty: null, points: null },
   rateChores: { zloty: null, points: null },
   streakFreezeLastUsed: null,
-  pcBuild: null,
   goals: [
     { id: 'goal-id-1', name: 'Rower', type: 'money', target: 150000, saved: 12000, celebrated: false },
     { id: 'goal-id-2', name: 'Nowa gra', type: 'points', target: 2000, saved: 0, celebrated: false },
@@ -45,6 +45,7 @@ const profile: Profile = {
   moneyIncomeAllTime: 50000,
   choresCard: { mode: 'random', ids: [] },
   achievements: [],
+  rewards: REWARDS_DEFAULT,
   lastBugReportAt: null,
   notifHours: [],
   dayKeyMode: 'utc',

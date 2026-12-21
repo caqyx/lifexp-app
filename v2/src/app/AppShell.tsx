@@ -80,7 +80,6 @@ export function AppShell({ title, activeId, path, account, modules, onSignOut, c
   }, []);
   // Ctrl/Cmd+K: Ex-us from anywhere, with the field focused (PLAN.md 6.10). Not while a layer is open.
   const exusOn = isModuleOn('aichat', modules);
-  const remindersOn = isModuleOn('calendar', modules);
   const uid = currentAccount.value?.user.uid ?? null;
   const pathRef = useRef(path);
   pathRef.current = path;
@@ -277,8 +276,8 @@ export function AppShell({ title, activeId, path, account, modules, onSignOut, c
         <header ref={topbarRef} class="topbar ui-glass">
           <h1 class="topbar__title">{title}</h1>
           <SyncNote offline={offline} />
-          {/* In-app reminders come with the calendar (c-3): its entries and the tasks' due dates. */}
-          {remindersOn && uid && <NotificationBell uid={uid} navigate={navigate} />}
+          {/* In-app reminders (c-3): the calendar's entries and the tasks' due dates. */}
+          {uid && <NotificationBell uid={uid} navigate={navigate} />}
         </header>
         {offline && (
           <p class="shell__offline" role="status">
@@ -317,7 +316,7 @@ export function AppShell({ title, activeId, path, account, modules, onSignOut, c
       {drawerMode && !open && standalone && <div class="shell__edge" aria-hidden="true" {...gestureHandlers} />}
       <ToastHost />
       <BannerHost />
-      {remindersOn && uid && <Reminders uid={uid} navigate={navigate} />}
+      {uid && <Reminders uid={uid} navigate={navigate} />}
     </div>
   );
 }

@@ -3,7 +3,8 @@
 // day needs. First what to do: points with the level, the Ex-us field, today's tasks
 // (with the calendar's entries when it is on), the day's points with the streak and
 // logging an activity, the chores. Then the overview: goals, balance, the modules
-// Today does not show, the latest activities. Two columns once the screen is wide.
+// Today does not show, the latest activities. Two columns once the screen is wide. The
+// order can be changed and cards hidden once an achievement unlocks it (domain/rewards).
 import {
   BookOpen,
   Check,
@@ -13,9 +14,9 @@ import {
   type LucideIcon,
   NotebookPen,
   Target,
-  Wallet,
   Zap,
 } from 'lucide-preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   GENERATED_TYPE,
@@ -33,11 +34,13 @@ import { newAchievements } from '@/domain/achievements';
 import { goalProgress } from '@/domain/goals';
 import type { Profile } from '@/domain/profile';
 import { DAILY_LIMIT_DEFAULT, dailyProgress, generalRate, levelOf, levelTitleIndex, pointsToGrosze, XP_PER_LEVEL } from '@/domain/points';
+import { rewardsInForce, todayColumns, type HeroStyle, type TodayCard } from '@/domain/rewards';
 import { streakOf } from '@/domain/streak';
+import { achievementName, celebrateSuccess } from '@/features/shared/achievements';
 import { ActivityRow, formatDuration } from '@/features/shared/activity';
 import { goalAmount, useCelebration } from '@/features/shared/goals';
 import { locale, t } from '@/i18n';
-import type { RouteProps } from '@/lib/route-match';
+import type { Navigate, RouteProps } from '@/lib/route-match';
 import { dayKey, formatLongDate, formatWeekdayShort, localDayKey, weekOf } from '@/lib/dates';
 import { formatInteger } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
@@ -57,15 +60,17 @@ import { ChoresCard } from './ChoresCard';
 import { ChoresCardSheet } from './ChoresCardSheet';
 import { ExusField } from './ExusField';
 import { ImportantTodayCard } from './ImportantTodayCard';
+import { WalletCard } from './WalletCard';
 import './today.css';
+import '@/features/shared/hero.css';
 
-function PointsHero({ profile }: { profile: Profile }) {
+function PointsHero({ profile, look }: { profile: Profile; look: HeroStyle }) {
   const total = profile.points.total;
   const rate = generalRate(profile.rateGeneral.zloty, profile.rateGeneral.points);
   const { level, intoLevel } = levelOf(profile.points.earnedAllTime);
   const title = t(`today.levelTitle.${levelTitleIndex(level)}` as 'today.levelTitle.1');
   return (
-    <section class="today-hero" aria-label={t('today.points')}>
+    <section class={`today-hero today-hero--${look}`} aria-label={t('today.points')}>
       <div class="today-hero__top">
         <div class="today-hero__text">
           <p class="today-hero__label">{t('today.points')}</p>
@@ -98,6 +103,9 @@ function PointsHero({ profile }: { profile: Profile }) {
   );
 }
 
+/** How long a new achievement waits, so it follows what was just done. */
+const BADGE_AFTER_MS = 700;
+
 /** G3 on Today's data (domain/streak). */
 const streakFor = (profile: Profile, days: ReadonlyMap<string, DayLog>, todayKey: string) =>
   streakOf(profile.streakFreezeLastUsed, days, todayKey);
@@ -107,6 +115,7 @@ interface RecordProgressProps {
   profile: Profile;
   days: ReadonlyMap<string, DayLog>;
   todayKey: string;
+  navigate: Navigate;
 }
 
 /**
@@ -114,7 +123,7 @@ interface RecordProgressProps {
  * the services, after the screen showed them (v1 writes them while rendering).
  * Renders nothing.
  */
-function RecordProgress({ uid, profile, days, todayKey }: RecordProgressProps) {
+function RecordProgress({ uid, profile, days, todayKey, navigate }: RecordProgressProps) {
   const { streak } = streakFor(profile, days, todayKey);
   useEffect(() => {
     if (streak.newFreeze) recordFreeze(uid, todayKey).catch(() => {});
@@ -126,7 +135,6 @@ function RecordProgress({ uid, profile, days, todayKey }: RecordProgressProps) {
     spentAllTime: profile.points.spentAllTime,
     streak: streak.days,
     pointsToday: todayLog?.pointsEarned ?? 0,
-    gamingMinutesToday: todayLog?.gamingMinutes ?? 0,
     dailyLimit: profile.dailyLimit || DAILY_LIMIT_DEFAULT,
     moneyIncomeAllTime: profile.moneyIncomeAllTime,
   };
@@ -138,10 +146,17 @@ function RecordProgress({ uid, profile, days, todayKey }: RecordProgressProps) {
     awardAchievements(uid, profile.achievements, input)
       .then((added) => {
         if (added.length === 0) return;
-        const list = added
-          .map((a) => `${a.emoji} ${t(`achievements.${a.id}.name` as 'achievements.first_activity.name')}`)
-          .join(', ');
-        showToast({ message: t('today.newBadge', { list }), tone: 'positive' });
+        // After the answer to the tap that earned it ("+20 pkt"), which waits for the same write.
+        setTimeout(() => {
+          showToast({
+            message: t('today.newBadge', { list: added.map((a) => achievementName(a.id)).join(', ') }),
+            tone: 'positive',
+            durationMs: 5000,
+            notice: true,
+            action: { label: t('today.newBadgeSee'), onAction: () => navigate('/stats/achievements') },
+          });
+          celebrateSuccess();
+        }, BADGE_AFTER_MS);
       })
       .catch(() => {});
   }, [uid, due]);
@@ -308,7 +323,7 @@ interface Shortcut {
 }
 
 /**
- * The modules Today has no card of its own for. Money (the balance card), Ex-us (the
+ * The modules Today has no card of its own for. Money (the wallet), Ex-us (the
  * field) and the calendar (the link on today's card) are not repeated here.
  */
 const SHORTCUTS: readonly Shortcut[] = [
@@ -360,20 +375,6 @@ function RecentActivities({ recent, names }: { recent: readonly Activity[]; name
         )}
       </Card>
     </Section>
-  );
-}
-
-function Balance({ grosze }: { grosze: number }) {
-  return (
-    <a class="today-balance" href="#/money">
-      <IconTile>
-        <Wallet />
-      </IconTile>
-      <span class="today-balance__label">{t('today.balance')}</span>
-      <span class="today-balance__value numeric" data-testid="balance">
-        {formatMoney(grosze, locale())}
-      </span>
-    </a>
   );
 }
 
@@ -483,6 +484,7 @@ export default function TodayPage({ path, navigate }: RouteProps) {
       if (!result.ok) return result.problem;
       closeSheet();
       const level = levelOf(profile.points.earnedAllTime + result.points).level;
+      if (level > before) celebrateSuccess();
       const name = draft.generated?.name ?? defs.find((d) => d.id === draft.type)?.name ?? '';
       notify(
         level > before
@@ -501,6 +503,62 @@ export default function TodayPage({ path, navigate }: RouteProps) {
     }
     return null;
   };
+
+  const rewards = rewardsInForce(profile.rewards, profile.achievements);
+  const loading = (
+    <Card>
+      <Skeleton lines={4} />
+    </Card>
+  );
+  // Points, level, streak and the day's limit are what "Statystyki XP" counts: with it
+  // off nothing earns points, so Today does not show them.
+  const present = (card: TodayCard): boolean => {
+    switch (card) {
+      case 'points':
+      case 'day':
+      case 'recent':
+        return statsOn;
+      case 'exus':
+        return isModuleOn('aichat', profile);
+      case 'chores':
+        return isModuleOn('chores', profile);
+      case 'wallet':
+        return isModuleOn('money', profile) && typeof sources.balance === 'number';
+      default:
+        return true;
+    }
+  };
+  /** Each card; their order and columns come from the layout (domain/rewards todayColumns). */
+  const CARDS: Record<TodayCard, () => ComponentChildren> = {
+    points: () => <PointsHero profile={profile} look={rewards.hero} />,
+    exus: () => <ExusField navigate={navigate} />,
+    plan: () => <ImportantTodayCard uid={uid} today={choresToday} navigate={navigate} />,
+    day: () =>
+      sources.days ? (
+        <DayCard profile={profile} days={sources.days} todayKey={todayKey} onLog={() => openSheet()} onWhatNow={() => openSheet(true)} />
+      ) : (
+        loading
+      ),
+    chores: () =>
+      sources.choreDefs && sources.choreEntries ? (
+        <ChoresCard
+          uid={uid}
+          profile={profile}
+          defs={sources.choreDefs}
+          entries={sources.choreEntries}
+          today={choresToday}
+          onLog={logChoreToday}
+          onEdit={() => setCardEditor((s) => ({ open: true, key: s.key + 1 }))}
+        />
+      ) : (
+        loading
+      ),
+    goals: () => <GoalsCard uid={uid} profile={profile} />,
+    wallet: () => <WalletCard grosze={sources.balance ?? 0} txs={sources.monthTxs} today={choresToday} look={rewards.wallet} />,
+    shortcuts: () => <Shortcuts profile={profile} />,
+    recent: () => (sources.recent && sources.activityNames ? <RecentActivities recent={sources.recent} names={sources.activityNames} /> : loading),
+  };
+  const columns = todayColumns(rewards.today, present);
 
   return (
     <Page>
@@ -526,80 +584,11 @@ export default function TodayPage({ path, navigate }: RouteProps) {
           </Card>
         )}
 
+        {sources.days && <RecordProgress uid={uid} profile={profile} days={sources.days} todayKey={todayKey} navigate={navigate} />}
         <div class="today-columns">
-          {/* What to do today. */}
-          <Stack>
-            {/* Points, level, streak and the day's limit are what "Statystyki XP" counts:
-                with it off nothing earns points, so Today does not show them. */}
-            {statsOn && <PointsHero profile={profile} />}
-            {/* Owner's decision (2026-10-25): the Ex-us field sits right under the points card,
-                or in its place when "Statystyki XP" is off. */}
-            {isModuleOn('aichat', profile) && <ExusField navigate={navigate} />}
-            {/* Today's tasks and overdue ones, always (PLAN.md 7.6); with the calendar on,
-                its "Ważne dzisiaj" with the day's entries among them. */}
-            <ImportantTodayCard
-              uid={uid}
-              today={choresToday}
-              navigate={navigate}
-              withCalendar={isModuleOn('calendar', profile)}
-            />
-
-            {sources.days ? (
-              <>
-                <RecordProgress uid={uid} profile={profile} days={sources.days} todayKey={todayKey} />
-                {statsOn && (
-                  <DayCard
-                    profile={profile}
-                    days={sources.days}
-                    todayKey={todayKey}
-                    onLog={() => openSheet()}
-                    onWhatNow={() => openSheet(true)}
-                  />
-                )}
-              </>
-            ) : (
-              statsOn && (
-                <Card>
-                  <Skeleton lines={4} />
-                </Card>
-              )
-            )}
-
-            {isModuleOn('chores', profile) &&
-              (sources.choreDefs && sources.choreEntries ? (
-                <ChoresCard
-                  uid={uid}
-                  profile={profile}
-                  defs={sources.choreDefs}
-                  entries={sources.choreEntries}
-                  today={choresToday}
-                  onLog={logChoreToday}
-                  onEdit={() => setCardEditor((s) => ({ open: true, key: s.key + 1 }))}
-                />
-              ) : (
-                <Card>
-                  <Skeleton />
-                </Card>
-              ))}
-          </Stack>
-
-          {/* The overview: where things stand. */}
-          <Stack>
-            <GoalsCard uid={uid} profile={profile} />
-
-            {isModuleOn('money', profile) && typeof sources.balance === 'number' && <Balance grosze={sources.balance} />}
-
-            <Shortcuts profile={profile} />
-
-            {statsOn &&
-              (sources.recent && sources.activityNames ? (
-                <RecentActivities recent={sources.recent} names={sources.activityNames} />
-              ) : (
-                <Card>
-                  <Skeleton />
-                </Card>
-              ))}
-          </Stack>
+          {columns.map((cards, i) => (
+            <Stack key={i}>{cards.map((card) => <Fragment key={card}>{CARDS[card]()}</Fragment>)}</Stack>
+          ))}
         </div>
       </Stack>
 

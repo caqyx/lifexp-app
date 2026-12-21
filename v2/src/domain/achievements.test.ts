@@ -6,7 +6,6 @@ const none: AchievementInput = {
   spentAllTime: 0,
   streak: 0,
   pointsToday: 0,
-  gamingMinutesToday: 0,
   dailyLimit: 150,
   moneyIncomeAllTime: null,
 };
@@ -24,7 +23,6 @@ describe('G4 achievements', () => {
     ['first_purchase', { spentAllTime: 1 }],
     ['streak_7', { streak: 7 }],
     ['streak_30', { streak: 30 }],
-    ['gaming_hour', { gamingMinutesToday: 60 }],
     ['daily_limit', { pointsToday: 150 }],
     ['money_100', { moneyIncomeAllTime: 10000 }],
     ['money_10000', { moneyIncomeAllTime: 1000000 }],
@@ -42,7 +40,9 @@ describe('G4 achievements', () => {
     expect(ids(['first_activity'], { earnedAllTime: 5000, streak: 7 })).toEqual(['pts_1000', 'pts_5000', 'streak_7']);
   });
 
-  test('14 badges with v1 ids', () => {
-    expect(ACHIEVEMENTS).toHaveLength(14);
+  test('13 badges with v1 ids; the gaming one is gone, and an account that has it is fine', () => {
+    expect(ACHIEVEMENTS).toHaveLength(13);
+    expect(ACHIEVEMENTS.map((a) => a.id)).not.toContain('gaming_hour');
+    expect(ids(['gaming_hour'], { earnedAllTime: 1 })).toEqual(['first_activity']);
   });
 });

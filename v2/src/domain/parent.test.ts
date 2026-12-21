@@ -203,9 +203,9 @@ describe('parentSummary: purchases and activities', () => {
     ];
     const s = parentSummary(input({ activities: list }), NOW);
     expect(s.topThisWeek).toEqual([
-      { type: 'sport', name: 'sport', count: 2, points: 12 },
-      { type: 'learning', name: 'Nauka', count: 1, points: 10 },
-      { type: 'reading', name: 'reading', count: 1, points: 10 },
+      { type: 'sport', typeName: null, name: 'sport', count: 2, points: 12 },
+      { type: 'learning', typeName: null, name: 'Nauka', count: 1, points: 10 },
+      { type: 'reading', typeName: null, name: 'reading', count: 1, points: 10 },
     ]);
   });
 });

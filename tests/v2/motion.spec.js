@@ -187,14 +187,14 @@ test('a screen’s cards arrive one after another, rising with transform and opa
 });
 
 test('a removed row fades out where it was while the row below glides up', async ({ page, account }) => {
-  await seedTask(account.uid, 'Pierwsze', 1);
-  const second = await seedTask(account.uid, 'Drugie', 0);
+  await seedTask(account.uid, 'Pierwsze', 3);
+  const second = await seedTask(account.uid, 'Drugie', 2);
   await recordAnimations(page);
   await openSignedIn(page, account, '#/tasks');
   const rows = page.locator('.tasks-list > .tasks-row:not(.ui-motion-ghost)');
   await expect(rows).toHaveCount(2);
   await screenSettled(page);
-  // Today's task is listed first; removing it moves "Pierwsze" up into its place.
+  // The sooner task is listed first; removing it moves "Pierwsze" up into its place.
   await expect(rows.first()).toContainText('Drugie');
   const before = (await animated(page)).length;
   await second.delete();
@@ -319,7 +319,7 @@ test.describe('with reduced motion, nothing new moves either', () => {
     expect(await still(page.getByTestId('money-balance').locator('.ui-roll__value'))).toBe(true);
 
     await page.locator('.tabbar').getByRole('button', { name: 'Menu' }).click();
-    await page.locator('#app-nav').getByRole('link', { name: 'Zadania' }).click();
+    await page.locator('#app-nav').getByRole('link', { name: 'Plan' }).click();
     await expect(page.locator('.tasks-row')).toHaveCount(1);
     await task.delete();
     await expect(page.locator('.tasks-row')).toHaveCount(0);

@@ -49,7 +49,7 @@ async function seed(uid) {
   const user = db.doc(`users/${uid}`);
   await user.set(
     {
-      optInModules: ['calendar', 'reader'],
+      optInModules: ['reader'],
       goals: [{ id: 'g1', name: 'Rower', type: 'money', amount: 150, celebrated: false, saved: 20 }],
     },
     { merge: true },

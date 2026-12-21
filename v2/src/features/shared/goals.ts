@@ -8,6 +8,7 @@ import { formatInteger } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
 import { celebrateReached } from '@/services/goals';
 import { showToast } from '@/ui/toast';
+import { celebrateSuccess } from './achievements';
 
 /** A goal's amount as text: złoty for money, points for points. */
 export function goalAmount(type: GoalType, value: number, lang: string): string {
@@ -22,6 +23,7 @@ export function useCelebration(uid: string | undefined, goals: readonly Goal[], 
     if (!uid || !due) return;
     celebrateReached(uid, goals, pointsTotal)
       .then((marked) => {
+        if (marked.length > 0) celebrateSuccess();
         for (const goal of marked) showToast({ message: t('goals.celebrated', { name: goal.name }), tone: 'positive' });
       })
       .catch(() => undefined);

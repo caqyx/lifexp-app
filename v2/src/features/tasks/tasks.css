@@ -1,4 +1,4 @@
-/* Tasks and the PC build (stage 3a). */
+/* The list of tasks (stage 3a). */
 
 .tasks-error {
   padding: var(--space-3) var(--space-4);
@@ -166,6 +166,12 @@
   font-weight: var(--font-weight-bold);
 }
 
+.tasks-points {
+  margin-left: auto;
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-semibold);
+}
+
 /* ── Sheet ── */
 
 .tasks-sheet__footer {
@@ -178,84 +184,4 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   text-align: center;
-}
-
-/* ── PC build ── */
-
-.tasks-card__title {
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-}
-
-.tasks-card__note {
-  margin-top: var(--space-1);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.tasks-pc {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tasks-pc__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 3em;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 32px;
-}
-
-.tasks-pc__name {
-  overflow: hidden;
-  font-weight: var(--font-weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tasks-pc__row--locked {
-  opacity: 0.5;
-}
-
-.tasks-pc__row--current .tasks-pc__name {
-  color: var(--color-accent-text);
-}
-
-.tasks-pc__pips {
-  display: flex;
-  gap: 4px;
-}
-
-.tasks-pc__pip {
-  position: relative;
-  width: 28px;
-  height: 8px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: var(--color-surface-raised);
-}
-
-/* A new piece slides in from the left instead of the pip changing colour at once. */
-.tasks-pc__pip::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform var(--duration-slow) var(--ease-out);
-}
-
-.tasks-pc__pip--filled::after {
-  transform: scaleX(1);
-}
-
-.tasks-pc__count {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  text-align: right;
 }

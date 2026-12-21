@@ -36,7 +36,7 @@
     },
     {
       "id": "complete-task",
-      "description": "Oznacz zadanie jako zrobione (kawałki budowy PC tylko w terminie)",
+      "description": "Oznacz zadanie jako zrobione (punkty tylko w terminie)",
       "risk": "write",
       "slots": [
         {
@@ -104,7 +104,7 @@
     },
     {
       "id": "delete-task",
-      "description": "Usuń zadanie (budowa PC zostaje bez zmian)",
+      "description": "Usuń zadanie (zdobyte punkty zostają)",
       "risk": "destructive",
       "slots": [
         {

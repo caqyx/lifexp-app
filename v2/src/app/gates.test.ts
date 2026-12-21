@@ -1,3 +1,4 @@
+import { REWARDS_DEFAULT } from '@/domain/rewards';
 import { describe, expect, test } from 'vitest';
 import type { Profile, SessionUser } from '@/domain/profile';
 import type { ProfileState } from '@/stores/session';
@@ -25,11 +26,11 @@ const ready: Profile = {
   rateGeneral: { zloty: null, points: null },
   rateChores: { zloty: null, points: null },
   streakFreezeLastUsed: null,
-  pcBuild: null,
   goals: [],
   moneyIncomeAllTime: null,
   choresCard: { mode: 'random', ids: [] },
   achievements: [],
+  rewards: REWARDS_DEFAULT,
   lastBugReportAt: null,
   notifHours: [],
   dayKeyMode: 'utc',

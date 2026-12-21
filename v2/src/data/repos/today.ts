@@ -1,11 +1,13 @@
 // Live reads for the Today screen (docs/v2/PLAN.md 9, stage 2a). One listener per
 // source; each returns its unsubscribe. Nothing here writes.
-import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, doc, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import type { Activity, DayLog } from '@/domain/activity';
 import type { ChoreDef, ChoreEntry } from '@/domain/chores';
+import type { MoneyTx } from '@/domain/money';
 import { groszeFromZloty } from '@/lib/money';
 import { activityDefName, activityFromData, dayLogFromData } from '../converters/activity';
 import { choreDefFromData, choreEntryFromData } from '../converters/chores';
+import { moneyTxFromData } from '../converters/money';
 import { numberOr } from '../converters/fields';
 import { db } from '../firebase';
 
@@ -56,6 +58,24 @@ export function watchMoneyBalance(uid: string, onChange: (grosze: number | null)
   return onSnapshot(
     doc(db, 'users', uid, 'money', 'balance'),
     (snap) => onChange(snap.exists() ? groszeFromZloty(numberOr(snap.data().current)) : null),
+    onError,
+  );
+}
+
+/** The transactions dated `from` or later (the wallet on Today shows the month). */
+export function watchMoneySince(uid: string, from: string, onChange: (txs: MoneyTx[]) => void, onError: OnError) {
+  return onSnapshot(
+    query(collection(db, 'users', uid, 'moneyTransactions'), where('date', '>=', from)),
+    (snap) => onChange(snap.docs.map((d) => moneyTxFromData(d.id, d.data()))),
+    onError,
+  );
+}
+
+/** The activities since `from`, newest first (the statistics' longest period). */
+export function watchActivitiesSince(uid: string, from: Date, onChange: (activities: Activity[]) => void, onError: OnError) {
+  return onSnapshot(
+    query(collection(db, 'users', uid, 'activities'), where('timestamp', '>=', from), orderBy('timestamp', 'desc')),
+    (snap) => onChange(snap.docs.flatMap((d) => activityFromData(d.id, d.data()) ?? [])),
     onError,
   );
 }

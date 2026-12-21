@@ -1,3 +1,4 @@
+import { REWARDS_DEFAULT } from '@/domain/rewards';
 import { describe, expect, it } from 'vitest';
 import type { ChoreDef, ChoreEntry } from '@/domain/chores';
 import type { ActivityDef } from '@/domain/activity';
@@ -56,11 +57,11 @@ const profile = (over: Partial<Profile> = {}): Profile => ({
   rateGeneral: { zloty: null, points: null },
   rateChores: { zloty: 1, points: 10 },
   streakFreezeLastUsed: null,
-  pcBuild: null,
   goals: [goal(1, { type: 'money', target: 150000, saved: 12050, name: 'Rower' }), goal(2)],
   moneyIncomeAllTime: null,
   choresCard: { mode: 'random', ids: [] },
   achievements: [],
+  rewards: REWARDS_DEFAULT,
   lastBugReportAt: null,
   notifHours: [],
   dayKeyMode: 'utc',

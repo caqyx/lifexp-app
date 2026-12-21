@@ -119,14 +119,14 @@ export const HANDLERS: Record<CommandId, CommandHandler> = {
   },
 
   'create-task': {
-    run: async (args, { uid, profile, today }) => {
+    run: async (args, { uid, today }) => {
       // A command typed before the list arrived waits for it instead of asking to try again.
       const list = await loadedTasks().catch(() => null);
       if (!list) return { reply: t('exus.tasksFailed') };
       const text = String(args.text);
       const dueDate = String(args.due);
       const size = (args.size as TaskSize | undefined) ?? 'M';
-      const result = createTask(uid, { text, dueDate, size }, list, profile.pcBuild !== null, today);
+      const result = createTask(uid, { text, dueDate, size }, list, today);
       if (!result.ok) {
         return { reply: result.problem === 'limit' ? t('tasks.maxTasks', { max: TASKS_MAX }) : t(`exus.taskProblem.${result.problem}`, { max: TASK_TEXT_MAX }) };
       }

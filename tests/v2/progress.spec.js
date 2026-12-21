@@ -53,23 +53,29 @@ test('G3.8: as v1, a gap with nothing active behind it still spends the freeze',
 test('G4: new badges are recorded once, announced, and shown in Statistics', async ({ page }) => {
   const account = await createUser({ tag: 'badges', profile: { points: { total: 1200, earnedAllTime: 1200, spentAllTime: 0 } } });
   await openSignedIn(page, account, '#/today');
-  await expect(page.getByText('Nowa odznaka: ✨ Pierwsza iskra, 💰 Tysiąc punktów!')).toBeVisible();
+  await expect(page.getByText('Nowe osiągnięcie: Pierwsza iskra, Tysiąc punktów!')).toBeVisible();
   await expect.poll(async () => (await profileOf(account.uid)).achievements).toEqual(['first_activity', 'pts_1000']);
 
-  await page.goto(page.url().replace('#/today', '#/stats'));
-  await expect(page.getByTestId('badges-count')).toHaveText('2 z 14');
-  const badges = page.getByRole('list', { name: 'Osiągnięcia' }).getByRole('listitem');
-  await expect(badges).toHaveCount(14);
-  await expect(badges.nth(0)).toContainText('Pierwsza iskra');
-  await expect(badges.nth(0)).toContainText('zdobyte');
-  await expect(badges.nth(2)).toContainText('Pięć tysięcy');
-  await expect(badges.nth(2)).toContainText('jeszcze nie');
+  await page.goto(page.url().replace('#/today', '#/stats/achievements'));
+  await expect(page.getByTestId('badges-count')).toHaveText('2 z 13');
+  const earned = page.getByRole('list', { name: 'Zdobyte' }).getByRole('listitem');
+  await expect(earned).toHaveCount(2);
+  await expect(earned.nth(0)).toContainText('Pierwsza iskra');
+  await expect(earned.nth(1)).toContainText('Odblokowane: karty punktów „Zorza” i „Zachód”');
+  const left = page.getByRole('list', { name: 'Do zdobycia' }).getByRole('listitem');
+  await expect(left).toHaveCount(11);
+  await expect(left.filter({ hasText: 'Pięć tysięcy' }).first()).toContainText('1200 / 5000 pkt');
+  await expect(page.getByText('Maraton gracza')).toHaveCount(0);
+  // Drawn marks, no emoji.
+  await expect(page.locator('.badge-mark svg')).toHaveCount(13);
+  expect(await page.locator('.shell__main').innerText()).not.toMatch(/\p{Extended_Pictographic}/u);
 
   // Nothing new on the next visit.
-  await page.goto(page.url().replace('#/stats', '#/today'));
+  await page.goto(page.url().replace('#/stats/achievements', '#/today'));
+  await page.reload();
   await expect(page.getByTestId('streak')).toBeVisible();
   await page.waitForTimeout(500);
-  await expect(page.getByText(/Nowa odznaka/)).toHaveCount(0);
+  await expect(page.getByText(/Nowe osiągnięcie/)).toHaveCount(0);
   expect((await profileOf(account.uid)).achievements).toEqual(['first_activity', 'pts_1000']);
 });
 

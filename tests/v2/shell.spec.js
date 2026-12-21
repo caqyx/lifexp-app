@@ -92,12 +92,12 @@ test.describe('phone: drawer', () => {
     await openApp(page, account);
     await menuButton(page).click();
     await waitForDrawer(page, 'open');
-    // In the menu: Today has a "Zadania" link of its own (its tasks card).
-    await drawer(page).getByRole('link', { name: 'Zadania' }).click();
+    // In the menu: Today has a "Plan" link of its own (its tasks card).
+    await drawer(page).getByRole('link', { name: 'Plan' }).click();
     await waitForDrawer(page, 'closed');
     await expect(page).toHaveURL(/#\/tasks$/);
-    await expect(page.locator('.topbar__title')).toHaveText('Zadania');
-    await expect(page).toHaveTitle('Zadania · LifeXP');
+    await expect(page.locator('.topbar__title')).toHaveText('Plan');
+    await expect(page).toHaveTitle('Plan · LifeXP');
 
     await page.goBack();
     await expect(page).toHaveURL(/#\/today$/);
@@ -197,14 +197,14 @@ test.describe('phone: drawer', () => {
     await waitForDrawer(page, 'open');
     const sections = drawer(page).locator('.nav__section');
     await expect(sections.getByRole('heading', { level: 2 })).toHaveText([
-      'Plan',
+      'Planowanie',
       'Finanse',
       'Pisanie i czytanie',
       'Rozrywka',
       'Konto i aplikacja',
     ]);
     const links = (name) => drawer(page).getByRole('list', { name }).getByRole('link');
-    await expect(links('Plan')).toHaveText(['Dziś', 'Zadania', 'Cele']);
+    await expect(links('Planowanie')).toHaveText(['Dziś', 'Plan', 'Cele']);
     await expect(links('Finanse')).toHaveText(['Obowiązki', 'Pieniądze']);
     await expect(links('Pisanie i czytanie')).toHaveText(['Notatki']);
     await expect(links('Rozrywka')).toHaveText(['Gry']);
@@ -321,7 +321,7 @@ test.describe('desktop: sidebar', () => {
     await expect(drawer(page).getByRole('link', { name: 'Pieniądze' })).toHaveAttribute('aria-current', 'page');
     // The same sections as the phone drawer, each heading above its modules.
     await expect(drawer(page).getByRole('heading', { level: 2 })).toHaveText([
-      'Plan',
+      'Planowanie',
       'Finanse',
       'Pisanie i czytanie',
       'Rozrywka',

@@ -6,6 +6,7 @@ import { deleteField, doc, getDocFromServer, onSnapshot, runTransaction, updateD
 import type { NewProfileData } from '@/domain/signup';
 import type { StoredCode } from '@/domain/parent-email';
 import type { AccountMode, Language, Profile } from '@/domain/profile';
+import type { Rewards } from '@/domain/rewards';
 import { isFreezeAvailable } from '@/domain/streak';
 import { profileFromData } from '../converters/profile';
 import { db } from '../firebase';
@@ -166,6 +167,11 @@ export function switchToLocalDays(uid: string, now: Date): Promise<boolean> {
     tx.update(ref, { dayKeyMode: 'local', 'migrations.M4': now.toISOString() });
     return true;
   });
+}
+
+/** users.rewards (rw-1): the given choices; the others stay. */
+export function updateRewards(uid: string, patch: Partial<Rewards>): Promise<void> {
+  return updateDoc(doc(db, 'users', uid), Object.fromEntries(Object.entries(patch).map(([key, value]) => [`rewards.${key}`, value])));
 }
 
 /** v1 toggleAutoReport(). */

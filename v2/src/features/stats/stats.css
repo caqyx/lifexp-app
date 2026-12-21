@@ -13,21 +13,237 @@
   font-size: var(--font-size-xs);
 }
 
-.stats-totals {
+/* ── The period's figures ── */
+
+.stats-figures {
   display: grid;
-  /* Three on a wide card; on a phone two, the third below, so no label breaks in two. */
-  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
 }
 
-/* A label on two lines must not push its number below the others. */
-.stats-totals .ui-metric {
-  justify-content: space-between;
+@media (min-width: 840px) {
+  .stats-figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
-.stats-rank {
+.stats-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.stats-figure dd {
+  margin: 0;
+}
+
+.stats-figure__label {
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.stats-figure__value {
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.stats-figure__change {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.stats-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.stats-change svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.stats-change--up {
+  color: var(--color-positive);
+  font-weight: var(--font-weight-semibold);
+}
+
+.stats-change--down {
+  color: var(--color-negative);
+  font-weight: var(--font-weight-semibold);
+}
+
+.stats-figures-note {
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.stats-chart-note {
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* ── What the points came from: one hue, the length is the share ── */
+
+.stats-shares {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-share {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.stats-share__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.stats-share__name {
+  min-width: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.stats-share__points {
+  flex-shrink: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.stats-share__track {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-surface-raised);
+}
+
+.stats-share__bar {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--color-accent);
+  transform: translateX(calc((var(--share) - 1) * 100%));
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.stats-share__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+/* ── The map of weeks: a column per week, one hue from faint to full ── */
+
+.stats-map {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  gap: 3px;
+  max-width: 560px;
+  margin: 0 auto;
+  touch-action: pan-y;
+}
+
+.stats-map__week {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+}
+
+.stats-map__day {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--color-surface-raised);
+}
+
+.stats-map__day--1 {
+  background: color-mix(in srgb, var(--color-accent) 35%, var(--color-surface-raised));
+}
+
+.stats-map__day--2 {
+  background: color-mix(in srgb, var(--color-accent) 58%, var(--color-surface-raised));
+}
+
+.stats-map__day--3 {
+  background: color-mix(in srgb, var(--color-accent) 80%, var(--color-surface-raised));
+}
+
+.stats-map__day--4 {
+  background: var(--color-accent-text);
+}
+
+.stats-map__day--shown {
+  outline: 2px solid var(--color-text);
+  outline-offset: 0;
+}
+
+.stats-map__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.stats-map__legend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.stats-map__legend .stats-map__day {
+  width: 12px;
+}
+
+.stats-map__legend .stats-map__day:first-of-type {
+  margin-left: var(--space-1);
+}
+
+.stats-map__legend .stats-map__day:last-of-type {
+  margin-right: var(--space-1);
+}
+
+/* ── Since the beginning ── */
+
+.stats-totals {
+  margin: 0;
+}
+
+.stats-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+}
+
+.stats-total + .stats-total {
+  border-top: 1px solid var(--color-separator);
+}
+
+.stats-total dt {
+  color: var(--color-text-secondary);
+}
+
+.stats-total dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
 }
 
 .stats-facts {
@@ -65,64 +281,89 @@
   gap: var(--space-3);
 }
 
-/* ── Badges (G4): earned in colour, the rest dimmed, each with its condition ── */
+/* ── Achievements (AchievementsView.tsx) ── */
 
-.stats-badges {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+.badge-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.badge-summary__count {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.badge-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.stats-badge {
-  display: grid;
-  justify-items: center;
+.badge-row {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.badge-row + .badge-row {
+  border-top: 1px solid var(--color-separator);
+}
+
+.badge-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.badge-row__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.badge-row__done {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  text-align: center;
-}
-
-.stats-badge--earned {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-}
-
-.stats-badge__emoji {
-  font-size: var(--font-size-xl);
-  line-height: 1.2;
-}
-
-/* An earned badge's mark pops in once its tile has risen (.ui-stagger). */
-.stats-badge--earned .stats-badge__emoji {
-  display: inline-block;
-  animation: ui-pop-in var(--duration-enter) var(--ease-spring) backwards;
-  animation-delay: calc(var(--duration-fast) + var(--stagger-step) * 4);
-}
-
-.stats-badge:not(.stats-badge--earned) .stats-badge__emoji {
-  filter: grayscale(1);
-  opacity: 0.45;
-}
-
-.stats-badge__name {
-  font-size: var(--font-size-sm);
+  color: var(--color-positive);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
 }
 
-.stats-badge:not(.stats-badge--earned) .stats-badge__name {
-  color: var(--color-text-secondary);
+.badge-row svg {
+  flex-shrink: 0;
 }
 
-.stats-badge__desc {
+.badge-row__done svg,
+.badge-row__reward svg {
+  width: 14px;
+  height: 14px;
+}
+
+.badge-row__desc {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.badge-row__progress {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
 }
 
-/* On an earned badge's accent tint the secondary grey fell under 4.5:1 (Gold). */
-.stats-badge--earned .stats-badge__desc {
-  color: var(--color-text);
+.badge-row__reward {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
 }

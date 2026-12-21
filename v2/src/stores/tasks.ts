@@ -1,6 +1,6 @@
 // The account's tasks, live (stage 3a). Shared by the screens that show them (Tasks,
 // the calendar, Today's "Ważne dzisiaj"): the listener runs while at least one of
-// them watches, one per account. The PC build comes with the profile (session).
+// them watches, one per account.
 import { signal } from '@preact/signals';
 import type { Task } from '@/domain/tasks';
 import { SCREEN_GRACE_MS, sharedWatch } from './shared';

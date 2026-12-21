@@ -20,7 +20,7 @@ test('shown once: four cards, "Zaczynamy" opens Today, and a reload goes straigh
   await expect(title(page)).toHaveText('Nowy wygląd, te same dane');
   await expect(shell(page)).toHaveCount(0);
 
-  const titles = ['Kalendarz, Czytnik i gry', 'Ex-us i powiadomienia', 'Wszystko pod ręką'];
+  const titles = ['Plan, Czytnik i gry', 'Ex-us i powiadomienia', 'Wszystko pod ręką'];
   for (const next of titles) {
     await page.getByRole('button', { name: 'Dalej' }).click();
     await expect(title(page)).toHaveText(next);

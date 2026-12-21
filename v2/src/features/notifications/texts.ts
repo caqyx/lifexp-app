@@ -9,9 +9,9 @@ import { addDays, formatDayMonth, formatTimeOfDay, localDayKey } from '@/lib/dat
 
 type Shown = Notice | LoggedNotice;
 
-/** "Kalendarz" or "Zadania": where it comes from. */
+/** "Wydarzenie" or "Zadanie": what it is about. */
 export function noticeSource(n: Shown): string {
-  return t(n.target.type === 'event' ? 'nav.calendar' : 'nav.tasks');
+  return t(n.target.type === 'event' ? 'calendar.newEventShort' : 'calendar.newTask');
 }
 
 /** "dziś", "jutro", "pojutrze", "wczoraj" or the date. */

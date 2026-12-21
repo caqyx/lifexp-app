@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Activity, DayLog } from './activity';
-import { bestDay, statsFacts, statsWeeks, sumGaming, sumPoints, topActivities, type StatsWeeks } from './stats';
+import { bestDay, groupName, statsFacts, statsWeeks, sumGaming, sumPoints, topActivities, type StatsWeeks } from './stats';
 
 const TODAY = '2026-09-30';
 
@@ -60,9 +60,16 @@ describe('G14.2 top activities (v1 fetchTopActivities)', () => {
       activity('read', 1),
     ]);
     expect(top).toEqual([
-      { type: 'read', count: 3, points: 13 },
-      { type: 'run', count: 2, points: 13 },
+      { type: 'read', typeName: null, count: 3, points: 13 },
+      { type: 'run', typeName: null, count: 2, points: 13 },
     ]);
+  });
+
+  test('entries that carry their own name: tasks are one group by it, the generator\'s picks one each', () => {
+    const named = (type: string, typeName: string) => ({ ...activity(type, 5), typeName });
+    const top = topActivities([named('__task__', 'Zadanie'), named('__generated__', 'Spacer'), named('__task__', 'Zadanie'), named('__generated__', 'Szachy')]);
+    expect(top.map((g) => [groupName(g, new Map()), g.count])).toEqual([['Zadanie', 2], ['Spacer', 1], ['Szachy', 1]]);
+    expect(groupName({ type: 'gone', typeName: null }, new Map())).toBe('gone');
   });
 
   test('ties keep the order of the newest-first list; entries without a type are skipped', () => {
@@ -80,8 +87,8 @@ describe('G14.3 facts (v1 buildStatsFacts)', () => {
 
   test('all sentences, in v1 order', () => {
     const w = weeks({ '2026-09-28': [60, 90], '2026-09-30': [60, 0], '2026-09-20': [50, 30] });
-    expect(statsFacts(w, [{ type: 'read', count: 3, points: 13 }], 0.1)).toEqual([
-      { kind: 'favoriteActivity', type: 'read', count: 3 },
+    expect(statsFacts(w, [{ type: 'read', typeName: null, count: 3, points: 13 }], 0.1)).toEqual([
+      { kind: 'favoriteActivity', type: 'read', typeName: null, count: 3 },
       { kind: 'moreThisWeek', diff: 70, cur: 120, prev: 50 },
       { kind: 'weekMoney', grosze: 1200 },
       { kind: 'gamedMoreThisWeek', minutes: 60 },

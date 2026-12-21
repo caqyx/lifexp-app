@@ -6,9 +6,10 @@ import type { DocumentData } from 'firebase/firestore';
 import { CHORES_CARD_DEFAULT, type ChoresCardSettings } from '@/domain/chores';
 import type { Profile } from '@/domain/profile';
 import { DEFAULT_PROFILE_NAME } from '@/domain/signup';
-import { pcBuildOrNull } from '@/domain/tasks';
+import { celebrationOf, heroStyleOf, todayCardsOf, walletStyleOf, type Rewards } from '@/domain/rewards';
 import { notifHoursFromData } from '@/domain/push';
 import { goalsFromData } from './goals';
+import { themeFrom } from '@/lib/custom-theme';
 import { groszeFromZloty } from '@/lib/money';
 import { dayKeyOrNull, numberOr, numberOrNull } from './fields';
 
@@ -47,18 +48,31 @@ export function profileFromData(data: DocumentData): Profile {
     rateGeneral: { zloty: numberOrNull(data.pointsRateGeneralZl), points: numberOrNull(data.pointsRateGeneralPts) },
     rateChores: { zloty: numberOrNull(data.pointsRateChoresZl), points: numberOrNull(data.pointsRateChoresPts) },
     streakFreezeLastUsed: dayKeyOrNull(data.streakFreezeLastUsed),
-    pcBuild: pcBuildOrNull(data.pcBuild),
     goals: goalsFromData(data.goals),
     moneyIncomeAllTime: typeof data.moneyIncomeAllTime === 'number' ? groszeFromZloty(data.moneyIncomeAllTime) : null,
     choresCard: choresCardFromData(data.choresCard),
     achievements: Array.isArray(data.achievements)
       ? data.achievements.filter((id: unknown): id is string => typeof id === 'string')
       : [],
+    rewards: rewardsFromData(data.rewards),
     lastBugReportAt: typeof data.lastBugReportAt === 'string' && data.lastBugReportAt !== '' ? data.lastBugReportAt : null,
     notifHours: notifHoursFromData(data.notifHours),
     // New in v2 (M4): missing means v1's UTC days.
     dayKeyMode: data.dayKeyMode === 'local' ? 'local' : 'utc',
     localDaysSince: isoDateOrNull(typeof data.migrations === 'object' && data.migrations !== null ? data.migrations.M4 : null),
+  };
+}
+
+/** users.rewards (v2 only): missing means the defaults. */
+export function rewardsFromData(value: unknown): Rewards {
+  const data = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+  const today = typeof data.today === 'object' && data.today !== null ? (data.today as Record<string, unknown>) : null;
+  return {
+    hero: heroStyleOf(data.hero),
+    wallet: walletStyleOf(data.wallet),
+    celebration: celebrationOf(data.celebration),
+    today: today ? { order: todayCardsOf(today.order), hidden: todayCardsOf(today.hidden) } : null,
+    themes: Array.isArray(data.themes) ? data.themes.flatMap((theme) => themeFrom(theme) ?? []) : [],
   };
 }
 

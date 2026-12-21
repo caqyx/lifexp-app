@@ -12,8 +12,7 @@
     "closeMenu": "Zamknij menu",
     "askExus": "Zapytaj Ex-us",
     "today": "Dziś",
-    "tasks": "Zadania",
-    "calendar": "Kalendarz",
+    "tasks": "Plan",
     "goals": "Cele",
     "chores": "Obowiązki",
     "money": "Pieniądze",
@@ -32,7 +31,7 @@
     "add": "Dodaj",
     "parent": "Rodzic",
     "sections": {
-      "plan": "Plan",
+      "plan": "Planowanie",
       "money": "Finanse",
       "writing": "Pisanie i czytanie",
       "fun": "Rozrywka",
@@ -76,9 +75,6 @@
     "recent": "Ostatnie aktywności",
     "noRecent": "Brak aktywności. Zacznij zarabiać punkty!",
     "recentAll": "Historia",
-    "tasksToday": "Zadania na dziś",
-    "tasksOpen": "Zadania",
-    "tasksNone": "Na dziś nic. Zadania z terminem na dziś i zaległe pojawią się tutaj.",
     "balance": "Saldo",
     "chores": "Obowiązki dziś",
     "choresProgress": "{{done}} z {{total}} zrobione",
@@ -108,13 +104,18 @@
     "cardSave": "Zapisz",
     "cardSaved": "Zapisano listę na „Dziś”.",
     "cardManage": "Dodaj lub usuń obowiązki",
-    "newBadge": "Nowa odznaka: {{list}}!",
+    "newBadge": "Nowe osiągnięcie: {{list}}!",
     "exus": {
       "label": "Zapytaj Ex-us",
       "hint": "Komendy zaczynają się od /, np. /dzis.",
       "send": "Wyślij do Ex-us",
       "sendShort": "Wyślij"
-    }
+    },
+    "newBadgeSee": "Zobacz",
+    "walletIn": "Wpływy",
+    "walletOut": "Wydatki",
+    "walletLast": "Ostatnio: {{name}}, {{date}}",
+    "walletNone": "W tym miesiącu bez transakcji."
   },
   "stats": {
     "views": "Widok statystyk",
@@ -122,12 +123,9 @@
     "history": "Historia",
     "totalEarned": "Łącznie zarobione",
     "totalSpent": "Łącznie wydane",
-    "gamingWeek": "Granie w 7 dni",
-    "pointsChart": "Punkty — ostatnie 7 dni",
-    "gamingChart": "Granie — ostatnie 7 dni (minuty)",
+    "pointsChart": "Punkty: {{period}}",
+    "gamingChart": "Granie: {{period}}",
     "dayValue": "{{day}}: {{value}}",
-    "top": "Najczęstsze aktywności",
-    "topNote": "Z ostatnich 50 wpisów",
     "topCount": "{{count}}×",
     "noTop": "Brak danych. Zaloguj kilka aktywności!",
     "facts": "Ciekawostki",
@@ -150,7 +148,54 @@
     "badges": "Osiągnięcia",
     "badgesCount": "{{count}} z {{total}}",
     "badgeEarned": "zdobyte",
-    "badgeLocked": "jeszcze nie"
+    "periodLabel": "Okres",
+    "period": {
+      "7": "7 dni",
+      "30": "30 dni",
+      "84": "12 tygodni"
+    },
+    "figures": {
+      "points": "Punkty",
+      "worth": "Wartość",
+      "worthNote": "po obecnym kursie",
+      "average": "Średnio dziennie",
+      "activeDays": "Aktywne dni",
+      "daysOf": "{{value}} z {{all}}",
+      "time": "Czas aktywności",
+      "entries_one": "{{count}} wpis",
+      "entries_few": "{{count}} wpisy",
+      "entries_many": "{{count}} wpisów",
+      "entries_other": "{{count}} wpisu",
+      "gaming": "Granie"
+    },
+    "change": {
+      "up": "{{percent}}% więcej",
+      "down": "{{percent}}% mniej",
+      "same": "tyle samo"
+    },
+    "comparedTo": "Zmiana względem poprzednich: {{period}}.",
+    "changeNew": "wcześniej 0",
+    "changeNone": "bez zmian",
+    "bestOf": "Najlepszy dzień: {{day}}, {{points}} pkt.",
+    "weekFromTo": "{{from}} – {{to}}",
+    "shares": "Skąd masz punkty",
+    "sharePercent": "{{percent}}%",
+    "rhythm": "Rytm tygodnia",
+    "rhythmBest": "Najlepszy dzień: {{day}}, średnio {{points}} pkt (ostatnie 12 tygodni).",
+    "onAverage": "średnio {{points}} pkt",
+    "map": "Mapa aktywności",
+    "mapLabel": "Ostatnie 16 tygodni: {{active}} z {{all}} dni z punktami",
+    "mapLess": "mniej",
+    "mapMore": "więcej",
+    "totals": "Od początku",
+    "level": "Poziom",
+    "streakNow": "Obecna seria",
+    "streakBest": "Najdłuższa seria",
+    "activeDaysAll": "Dni z punktami",
+    "days_one": "{{count}} dzień",
+    "days_few": "{{count}} dni",
+    "days_many": "{{count}} dni",
+    "days_other": "{{count}} dnia"
   },
   "achievements": {
     "first_activity": {
@@ -176,10 +221,6 @@
     "streak_30": {
       "name": "Miesięczna legenda",
       "desc": "30 dni z rzędu"
-    },
-    "gaming_hour": {
-      "name": "Maraton gracza",
-      "desc": "60 min grania w jeden dzień"
     },
     "daily_limit": {
       "name": "Limit dobity!",
@@ -296,20 +337,17 @@
     "new": "Nowe zadanie",
     "edit": "Edytuj zadanie",
     "overdue": "Po terminie",
-    "open": "Do zrobienia",
+    "today": "Na dziś",
+    "later": "Później",
     "done": "Zrobione",
     "empty": "Nie masz jeszcze zadań.",
-    "emptyBody": "Za każde zadanie zrobione w terminie dostajesz kawałki do budowy komputera.",
+    "emptyBody": "Za zadanie zrobione w terminie dostajesz punkty: 5, 10 albo 20, zależnie od rozmiaru.",
     "text": "Co jest do zrobienia?",
     "textPh": "np. Dokończyć wypracowanie z historii",
     "due": "Termin",
     "size": "Rozmiar",
-    "sizes": {
-      "S": "S · 1 kawałek",
-      "M": "M · 2 kawałki",
-      "L": "L · 3 kawałki"
-    },
-    "addWarning": "Niewykonanie do {{date}} odbierze kawałek budowy PC.",
+    "sizePoints": "{{size}} · {{points}} pkt",
+    "addNote": "Zrobione do {{date}}: +{{count}} pkt.",
     "add": "Dodaj zadanie",
     "save": "Zapisz",
     "saved": "Zadanie zapisane.",
@@ -322,33 +360,19 @@
     "dueOn": "do {{date}}",
     "dueToday": "na dziś",
     "overdueTag": "po terminie",
-    "piecesEarned_one": "Nieźle — +{{count}} kawałek do budowy.",
-    "piecesEarned_few": "Nieźle — +{{count}} kawałki do budowy.",
-    "piecesEarned_many": "Nieźle — +{{count}} kawałków do budowy.",
-    "piecesEarned_other": "Nieźle — +{{count}} kawałka do budowy.",
-    "lateNoPieces": "Zrobione, ale po terminie — tym razem bez kawałków.",
+    "pointsEarned": "Zrobione: +{{count}} pkt.",
+    "worth": "+{{count}} pkt",
+    "lateNoPoints": "Zrobione po terminie, więc bez punktów.",
+    "limitNoPoints": "Zrobione. Dzienny limit {{limit}} pkt jest już pełny, więc bez punktów.",
+    "alreadyDone": "To zadanie jest już zrobione.",
+    "activityName": "Zadanie",
     "completeFailed": "Nie udało się oznaczyć zadania. Sprawdź połączenie i spróbuj ponownie.",
     "saveFailed": "Nie udało się zapisać zadania. Sprawdź połączenie i spróbuj ponownie.",
     "delete": "Usuń",
     "deleteTask": "Usuń zadanie",
     "deleteNamed": "Usuń: {{text}}",
     "deleted": "Zadanie usunięte.",
-    "loadFailed": "Nie udało się wczytać zadań. Sprawdź połączenie.",
-    "pc": {
-      "title": "Budowa PC",
-      "current": "Budowane teraz: {{name}}",
-      "complete": "PC gotowy — każdy komponent na 3/3.",
-      "noBuild": "Dodaj pierwsze zadanie, żeby zacząć budowę.",
-      "pieces": "{{n}}/{{max}}",
-      "components": {
-        "case": "Obudowa",
-        "motherboard": "Płyta główna",
-        "gpu": "GPU",
-        "cpu": "CPU",
-        "psu": "Zasilacz",
-        "ram": "RAM"
-      }
-    }
+    "loadFailed": "Nie udało się wczytać zadań. Sprawdź połączenie."
   },
   "chores": {
     "month": "Miesiąc",
@@ -959,7 +983,7 @@
     "modules": "Moduły",
     "modulesMeta": "Włączone: {{on}} z {{all}}",
     "yourModules": "Twoje moduły",
-    "modulesHint": "Włącz albo wyłącz części LifeXP. Wyłączenie niczego nie kasuje: dane wracają po ponownym włączeniu. Zadania, cele i „Dziś” są zawsze.",
+    "modulesHint": "Włącz albo wyłącz części LifeXP. Wyłączenie niczego nie kasuje: dane wracają po ponownym włączeniu. „Dziś”, Plan i Cele są zawsze.",
     "moduleToggled": "Moduł zaktualizowany.",
     "moduleNames": {
       "chores": "Obowiązki",
@@ -968,8 +992,7 @@
       "stats": "Statystyki XP",
       "games": "Gry",
       "aichat": "Ex-us",
-      "reader": "Czytnik",
-      "calendar": "Kalendarz"
+      "reader": "Czytnik"
     },
     "moduleDescriptions": {
       "chores": "Obowiązki domowe i jednorazowe za punkty, z wypłatą do Pieniędzy.",
@@ -978,8 +1001,7 @@
       "stats": "Punkty, poziom i seria na „Dziś”, zapisywanie aktywności, historia, statystyki i odznaki.",
       "games": "Gry w aplikacji; czas grania liczy się sam, bez punktów.",
       "aichat": "Asystent AI, który pomaga zapisywać i planować.",
-      "reader": "Książki PDF, EPUB, TXT i Markdown, zdanie po zdaniu. Zostają na tym urządzeniu; bez punktów.",
-      "calendar": "Wydarzenia z kategoriami i ważnością, widok miesiąca, tygodnia i dnia, zadania w kalendarzu i powiadomienia w aplikacji. Bez punktów."
+      "reader": "Książki PDF, EPUB, TXT i Markdown, zdanie po zdaniu. Zostają na tym urządzeniu; bez punktów."
     },
     "theme": "Motyw",
     "family": "Styl",
@@ -1190,7 +1212,11 @@
       "hourRemoved": "Usunięto {{hour}}.",
       "hourAlready": "Ta godzina już jest na liście.",
       "hoursMax": "Możesz wybrać najwyżej 3 godziny."
-    }
+    },
+    "style": "Nagrody i styl",
+    "styleMeta": "Własne motywy, wygląd kart, animacje i układ Dziś",
+    "ownTheme": "Własny motyw",
+    "ownThemeOn": "Włączony jest Twój własny motyw. Wybór powyżej go wyłączy."
   },
   "setup": {
     "title": "Pierwsze kroki",
@@ -1391,10 +1417,10 @@
       "streak": "Seria dni z punktami i zamrożenie serii",
       "stats": "Punkty i czas aktywności z 7 albo 30 dni",
       "what-now": "Co teraz? Losuje pomysł na podany czas, niczego nie zapisuje",
-      "complete-task": "Oznacz zadanie jako zrobione (kawałki budowy PC tylko w terminie)",
+      "complete-task": "Oznacz zadanie jako zrobione (punkty tylko w terminie)",
       "tasks": "Zadania: domyślnie na dziś i zaległe, albo dzis, zalegle, wszystkie",
       "edit-task": "Zmień treść, termin albo rozmiar zadania",
-      "delete-task": "Usuń zadanie (budowa PC zostaje bez zmian)",
+      "delete-task": "Usuń zadanie (zdobyte punkty zostają)",
       "create-note": "Nowa notatka: pierwsze słowo (albo słowa w cudzysłowie) to tytuł, reszta to treść",
       "archive-note": "Przenieś notatkę do archiwum",
       "find-note": "Szukaj w tytułach i treści notatek",
@@ -1655,7 +1681,7 @@
       "nothingToEdit": "Podaj, co zmienić: treść, termin albo rozmiar.\n{{syntax}}",
       "editOverdue": "Termin nie może być w przeszłości, a to zadanie jest zaległe. Podaj nowy termin, np. termin=jutro.",
       "edited": "Zmieniono zadanie „{{text}}”: termin {{date}}, rozmiar {{size}}.",
-      "deleteEffect": "Zadanie „{{text}}” zniknie z listy. Budowa PC zostaje bez zmian.",
+      "deleteEffect": "Zadanie „{{text}}” zniknie z listy. Zdobyte za nie punkty zostają.",
       "deleted": "Usunięto zadanie „{{text}}”."
     },
     "note": {
@@ -1973,12 +1999,13 @@
     }
   },
   "calendar": {
-    "views": "Widoki kalendarza",
+    "views": "Widoki planu",
     "view": {
       "month": "Miesiąc",
       "week": "Tydzień",
       "day": "Dzień",
-      "categories": "Kategorie"
+      "categories": "Kategorie",
+      "list": "Lista"
     },
     "loadFailed": "Nie udało się wczytać kalendarza. Sprawdź połączenie.",
     "saveFailed": "Nie udało się zapisać zmiany w kalendarzu. Spróbuj ponownie.",
@@ -2127,7 +2154,7 @@
     "taskOverdue": "po terminie ({{date}})",
     "taskDone": "Oznacz zadanie jako zrobione: {{title}}",
     "importantToday": "Ważne dzisiaj",
-    "openCalendar": "Kalendarz",
+    "openCalendar": "Plan",
     "importantNone": "Na dziś nic zaplanowanego. Wydarzenia i zadania z terminem na dziś pojawią się tutaj.",
     "importantAllDone": "Wszystko na dziś zrobione.",
     "importantMore_one": "Jeszcze {{count}} w kalendarzu",
@@ -2137,7 +2164,9 @@
     "importantSettled_one": "{{count}} zrobione dziś",
     "importantSettled_few": "{{count}} zrobione dziś",
     "importantSettled_many": "{{count}} zrobionych dziś",
-    "importantSettled_other": "{{count}} zrobionych dziś"
+    "importantSettled_other": "{{count}} zrobionych dziś",
+    "newTask": "Zadanie",
+    "newEventShort": "Wydarzenie"
   },
   "notifications": {
     "title": "Powiadomienia",
@@ -2178,17 +2207,131 @@
         "body": "LifeXP ma nowy wygląd i motywy: LifeXP jasny i ciemny, iOS i Gold. Konto, punkty, pieniądze i historia są te same co wcześniej."
       },
       "modules": {
-        "title": "Kalendarz, Czytnik i gry",
-        "body": "Nowe moduły: Kalendarz z zadaniami i wydarzeniami, Czytnik książek i gry, w tym Rush, Strażnicy Doliny i Świetlik. Włączasz je w Ustawieniach → Moduły."
+        "title": "Plan, Czytnik i gry",
+        "body": "Plan łączy zadania i kalendarz. Do tego Czytnik książek (włączasz go w Ustawieniach → Moduły) i gry, w tym Rush, Strażnicy Doliny i Świetlik."
       },
       "assistant": {
         "title": "Ex-us i powiadomienia",
-        "body": "Ex-us wykonuje komendy od razu, także bez internetu. Kalendarz przypomina o wydarzeniach w aplikacji, a powiadomienia push i ich godziny ustawisz w Ustawieniach → Powiadomienia."
+        "body": "Ex-us wykonuje komendy od razu, także bez internetu. Plan przypomina o wydarzeniach i zadaniach w aplikacji, a powiadomienia push i ich godziny ustawisz w Ustawieniach → Powiadomienia."
       },
       "layout": {
         "title": "Wszystko pod ręką",
         "body": "Na telefonie najważniejsze ekrany są na dolnym pasku, a reszta w menu. Gdy wyjdzie nowa wersja, u góry pojawi się „Odśwież”. Poprzednia wersja zostaje jeszcze przez jakiś czas w menu."
       }
+    }
+  },
+  "achievementsView": {
+    "lead": "Każde osiągnięcie odblokowuje coś nowego.",
+    "choose": "Nagrody i styl",
+    "all": "Zdobyte osiągnięcia",
+    "left": "Do zdobycia",
+    "earned": "Zdobyte",
+    "days": "{{value}} z {{target}} dni",
+    "unlocks": "Odblokuje: {{what}}",
+    "unlocked": "Odblokowane: {{what}}",
+    "rewards": {
+      "first_activity": "karta punktów „Świt”",
+      "pts_1000": "karty punktów „Zorza” i „Zachód”",
+      "pts_5000": "karty punktów „Galaktyka” i „Karbon”",
+      "first_purchase": "animacje: konfetti, monety, gwiazdy",
+      "streak_7": "kreator motywów (1 motyw)",
+      "streak_30": "5 motywów, gradienty i kody motywów",
+      "daily_limit": "własny układ ekranu Dziś",
+      "money_100": "portfel ze skóry",
+      "money_500": "portfel z dżinsu",
+      "money_1000": "portfel ze stali",
+      "money_2500": "szmaragdowy portfel",
+      "money_5000": "złoty portfel",
+      "money_10000": "portfel z obsydianu"
+    }
+  },
+  "style": {
+    "lead": "Wybieraj z tego, co odblokowały Twoje osiągnięcia.",
+    "seeAchievements": "Zobacz osiągnięcia",
+    "lockedBy": "Za „{{name}}”",
+    "themes": "Własne motywy",
+    "slots": "{{count}} z {{max}}",
+    "themesLocked": "Stwórz motyw z własnych kolorów. Pierwszy odblokujesz za 7 dni z rzędu, a po 30 dniach masz ich 5.",
+    "moreThemes": "Więcej motywów, gradienty i kody do wymiany odblokuje „{{name}}”.",
+    "newTheme": "Nowy motyw",
+    "editTheme": "Edytuj motyw",
+    "edit": "Edytuj",
+    "editNamed": "Edytuj motyw {{name}}",
+    "themeName": "Nazwa",
+    "nameRequired": "Podaj nazwę motywu.",
+    "saveTheme": "Zapisz i włącz",
+    "deleteTheme": "Usuń motyw",
+    "themeSaved": "Motyw „{{name}}” jest włączony.",
+    "themeDeleted": "Motyw „{{name}}” usunięty.",
+    "noSlot": "Możesz mieć najwyżej {{count}} motywów. Usuń jeden, żeby dodać nowy.",
+    "themesWhere": "Motywy są na Twoim koncie. Który jest włączony, wybierasz osobno na każdym urządzeniu.",
+    "themeOn": "Włącz",
+    "themeOff": "Wyłącz",
+    "accent": "Kolor akcentu",
+    "background": "Kolor tła",
+    "second": "Drugi kolor akcentu",
+    "gradient": "Gradient",
+    "corners": "Rogi",
+    "cornerNames": {
+      "sharp": "Ostre",
+      "soft": "Miękkie",
+      "round": "Okrągłe"
+    },
+    "contrastNote": "Jasność kolorów dopasowuje się sama, żeby tekst zawsze był czytelny.",
+    "previewTitle": "Podgląd motywu",
+    "previewText": "Tak będą wyglądać karty i teksty.",
+    "previewButton": "Przycisk",
+    "previewLink": "Odnośnik",
+    "share": "Kopiuj kod",
+    "shareNamed": "Kopiuj kod motywu {{name}}",
+    "codeCopied": "Kod motywu skopiowany.",
+    "code": "Kod motywu od kogoś",
+    "codeWrong": "To nie jest kod motywu LifeXP.",
+    "addCode": "Dodaj z kodu",
+    "hero": "Karta punktów",
+    "heroNames": {
+      "night": "Noc",
+      "dawn": "Świt",
+      "aurora": "Zorza",
+      "sunset": "Zachód",
+      "galaxy": "Galaktyka",
+      "carbon": "Karbon"
+    },
+    "wallet": "Portfel",
+    "walletNames": {
+      "classic": "Klasyczny",
+      "leather": "Skóra",
+      "denim": "Dżins",
+      "steel": "Stal",
+      "emerald": "Szmaragd",
+      "gold": "Złoto",
+      "obsidian": "Obsydian"
+    },
+    "celebration": "Animacja sukcesu",
+    "celebrationNames": {
+      "sparks": "Iskry",
+      "confetti": "Konfetti",
+      "coins": "Monety",
+      "stars": "Gwiazdy",
+      "none": "Bez animacji"
+    },
+    "today": "Układ ekranu Dziś",
+    "todayLocked": "Zmieniaj kolejność kart na Dziś i ukrywaj te, których nie używasz.",
+    "todayReset": "Przywróć domyślny",
+    "up": "Wyżej",
+    "down": "Niżej",
+    "moveUp": "Wyżej: {{name}}",
+    "moveDown": "Niżej: {{name}}",
+    "cards": {
+      "points": "Punkty i poziom",
+      "exus": "Pole Ex-us",
+      "plan": "Ważne dzisiaj",
+      "day": "Dzień i seria",
+      "chores": "Obowiązki",
+      "goals": "Cele",
+      "wallet": "Portfel",
+      "shortcuts": "Na skróty",
+      "recent": "Ostatnie aktywności"
     }
   }
 }
