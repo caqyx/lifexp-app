@@ -30,24 +30,24 @@ import {
 import { activityDraftPayload, draftsOf } from '@/domain/drafts';
 import { choresOnCard, type ChoreDef, type ChoresCardSettings } from '@/domain/chores';
 import { isModuleOn } from '@/domain/modules';
-import { newAchievements } from '@/domain/achievements';
 import { goalProgress } from '@/domain/goals';
 import type { Profile } from '@/domain/profile';
-import { DAILY_LIMIT_DEFAULT, dailyProgress, generalRate, levelOf, levelTitleIndex, pointsToGrosze, XP_PER_LEVEL } from '@/domain/points';
+import { dailyProgress, generalRate, levelOf, levelTitleIndex, pointsToGrosze, XP_PER_LEVEL } from '@/domain/points';
 import { rewardsInForce, todayColumns, type HeroStyle, type TodayCard } from '@/domain/rewards';
 import { streakOf } from '@/domain/streak';
-import { achievementName, celebrateSuccess } from '@/features/shared/achievements';
+import { celebrateSuccess } from '@/features/shared/achievements';
 import { ActivityRow, formatDuration } from '@/features/shared/activity';
 import { goalAmount, useCelebration } from '@/features/shared/goals';
 import { locale, t } from '@/i18n';
-import type { Navigate, RouteProps } from '@/lib/route-match';
+import type { RouteProps } from '@/lib/route-match';
 import { dayKey, formatLongDate, formatWeekdayShort, localDayKey, weekOf } from '@/lib/dates';
 import { formatInteger } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
 import { ensureActivityDefs, saveActivity } from '@/services/activity';
 import { logChore, saveChoresCard } from '@/services/chores';
-import { awardAchievements, recordFreeze } from '@/services/progress';
+import { recordFreeze } from '@/services/progress';
 import { addDraft, drafts, reviewRequested } from '@/offline/queue';
+import { heldAchievements } from '@/stores/achievements';
 import { account } from '@/stores/session';
 import { today as todaySources, watchToday } from '@/stores/today';
 import { dismissToast, showToast, type ToastInput } from '@/ui/toast';
@@ -103,63 +103,27 @@ function PointsHero({ profile, look }: { profile: Profile; look: HeroStyle }) {
   );
 }
 
-/** How long a new achievement waits, so it follows what was just done. */
-const BADGE_AFTER_MS = 700;
-
 /** G3 on Today's data (domain/streak). */
 const streakFor = (profile: Profile, days: ReadonlyMap<string, DayLog>, todayKey: string) =>
   streakOf(profile.streakFreezeLastUsed, days, todayKey);
 
-interface RecordProgressProps {
+interface RecordFreezeProps {
   uid: string;
   profile: Profile;
   days: ReadonlyMap<string, DayLog>;
   todayKey: string;
-  navigate: Navigate;
 }
 
 /**
- * G3, G4: a freeze bridging a gap today and badges earned now are recorded once, by
- * the services, after the screen showed them (v1 writes them while rendering).
- * Renders nothing.
+ * G3: a freeze bridging a gap today is recorded once, by the service, after the screen
+ * showed it (v1 writes it while rendering). Renders nothing.
  */
-function RecordProgress({ uid, profile, days, todayKey, navigate }: RecordProgressProps) {
+function RecordFreeze({ uid, profile, days, todayKey }: RecordFreezeProps) {
   const { streak } = streakFor(profile, days, todayKey);
   useEffect(() => {
     if (streak.newFreeze) recordFreeze(uid, todayKey).catch(() => {});
   }, [uid, streak.newFreeze, todayKey]);
 
-  const todayLog = days.get(todayKey);
-  const input = {
-    earnedAllTime: profile.points.earnedAllTime,
-    spentAllTime: profile.points.spentAllTime,
-    streak: streak.days,
-    pointsToday: todayLog?.pointsEarned ?? 0,
-    dailyLimit: profile.dailyLimit || DAILY_LIMIT_DEFAULT,
-    moneyIncomeAllTime: profile.moneyIncomeAllTime,
-  };
-  const due = newAchievements(profile.achievements, input)
-    .map((a) => a.id)
-    .join(',');
-  useEffect(() => {
-    if (!due) return;
-    awardAchievements(uid, profile.achievements, input)
-      .then((added) => {
-        if (added.length === 0) return;
-        // After the answer to the tap that earned it ("+20 pkt"), which waits for the same write.
-        setTimeout(() => {
-          showToast({
-            message: t('today.newBadge', { list: added.map((a) => achievementName(a.id)).join(', ') }),
-            tone: 'positive',
-            durationMs: 5000,
-            notice: true,
-            action: { label: t('today.newBadgeSee'), onAction: () => navigate('/stats/achievements') },
-          });
-          celebrateSuccess();
-        }, BADGE_AFTER_MS);
-      })
-      .catch(() => {});
-  }, [uid, due]);
   return null;
 }
 
@@ -504,7 +468,7 @@ export default function TodayPage({ path, navigate }: RouteProps) {
     return null;
   };
 
-  const rewards = rewardsInForce(profile.rewards, profile.achievements);
+  const rewards = rewardsInForce(profile.rewards, heldAchievements(profile));
   const loading = (
     <Card>
       <Skeleton lines={4} />
@@ -584,7 +548,7 @@ export default function TodayPage({ path, navigate }: RouteProps) {
           </Card>
         )}
 
-        {sources.days && <RecordProgress uid={uid} profile={profile} days={sources.days} todayKey={todayKey} navigate={navigate} />}
+        {sources.days && <RecordFreeze uid={uid} profile={profile} days={sources.days} todayKey={todayKey} />}
         <div class="today-columns">
           {columns.map((cards, i) => (
             <Stack key={i}>{cards.map((card) => <Fragment key={card}>{CARDS[card]()}</Fragment>)}</Stack>

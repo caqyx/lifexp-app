@@ -23,6 +23,9 @@ import { moneyDraftPayload } from '@/domain/drafts';
 import { savedInGoals } from '@/domain/goals';
 import type { Profile } from '@/domain/profile';
 import { generalRate } from '@/domain/points';
+import { rewardsInForce } from '@/domain/rewards';
+import { Amount } from '@/features/shared/Amount';
+import { WalletArt } from '@/features/shared/WalletArt';
 import { locale, t } from '@/i18n';
 import { addDays, formatDayKey, formatDayMonth, formatMonthKey, localDayKey, utcDayKey } from '@/lib/dates';
 import { formatInteger } from '@/lib/format';
@@ -30,6 +33,7 @@ import { formatMoney } from '@/lib/money';
 import type { Navigate } from '@/lib/route-match';
 import { addDraft } from '@/offline/queue';
 import { removeTransaction, saveTransaction } from '@/services/money';
+import { heldAchievements } from '@/stores/achievements';
 import { dismissToast, showToast, type ToastInput } from '@/ui/toast';
 import { Button } from '@/ui/components/Button';
 import { ConfirmDialog } from '@/ui/components/ConfirmDialog';
@@ -65,7 +69,9 @@ function TxRow({ tx, color, onDelete }: { tx: MoneyTx; color: string | undefined
         <span class="money-tx__category user-text">{title}</span>
         {meta && <span class="money-tx__meta user-text">{meta}</span>}
       </span>
-      <span class={`money-tx__amount numeric tone-${income ? 'positive' : 'negative'}`}>{amount}</span>
+      <span class={`money-tx__amount numeric tone-${income ? 'positive' : 'negative'}`}>
+        <Amount grosze={tx.grosze} sign={income ? '+' : '−'} exact />
+      </span>
       <Button
         variant="quiet-danger"
         onClick={() => onDelete(tx)}
@@ -124,6 +130,7 @@ export function OverviewView({ uid, profile, txs, categories, limit, balance, pa
     lastToast.current = showToast(input);
   };
 
+  const balanceText = formatMoney(balance, lang);
   const today = localDayKey(new Date());
   const sorted = sortTxs(txs);
   const months = archiveMonths(sorted);
@@ -192,10 +199,13 @@ export function OverviewView({ uid, profile, txs, categories, limit, balance, pa
     <>
       <Card>
         <div class="money-hero">
-          <div>
+          <span class="money-hero__art">
+            <WalletArt look={rewardsInForce(profile.rewards, heldAchievements(profile)).wallet} />
+          </span>
+          <div class="money-hero__main">
             <p class="money-hero__label">{t('money.balance')}</p>
-            <p class="money-hero__value numeric" data-testid="money-balance">
-              <RollingValue value={formatMoney(balance, lang)} n={balance} />
+            <p class="money-hero__value fit-amount numeric" style={{ '--chars': balanceText.length }} data-testid="money-balance">
+              <RollingValue value={balanceText} n={balance} />
             </p>
             {savedInGoals(profile.goals) > 0 && (
               <p class="money-hero__goals" data-testid="money-in-goals">

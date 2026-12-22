@@ -364,11 +364,9 @@
 }
 
 .today-wallet__value {
-  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
   letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
 }
 
 .today-wallet__flows {
@@ -416,7 +414,13 @@
   font-size: var(--font-size-xs);
 }
 
+.today-wallet__last-amount {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .today-wallet__amount {
+  white-space: nowrap;
   font-weight: var(--font-weight-semibold);
 }
 

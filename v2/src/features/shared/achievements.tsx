@@ -18,6 +18,7 @@ import {
 import type { Achievement, AchievementId } from '@/domain/achievements';
 import { rewardsInForce } from '@/domain/rewards';
 import { t } from '@/i18n';
+import { heldAchievements } from '@/stores/achievements';
 import { account } from '@/stores/session';
 import { celebrate } from '@/ui/celebrate';
 import './achievements.css';
@@ -52,5 +53,5 @@ export const achievementName = (id: AchievementId): string => t(`achievements.${
 /** The burst the person chose, for a success anywhere in the app. */
 export function celebrateSuccess(): void {
   const profile = account.peek()?.profile;
-  if (profile) celebrate(rewardsInForce(profile.rewards, profile.achievements).celebration);
+  if (profile) celebrate(rewardsInForce(profile.rewards, heldAchievements(profile)).celebration);
 }

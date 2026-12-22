@@ -2224,6 +2224,7 @@
   },
   "achievementsView": {
     "lead": "Every achievement unlocks something new.",
+    "leadAdmin": "Admin account: everything is unlocked for testing.",
     "choose": "Rewards and style",
     "all": "Achievements earned",
     "left": "To earn",

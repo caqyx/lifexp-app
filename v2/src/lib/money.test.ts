@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { formatMoney, formatMoneyInput, groszeFromZloty, parseMoneyInput, zlotyFromGrosze } from './money';
+import { formatMoney, formatMoneyInput, formatMoneyShort, formatMoneyShortExact, groszeFromZloty, parseMoneyInput, zlotyFromGrosze } from './money';
 
 // Intl uses non-breaking spaces; compare with plain ones.
 const plain = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ');
@@ -61,5 +61,29 @@ describe('the balance moved in grosze, as v1 moves it in złoty', () => {
         expect(zlotyFromGrosze(groszeFromZloty(current) + groszeFromZloty(delta))).toBe(round2(current + delta));
       }
     }
+  });
+});
+
+describe('short form', () => {
+  test.each([
+    [0, '0,00 zł', 'PLN 0.00'],
+    [99999, '999,99 zł', 'PLN 999.99'],
+    [100000, '1 tys. zł', 'PLN 1K'],
+    [1200000, '12 tys. zł', 'PLN 12K'],
+    [1275000, '12,75 tys. zł', 'PLN 12.75K'],
+    [1234567, '12,35 tys. zł', 'PLN 12.35K'],
+    [-250000, '-2,5 tys. zł', '-PLN 2.5K'],
+    [99999999, '1 mln zł', 'PLN 1M'],
+    [125000000, '1,25 mln zł', 'PLN 1.25M'],
+  ])('%d grosze', (grosze, pl, en) => {
+    expect(plain(formatMoneyShort(grosze))).toBe(pl);
+    expect(plain(formatMoneyShort(grosze, 'en-US'))).toBe(en);
+  });
+
+  test('exact: shortened only when nothing is lost', () => {
+    expect(plain(formatMoneyShortExact(1200000))).toBe('12 tys. zł');
+    expect(plain(formatMoneyShortExact(1234567))).toBe('12 345,67 zł');
+    expect(plain(formatMoneyShortExact(99999999))).toBe('999 999,99 zł');
+    expect(plain(formatMoneyShortExact(5000))).toBe('50,00 zł');
   });
 });

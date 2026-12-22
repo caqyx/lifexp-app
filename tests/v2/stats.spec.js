@@ -34,7 +34,8 @@ async function snapshotAccount(uid) {
 async function statsAccount() {
   const account = await createUser({
     tag: 'stats',
-    profile: { name: 'Ala Nowak', points: { total: 570, earnedAllTime: 620, spentAllTime: 50 } },
+    // The badges it has reached are held, so nothing is left for the app to record.
+    profile: { name: 'Ala Nowak', achievements: ['first_activity', 'first_purchase'], points: { total: 570, earnedAllTime: 620, spentAllTime: 50 } },
   });
   const user = db.doc(`users/${account.uid}`);
   const logs = { 0: [60, 30], 2: [60, 90], 9: [50, 30] };

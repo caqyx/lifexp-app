@@ -2,7 +2,11 @@
 // change v2/src/domain/achievements.ts and regenerate (a v2 test fails while this copy is stale).
 // Achievements (docs/v2/GOLDEN.md G4; v1 checkAchievements): 13 badges, added and
 // never taken away; what each unlocks is domain/rewards. v1 checks them on every dashboard load and after an income in
-// Money; v2 checks them on Today and records new ones through a service.
+// Money; v2 checks them on every screen (features/shared/AchievementRecorder) and
+// records new ones through a service.
+
+import { DAILY_LIMIT_DEFAULT } from './points';
+import type { Profile } from './profile';
 
 /** v1's ids, kept in users.achievements, in v1's order. v1's gaming_hour is gone from v2 (owner, 2026-12-21); who has it keeps the id. */
 export const ACHIEVEMENT_IDS = [
@@ -108,4 +112,27 @@ export function newAchievements(held: readonly string[], input: AchievementInput
     const { value, target } = achievementProgress(a.id, input);
     return !held.includes(a.id) && value >= target;
   });
+}
+
+/**
+ * What the profile says about the badges. `streak` and `pointsToday` come from the day
+ * logs: without them those badges just wait until the logs are there.
+ */
+export function achievementInput(
+  profile: Pick<Profile, 'points' | 'dailyLimit' | 'moneyIncomeAllTime'>,
+  { streak = 0, pointsToday = 0 }: { streak?: number; pointsToday?: number } = {},
+): AchievementInput {
+  return {
+    earnedAllTime: profile.points.earnedAllTime,
+    spentAllTime: profile.points.spentAllTime,
+    streak,
+    pointsToday,
+    dailyLimit: profile.dailyLimit || DAILY_LIMIT_DEFAULT,
+    moneyIncomeAllTime: profile.moneyIncomeAllTime,
+  };
+}
+
+/** The recorded badges and those reached this moment, whose record is still on its way (or waits for the network). */
+export function heldNow(recorded: readonly string[], input: AchievementInput): string[] {
+  return [...recorded, ...newAchievements(recorded, input).map((a) => a.id)];
 }

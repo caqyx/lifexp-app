@@ -28,6 +28,7 @@ import { WalletArt } from '@/features/shared/WalletArt';
 import { t } from '@/i18n';
 import { appliedTheme, themeCode, themeFromCode, type CustomTheme } from '@/lib/custom-theme';
 import { deleteTheme, saveRewards, saveTheme } from '@/services/rewards';
+import { heldAchievements } from '@/stores/achievements';
 import { applyCustomTheme, customTheme } from '@/stores/theme';
 import { showToast } from '@/ui/toast';
 import { celebrate } from '@/ui/celebrate';
@@ -93,7 +94,7 @@ function Picker<Id extends string>({ title, styles, value, held, name, picture, 
 }
 
 function Themes({ uid, profile }: { uid: string; profile: Profile }) {
-  const held = profile.achievements;
+  const held = heldAchievements(profile);
   const slots = themeSlots(held);
   const extras = themeExtras(held);
   const themes = rewardsInForce(profile.rewards, held).themes;
@@ -287,7 +288,7 @@ function TodayCards({ uid, layout, unlocked }: { uid: string; layout: TodayLayou
 }
 
 export function StyleSection({ uid, profile }: { uid: string; profile: Profile }) {
-  const held = profile.achievements;
+  const held = heldAchievements(profile);
   const rewards = rewardsInForce(profile.rewards, held);
   const save = (patch: Parameters<typeof saveRewards>[1]) => void saveRewards(uid, patch).catch(saveFailed);
   return (

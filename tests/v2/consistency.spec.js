@@ -35,7 +35,8 @@ async function seedAccount(tag, patch = {}) {
   const d1 = utcDaysAgo(1);
   const account = await createUser({
     tag,
-    profile: { points: { total: 70, earnedAllTime: 90, spentAllTime: 20 }, moneyIncomeAllTime: 120, ...patch.profile },
+    // The badges it has reached are held, so nothing is left for the app to record.
+    profile: { achievements: ['first_activity', 'first_purchase', 'money_100'], points: { total: 70, earnedAllTime: 90, spentAllTime: 20 }, moneyIncomeAllTime: 120, ...patch.profile },
   });
   const user = db.doc(`users/${account.uid}`);
   const activity = (type, points, day) => ({ type, duration: 60, points, desc: '', timestamp: noonUtc(day) });
