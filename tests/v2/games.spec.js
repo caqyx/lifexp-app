@@ -395,7 +395,11 @@ async function watchProblems(page) {
     }
   });
   page.on('console', (message) => {
-    if (message.type() === 'error') problems.push(`console: ${message.text()}`);
+    if (message.type() !== 'error') return;
+    // Moving the clock a minute ahead can end Firestore's listen session on the emulator:
+    // it answers 400 to the old session and the SDK opens a new one by itself.
+    const lostSession = /status of 400/.test(message.text()) && message.location().url.includes('/google.firestore.v1.Firestore/Listen/channel');
+    if (!lostSession) problems.push(`console: ${message.text()}`);
   });
   page.on('pageerror', (error) => problems.push(`exception: ${error.message}`));
   return problems;
