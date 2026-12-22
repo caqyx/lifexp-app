@@ -14,6 +14,13 @@ test.use({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true
  */
 const TODAY_LISTENERS = 12;
 
+/**
+ * "Is this the admin?" (data/repos/admin): asked once per device, and the server ends it
+ * itself by refusing, so the page never sends its removal. The reports of one person
+ * have a filter; only the probe has none.
+ */
+const isAdminProbe = (target) => target.includes('"bugReports"') && !target.includes('"where"');
+
 /** Counts Listen targets the page adds and removes (the bodies of Firestore's WebChannel requests). */
 function countListens(page) {
   const counts = { added: 0, removed: 0 };
@@ -25,7 +32,7 @@ function countListens(page) {
     } catch {
       // Not URL-encoded: count in the raw body.
     }
-    counts.added += (body.match(/"addTarget"/g) ?? []).length;
+    counts.added += body.split('"addTarget"').slice(1).filter((target) => !isAdminProbe(target)).length;
     counts.removed += (body.match(/"removeTarget"/g) ?? []).length;
   });
   return { live: () => counts.added - counts.removed, counts };

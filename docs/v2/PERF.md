@@ -103,6 +103,9 @@ liczenie motywów (`lib/custom-theme`) ładuje się z edytorem, start czyta tylk
 Dwunasty nasłuch Firestore na Dziś: transakcje bieżącego miesiąca (`watchMoneySince`), dla wpływów, wydatków i ostatniej
 transakcji na karcie portfela.
 
+Pytanie „czy to admin” (`data/repos/admin`, od rw-2 na starcie) to nie nasłuch: jedno zapytanie na urządzenie, tylko dla konta
+z potwierdzonym adresem; odmowę serwera urządzenie pamięta. Licznik w `perf.spec.js` go pomija.
+
 ## Słaby internet (net-1, 2026-12-21)
 
 Decyzje właściciela: aplikacja otwiera się od razu z urządzenia, zapisane dane widać przed odpowiedzią serwera

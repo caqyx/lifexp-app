@@ -24,9 +24,11 @@ const RETRY_MS = 20_000;
 export default function AchievementRecorder({ navigate }: { navigate: Navigate }) {
   const current = account.value;
   const uid = current?.user.uid;
+  // Only an account with a verified address can be the admin's (firestore.rules): others are not asked about.
+  const verified = current?.user.emailVerified ?? false;
   useEffect(() => {
-    if (uid) recallAdmin(uid);
-  }, [uid]);
+    if (uid && verified) recallAdmin(uid);
+  }, [uid, verified]);
   return current ? <Recorder uid={current.user.uid} profile={current.profile} navigate={navigate} /> : null;
 }
 
