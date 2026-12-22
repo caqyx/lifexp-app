@@ -2224,6 +2224,7 @@
   },
   "achievementsView": {
     "lead": "Każde osiągnięcie odblokowuje coś nowego.",
+    "leadAdmin": "Konto administratora: wszystko odblokowane do testów.",
     "choose": "Nagrody i styl",
     "all": "Zdobyte osiągnięcia",
     "left": "Do zdobycia",

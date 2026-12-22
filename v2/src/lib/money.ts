@@ -34,6 +34,44 @@ export function formatMoney(grosze: number, locale = 'pl-PL', currency = 'PLN'):
   return numberFormat(locale, { style: 'currency', currency }).format(grosze / GROSZE_PER_ZLOTY);
 }
 
+const HUNDREDTHS = 100;
+
+/** An amount in thousands or millions with at most two decimals; `exact` = nothing was rounded away. */
+function shortened(grosze: number): { value: number; unit: 'thousand' | 'million'; exact: boolean } | null {
+  const abs = Math.abs(grosze);
+  const thousand = 1000 * GROSZE_PER_ZLOTY;
+  if (abs < thousand) return null;
+  const inThousands = Math.round((abs * HUNDREDTHS) / thousand);
+  const million = inThousands >= 1000 * HUNDREDTHS;
+  const size = million ? thousand * 1000 : thousand;
+  const hundredths = Math.round((abs * HUNDREDTHS) / size);
+  return {
+    value: (Math.sign(grosze) * hundredths) / HUNDREDTHS,
+    unit: million ? 'million' : 'thousand',
+    exact: hundredths * size === abs * HUNDREDTHS,
+  };
+}
+
+/**
+ * For narrow places, from a thousand up: 1 200 000 → "12 tys. zł" in Polish, "PLN 12K" in
+ * English; smaller amounts as formatMoney. Rounded to two decimals, so show the full
+ * amount next to it for those who need it (features/shared/Amount).
+ */
+export function formatMoneyShort(grosze: number, locale = 'pl-PL', currency = 'PLN'): string {
+  const short = shortened(grosze);
+  if (!short) return formatMoney(grosze, locale, currency);
+  const polish = locale.startsWith('pl');
+  const suffix = polish ? (short.unit === 'million' ? '\u00a0mln' : '\u00a0tys.') : short.unit === 'million' ? 'M' : 'K';
+  const parts = numberFormat(locale, { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).formatToParts(short.value);
+  const last = Math.max(...parts.map((p, i) => (p.type === 'integer' || p.type === 'fraction' ? i : -1)));
+  return parts.map((p, i) => (i === last ? p.value + suffix : p.value)).join('');
+}
+
+/** formatMoneyShort where that loses nothing ("12 tys. zł"), otherwise the full amount: for a ledger. */
+export function formatMoneyShortExact(grosze: number, locale = 'pl-PL', currency = 'PLN'): string {
+  return shortened(grosze)?.exact ? formatMoneyShort(grosze, locale, currency) : formatMoney(grosze, locale, currency);
+}
+
 /** v1 stores złoty as numbers (e.g. 12.5); this is the only way in. */
 export function groszeFromZloty(zloty: number): number {
   return Math.round(zloty * GROSZE_PER_ZLOTY);

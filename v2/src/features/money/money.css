@@ -13,9 +13,18 @@
 .money-hero {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+.money-hero__art {
+  flex-shrink: 0;
+  width: 116px;
+}
+
+.money-hero__main {
+  flex: 1 1 130px;
+  min-width: 0;
 }
 
 .money-hero .ui-button svg {
@@ -30,7 +39,6 @@
 }
 
 .money-hero__value {
-  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
   line-height: 1.15;
 }
@@ -131,10 +139,8 @@
 }
 
 .money-tx__category {
-  overflow: hidden;
   font-weight: var(--font-weight-medium);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .money-tx__meta {

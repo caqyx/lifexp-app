@@ -2,6 +2,7 @@
 // one's own, the looks of Today's cards, the burst of a success and the arrangement of
 // Today, all from Settings → Nagrody i styl; and the wallet's card.
 const { createUser, db } = require('../support/emulator');
+const { adminAccount } = require('../support/admin');
 const { test, expect, appUrl, openSignedIn, screenSettled } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -140,4 +141,70 @@ test('the settings of style fit a small phone', async ({ page }) => {
   await openSignedIn(page, account, '#/settings/style');
   await screenSettled(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+const localDay = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+for (const lang of ['pl', 'en']) {
+  test(`thousands fit their boxes on a small phone (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 1800 });
+    const account = await createUser({ tag: `thousands-${lang}`, profile: { lang, moneyIncomeAllTime: 12000, achievements: ['money_100'], rewards: { wallet: 'leather' } } });
+    await db.doc(`users/${account.uid}/money/balance`).set({ current: 1234567.89 });
+    const txs = db.collection(`users/${account.uid}/moneyTransactions`);
+    await txs.add({ type: 'income', amount: 12000, category: 'kieszonkowe', note: '', date: localDay(), source: 'manual', createdAt: new Date() });
+    await txs.add({ type: 'expense', amount: 4321.55, category: 'transport', note: '', date: localDay(), source: 'manual', pointsCost: 0, createdAt: new Date(Date.now() - 60000) });
+    await openSignedIn(page, account);
+    await expect(page.locator('.notice-bell')).toHaveText(lang === 'pl' ? 'Powiadomienia' : 'Notifications');
+    const wallet = page.locator('.today-wallet');
+    const short = lang === 'pl' ? ['12 tys. zł', '4,32 tys. zł'] : ['PLN 12K', 'PLN 4.32K'];
+    await expect(wallet.locator('.today-wallet__amount [aria-hidden]')).toHaveText(short);
+    await expect(wallet.locator('.today-wallet__amount .visually-hidden').last()).toHaveText(lang === 'pl' ? '4321,55 zł' : 'PLN 4,321.55');
+    /** Every amount stays inside its box, on one line. */
+    const fits = (selector) =>
+      page.locator(selector).evaluateAll((els) =>
+        els.every((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el.querySelector('[aria-hidden]') ?? el);
+          const text = range.getBoundingClientRect();
+          const box = el.closest('.today-wallet__flow, .today-wallet, .money-tx, .ui-card').getBoundingClientRect();
+          const lineHeight = parseFloat(getComputedStyle(el).fontSize) * 2;
+          return text.width > 0 && text.right <= box.right - 4 && text.height < lineHeight;
+        }),
+      );
+    await screenSettled(page);
+    expect(await fits('.today-wallet__amount, .today-wallet__value, .today-wallet__last-amount')).toBe(true);
+
+    await page.goto(appUrl('#/money'));
+    await expect(page.locator('.money-hero .wallet-art--leather')).toBeVisible();
+    // The list keeps the grosze: only a round amount is shortened.
+    await expect(page.locator('.money-tx__amount').first()).toContainText(lang === 'pl' ? '+12 tys. zł' : '+PLN 12K');
+    await expect(page.locator('.money-tx__amount').last()).toHaveText(lang === 'pl' ? '−4321,55 zł' : '−PLN 4,321.55');
+    await screenSettled(page);
+    expect(await fits('.money-hero__value, .money-tx__amount')).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('achievements are recorded without opening Today', async ({ page }) => {
+  const account = await createUser({ tag: 'award-anywhere', profile: { moneyIncomeAllTime: 12000 } });
+  await openSignedIn(page, account, '#/stats/achievements');
+  await expect(page.getByTestId('badges-count')).toHaveText('6 z 13');
+  await expect
+    .poll(async () => (await profileOf(account.uid)).achievements)
+    .toEqual(['money_100', 'money_500', 'money_1000', 'money_2500', 'money_5000', 'money_10000']);
+  await expect(page.getByText(/Nowe osiągnięci/).first()).toBeVisible();
+});
+
+test('the admin has everything open for testing; only what was earned is recorded', async ({ page }) => {
+  const account = await adminAccount();
+  await openSignedIn(page, account, '#/stats/achievements');
+  await expect(page.getByTestId('badges-count')).toHaveText('13 z 13');
+  await expect(page.getByText('Konto administratora: wszystko odblokowane do testów.')).toBeVisible();
+  await page.goto(appUrl('#/settings/style'));
+  for (const name of ['Złoto', 'Galaktyka', 'Konfetti']) await expect(page.getByRole('radio', { name })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Nowy motyw' })).toBeVisible();
+  expect((await profileOf(account.uid)).achievements ?? []).toEqual([]);
 });

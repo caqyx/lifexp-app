@@ -3,12 +3,13 @@
 // like ChatGPT's: the content card slides right and reveals the menu underneath;
 // it follows the finger and settles by momentum. From 840 px the menu is a
 // persistent sidebar and there is no tab bar. Only the shell uses position: fixed.
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, ComponentType } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isModuleOn, type ModuleChoice } from '@/domain/modules';
 import { t } from '@/i18n';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { Reminders } from '@/features/notifications/Reminders';
+import type { Navigate } from '@/lib/route-match';
 import { requestExusFocus } from '@/stores/exusFocus';
 import { account as currentAccount } from '@/stores/session';
 import { BannerHost } from '@/ui/components/BannerHost';
@@ -65,6 +66,11 @@ interface AppShellProps {
 
 export function AppShell({ title, activeId, path, account, modules, onSignOut, onSwitch, children }: AppShellProps) {
   const drawerMode = !isExpanded.value;
+  // Achievements are recorded on every screen; its code comes after the shell is up.
+  const [Recorder, setRecorder] = useState<ComponentType<{ navigate: Navigate }> | null>(null);
+  useEffect(() => {
+    import('@/features/shared/AchievementRecorder').then((module) => setRecorder(() => module.default)).catch(() => {});
+  }, []);
   const [open, setOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [standalone] = useState(isStandalone);
@@ -318,6 +324,7 @@ export function AppShell({ title, activeId, path, account, modules, onSignOut, o
       {drawerMode && !open && standalone && <div class="shell__edge" aria-hidden="true" {...gestureHandlers} />}
       <ToastHost />
       <BannerHost />
+      {Recorder && <Recorder navigate={navigate} />}
       {uid && <Reminders uid={uid} navigate={navigate} />}
     </div>
   );

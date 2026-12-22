@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { ACHIEVEMENTS, newAchievements, type AchievementInput } from './achievements';
+import { ACHIEVEMENTS, achievementInput, heldNow, newAchievements, type AchievementInput } from './achievements';
 
 const none: AchievementInput = {
   earnedAllTime: 0,
@@ -44,5 +44,21 @@ describe('G4 achievements', () => {
     expect(ACHIEVEMENTS).toHaveLength(13);
     expect(ACHIEVEMENTS.map((a) => a.id)).not.toContain('gaming_hour');
     expect(ids(['gaming_hour'], { earnedAllTime: 1 })).toEqual(['first_activity']);
+  });
+});
+
+describe('what counts as held on screen', () => {
+  const profile = { points: { total: 0, earnedAllTime: 1200, spentAllTime: 0 }, dailyLimit: 0, moneyIncomeAllTime: 1200000 };
+
+  test('reached but not recorded yet counts too; recorded ones stay first', () => {
+    expect(heldNow(['streak_7'], achievementInput(profile))).toEqual([
+      'streak_7', 'first_activity', 'pts_1000', 'money_100', 'money_500', 'money_1000', 'money_2500', 'money_5000', 'money_10000',
+    ]);
+  });
+
+  test('without the day logs the streak and the daily limit wait', () => {
+    const input = achievementInput(profile);
+    expect(input).toMatchObject({ streak: 0, pointsToday: 0, dailyLimit: 150 });
+    expect(heldNow([], achievementInput(profile, { streak: 7, pointsToday: 150 }))).toEqual(expect.arrayContaining(['streak_7', 'daily_limit']));
   });
 });

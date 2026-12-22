@@ -4,6 +4,7 @@
 import { ArrowDownLeft, ArrowUpRight, ChevronRight } from 'lucide-preact';
 import { monthFlow, sortTxs, type MoneyTx } from '@/domain/money';
 import type { WalletStyle } from '@/domain/rewards';
+import { Amount } from '@/features/shared/Amount';
 import { WalletArt } from '@/features/shared/WalletArt';
 import { locale, t } from '@/i18n';
 import { formatDayMonth } from '@/lib/dates';
@@ -23,7 +24,8 @@ export function WalletCard({ grosze, txs, today, look }: WalletCardProps) {
   const lang = locale();
   const flow = txs ? monthFlow(txs, today.slice(0, 7)) : null;
   const last = txs ? sortTxs(txs)[0] : undefined;
-  const amount = (value: number | undefined) => (value === undefined ? '…' : formatMoney(value, lang));
+  const balance = formatMoney(grosze, lang);
+  const amount = (value: number | undefined) => (value === undefined ? '…' : <Amount grosze={value} />);
   return (
     <a class="today-wallet" href="#/money">
       <span class="today-wallet__top">
@@ -35,8 +37,8 @@ export function WalletCard({ grosze, txs, today, look }: WalletCardProps) {
             {t('today.balance')}
             <ChevronRight aria-hidden="true" />
           </span>
-          <span class="today-wallet__value numeric" data-testid="balance">
-            <RollingValue value={formatMoney(grosze, lang)} n={grosze} />
+          <span class="today-wallet__value fit-amount numeric" style={{ '--chars': balance.length }} data-testid="balance">
+            <RollingValue value={balance} n={grosze} />
           </span>
         </span>
       </span>
@@ -62,7 +64,9 @@ export function WalletCard({ grosze, txs, today, look }: WalletCardProps) {
             <span class="user-text clamp-1">
               {t('today.walletLast', { name: last.note || last.category, date: formatDayMonth(last.date, lang) })}
             </span>
-            <span class="numeric">{`${last.type === 'income' ? '+' : '−'}${formatMoney(last.grosze, lang)}`}</span>
+            <span class="today-wallet__last-amount numeric">
+              <Amount grosze={last.grosze} sign={last.type === 'income' ? '+' : '−'} />
+            </span>
           </>
         ) : (
           <span>{txs ? t('today.walletNone') : '…'}</span>

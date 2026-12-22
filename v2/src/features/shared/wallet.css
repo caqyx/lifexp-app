@@ -126,3 +126,15 @@
 .wallet-art__clasp-in {
   fill: var(--w-clasp-in);
 }
+
+/* An amount as large as its place allows, always on one line: --chars is its length,
+   0.6em a wide character of the bold tabular digits. The parent sets the width. */
+:has(> .fit-amount) {
+  container-type: inline-size;
+}
+
+.fit-amount {
+  font-size: var(--font-size-xl);
+  font-size: min(var(--font-size-2xl), calc(100cqi / (var(--chars) * 0.6)));
+  white-space: nowrap;
+}

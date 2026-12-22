@@ -4,7 +4,7 @@
 import { Bell } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { markRead, unreadCount, type LoggedNotice } from '@/domain/calendar/noticeLog';
-import { t } from '@/i18n';
+import { language, t } from '@/i18n';
 import { localDayKey } from '@/lib/dates';
 import type { Navigate } from '@/lib/route-match';
 import { noticeLog, updateNoticeLog } from '@/stores/notifications';
@@ -35,6 +35,8 @@ function NoticeRow({ notice, now, onOpen }: { notice: LoggedNotice; now: number;
 
 export function NotificationBell({ uid, navigate }: { uid: string; navigate: Navigate }) {
   const [sheet, setSheet] = useState({ open: false, key: 0 });
+  // It reads signals, so it re-renders for their changes only: the language is one of them.
+  void language.value;
   const log = noticeLog.value;
   const unread = unreadCount(log);
   const now = Date.now();

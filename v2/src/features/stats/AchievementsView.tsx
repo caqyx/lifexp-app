@@ -2,8 +2,7 @@
 // is and what it unlocks. The choices themselves are in Settings → Nagrody i styl.
 import { Check, Lock } from 'lucide-preact';
 import { useEffect } from 'preact/hooks';
-import { achievementProgress, ACHIEVEMENTS, type Achievement, type AchievementProgress } from '@/domain/achievements';
-import { DAILY_LIMIT_DEFAULT } from '@/domain/points';
+import { achievementInput, achievementProgress, ACHIEVEMENTS, type Achievement, type AchievementProgress } from '@/domain/achievements';
 import type { Profile } from '@/domain/profile';
 import { streakOf } from '@/domain/streak';
 import { AchievementMark, achievementName } from '@/features/shared/achievements';
@@ -11,6 +10,7 @@ import { locale, t } from '@/i18n';
 import { dayKey } from '@/lib/dates';
 import { formatInteger } from '@/lib/format';
 import { formatMoney } from '@/lib/money';
+import { everythingOpen, heldAchievements } from '@/stores/achievements';
 import { stats as statsSources, watchStats } from '@/stores/stats';
 import { ButtonLink } from '@/ui/components/ButtonLink';
 import { ProgressBar } from '@/ui/components/Display';
@@ -68,15 +68,12 @@ export function AchievementsView({ uid, profile }: { uid: string; profile: Profi
   useEffect(() => watchStats(uid), [uid]);
   const { days } = statsSources.value;
   const today = dayKey(new Date(), profile.dayKeyMode);
-  const held = profile.achievements;
-  const input = {
-    earnedAllTime: profile.points.earnedAllTime,
-    spentAllTime: profile.points.spentAllTime,
+  const fromDays = {
     streak: days ? streakOf(profile.streakFreezeLastUsed, days, today).streak.days : 0,
     pointsToday: days?.get(today)?.pointsEarned ?? 0,
-    dailyLimit: profile.dailyLimit || DAILY_LIMIT_DEFAULT,
-    moneyIncomeAllTime: profile.moneyIncomeAllTime,
   };
+  const input = achievementInput(profile, fromDays);
+  const held = heldAchievements(profile, fromDays);
   const earned = ACHIEVEMENTS.filter((a) => held.includes(a.id));
   const left = ACHIEVEMENTS.filter((a) => !held.includes(a.id));
   const rows = (list: readonly Achievement[], label: string) => (
@@ -96,7 +93,7 @@ export function AchievementsView({ uid, profile }: { uid: string; profile: Profi
             <p class="badge-summary__count numeric" data-testid="badges-count">
               {t('stats.badgesCount', { count: earned.length, total: ACHIEVEMENTS.length })}
             </p>
-            <p class="stats-note">{t('achievementsView.lead')}</p>
+            <p class="stats-note">{t(everythingOpen() ? 'achievementsView.leadAdmin' : 'achievementsView.lead')}</p>
           </div>
           <ButtonLink variant="secondary" href="#/settings/style">
             {t('achievementsView.choose')}
