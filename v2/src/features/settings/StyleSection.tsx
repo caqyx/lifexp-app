@@ -293,9 +293,11 @@ export function StyleSection({ uid, profile }: { uid: string; profile: Profile }
   const save = (patch: Parameters<typeof saveRewards>[1]) => void saveRewards(uid, patch).catch(saveFailed);
   return (
     <>
-      <p class="settings-note">
-        {t('style.lead')} <a href="#/stats/achievements">{t('style.seeAchievements')}</a>
-      </p>
+      <Section title={t('settings.style')}>
+        <p class="settings-note">
+          {t('style.lead')} <a href="#/stats/achievements">{t('style.seeAchievements')}</a>
+        </p>
+      </Section>
       <Themes uid={uid} profile={profile} />
       <Picker<HeroStyle>
         title={t('style.hero')}

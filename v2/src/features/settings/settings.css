@@ -12,6 +12,16 @@
   letter-spacing: -0.01em;
 }
 
+/* Scrolled to by its own address: below the sticky top bar. */
+.settings-part {
+  scroll-margin-top: calc(var(--topbar-height) + env(safe-area-inset-top) + var(--space-4));
+}
+
+/* Tall enough to reach the top of the screen while its content is still loading. */
+.settings-part--target {
+  min-height: calc(100dvh - var(--topbar-height));
+}
+
 .settings-note {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);

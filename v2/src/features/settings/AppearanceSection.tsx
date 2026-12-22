@@ -52,7 +52,7 @@ export function AppearanceSection({ uid }: { uid: string; profile: Profile }) {
               <p class="settings-note">{t('settings.onlyDark')}</p>
             )}
             <p class="settings-note">
-              {customTheme.value ? t('settings.ownThemeOn') : t('settings.themeDevice')} <a href="#/settings/style">{t('settings.style')}</a>
+              {t(customTheme.value ? 'settings.ownThemeOn' : 'settings.themeDevice')}
             </p>
           </Stack>
         </Card>

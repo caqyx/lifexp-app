@@ -13,7 +13,7 @@ import { useSettingsToast } from './toast';
 import { ActivityDefSheet, colorName } from './ActivityDefSheet';
 import { Button } from '@/ui/components/Button';
 import { EmptyState, MotionList, Skeleton } from '@/ui/components/Display';
-import { Card, Stack } from '@/ui/components/Layout';
+import { Card, Section } from '@/ui/components/Layout';
 
 export function ActivitiesSection({ uid }: { uid: string; profile: Profile }) {
   const [sheet, setSheet] = useState<{ open: boolean; key: number; def?: ActivityDef }>({ open: false, key: 0 });
@@ -57,7 +57,7 @@ export function ActivitiesSection({ uid }: { uid: string; profile: Profile }) {
 
   return (
     <>
-      <Stack gap="sm">
+      <Section title={t('settings.activityTypes')}>
         <div class="settings-defs__head">
           <p class="settings-note">{t('settings.activityTypesNote')}</p>
           <Button variant="primary" onClick={() => setSheet((s) => ({ open: true, key: s.key + 1 }))}>
@@ -107,7 +107,7 @@ export function ActivitiesSection({ uid }: { uid: string; profile: Profile }) {
             </MotionList>
           )}
         </Card>
-      </Stack>
+      </Section>
       {sheet.key > 0 && <ActivityDefSheet key={sheet.key} open={sheet.open} def={sheet.def} onClose={close} onSave={save} />}
     </>
   );

@@ -612,7 +612,7 @@
     "needType": "Choose an activity type.",
     "needMinutes": "At least {{min}} minutes.",
     "dailyLimit": "Your daily point limit is already reached. Nothing was saved.",
-    "noDefs": "You have no activity types. Add them in Settings → Activities.",
+    "noDefs": "You have no activity types. Add them in Settings → Points and activities.",
     "earned": "+{{points}} pts for: {{name}}",
     "levelUp": "+{{points}} pts. New level: {{level}}, {{title}}!",
     "saveFailed": "Couldn't save. Check your connection and try again.",
@@ -974,10 +974,10 @@
   "settings": {
     "app": "App",
     "inModules": "In modules",
-    "appearance": "Appearance",
+    "appearance": "Appearance and rewards",
     "account": "Account",
-    "points": "Points and rewards",
-    "pointsMeta": "Limit {{limit}} pts a day, point rates",
+    "points": "Points and activities",
+    "pointsMeta": "Limit {{limit}} pts a day, rates, activity types",
     "choresMeta": "Chore list and their points",
     "moneyMeta": "Monthly limit and categories",
     "notFound": "There is no such settings section.",
@@ -1055,8 +1055,6 @@
     "rateNeedPoints": "Enter at least 1 point.",
     "rateTooLarge": "At most 100,000 zł and 100,000 points.",
     "saveRate": "Save rate",
-    "activities": "Activity types",
-    "activitiesMeta": "What earns points, and how many an hour",
     "activityTypes": "Activity types",
     "activityTypesNote": "What earns you points and how many an hour. Logged activities keep their points.",
     "noActivityTypes": "You have no activity types yet.",
@@ -1214,11 +1212,9 @@
       "hourAlready": "This hour is already on the list.",
       "hoursMax": "You can choose at most 3 hours."
     },
-    "style": "Rewards and style",
-    "styleMeta": "Your themes, card looks, animations and the layout of Today",
+    "style": "Rewards for achievements",
     "ownTheme": "Your own theme",
-    "ownThemeOn": "Your own theme is on. A choice above turns it off.",
-    "accounts": "Accounts"
+    "ownThemeOn": "Your own theme is on. A choice above turns it off."
   },
   "setup": {
     "title": "Getting started",
@@ -2225,7 +2221,7 @@
   "achievementsView": {
     "lead": "Every achievement unlocks something new.",
     "leadAdmin": "Admin account: everything is unlocked for testing.",
-    "choose": "Rewards and style",
+    "choose": "Choose rewards",
     "all": "Achievements earned",
     "left": "To earn",
     "earned": "Earned",

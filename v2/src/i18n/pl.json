@@ -612,7 +612,7 @@
     "needType": "Wybierz rodzaj aktywności.",
     "needMinutes": "Co najmniej {{min}} minut.",
     "dailyLimit": "Dzienny limit punktów jest już osiągnięty. Nic nie zapisano.",
-    "noDefs": "Nie masz rodzajów aktywności. Dodasz je w Ustawieniach → Aktywności.",
+    "noDefs": "Nie masz rodzajów aktywności. Dodasz je w Ustawieniach → Punkty i aktywności.",
     "earned": "+{{points}} pkt za: {{name}}",
     "levelUp": "+{{points}} pkt. Nowy poziom: {{level}}, {{title}}!",
     "saveFailed": "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.",
@@ -974,10 +974,10 @@
   "settings": {
     "app": "Aplikacja",
     "inModules": "W modułach",
-    "appearance": "Wygląd",
+    "appearance": "Wygląd i nagrody",
     "account": "Konto",
-    "points": "Punkty i nagrody",
-    "pointsMeta": "Limit {{limit}} pkt dziennie, kursy punktów",
+    "points": "Punkty i aktywności",
+    "pointsMeta": "Limit {{limit}} pkt dziennie, kursy, rodzaje",
     "choresMeta": "Lista obowiązków i ich punkty",
     "moneyMeta": "Miesięczny limit i kategorie",
     "notFound": "Nie ma takiej sekcji ustawień.",
@@ -1055,8 +1055,6 @@
     "rateNeedPoints": "Wpisz co najmniej 1 punkt.",
     "rateTooLarge": "Najwyżej 100 000 zł i 100 000 punktów.",
     "saveRate": "Zapisz kurs",
-    "activities": "Rodzaje aktywności",
-    "activitiesMeta": "Za co i ile punktów na godzinę",
     "activityTypes": "Rodzaje aktywności",
     "activityTypesNote": "Za co zdobywasz punkty i ile za godzinę. Zapisane aktywności zachowują swoje punkty.",
     "noActivityTypes": "Nie masz jeszcze rodzajów aktywności.",
@@ -1214,11 +1212,9 @@
       "hourAlready": "Ta godzina już jest na liście.",
       "hoursMax": "Możesz wybrać najwyżej 3 godziny."
     },
-    "style": "Nagrody i styl",
-    "styleMeta": "Własne motywy, wygląd kart, animacje i układ Dziś",
+    "style": "Nagrody za osiągnięcia",
     "ownTheme": "Własny motyw",
-    "ownThemeOn": "Włączony jest Twój własny motyw. Wybór powyżej go wyłączy.",
-    "accounts": "Konta"
+    "ownThemeOn": "Włączony jest Twój własny motyw. Wybór powyżej go wyłączy."
   },
   "setup": {
     "title": "Pierwsze kroki",
@@ -2225,7 +2221,7 @@
   "achievementsView": {
     "lead": "Każde osiągnięcie odblokowuje coś nowego.",
     "leadAdmin": "Konto administratora: wszystko odblokowane do testów.",
-    "choose": "Nagrody i styl",
+    "choose": "Wybierz nagrody",
     "all": "Zdobyte osiągnięcia",
     "left": "Do zdobycia",
     "earned": "Zdobyte",
