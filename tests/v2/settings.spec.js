@@ -2,7 +2,7 @@
 // 8.3): the name, the daily limit and both rates saved in v2 leave the same profile
 // fields (SAVED) as saving the same values in v1's Settings, and v1 shows them.
 const { createUser, db, openApp, serveCdnFromNpm, signInToApp } = require('../support/emulator');
-const { test, expect, openSignedIn } = require('../support/v2');
+const { test, expect, appUrl, openSignedIn, screenSettled } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
 
@@ -35,7 +35,7 @@ test('the list says what each section is set to; theme and language change from 
   const list = page.getByRole('list', { name: 'Aplikacja' });
   await expect(list.getByRole('link', { name: /Wygląd/ })).toContainText('LifeXP · Ciemny · Polski');
   await expect(list.getByRole('link', { name: /Konto/ })).toContainText('Ola');
-  await expect(list.getByRole('link', { name: /Punkty i nagrody/ })).toContainText('Limit 150 pkt dziennie');
+  await expect(list.getByRole('link', { name: /Punkty i aktywności/ })).toContainText('Limit 150 pkt dziennie');
   await expect(page.getByRole('list', { name: 'W modułach' }).getByRole('link', { name: /Pieniądze/ })).toHaveAttribute(
     'href',
     '#/money/settings',
@@ -112,6 +112,33 @@ test('Punkty: the limit stays within 50–500; both rates are saved as v1 stores
   await expect.poll(() => settingsOf(account.uid)).toEqual({ ...SAVED, name: 'Ola' });
 });
 
+test('one section per subject: account, points and appearance; the old addresses open the part they name', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const account = await settingsAccount('settings-merged');
+  await openSignedIn(page, account, '#/settings');
+  await expect(page.locator('.shell__main').getByRole('list', { name: 'Aplikacja' }).getByRole('listitem')).toHaveCount(6);
+  for (const [section, old, title, first, second] of [
+    ['account', 'accounts', 'Konto', 'Konta na tym urządzeniu', 'Tryb konta'],
+    ['points', 'activities', 'Punkty i aktywności', 'Dzienny limit punktów', 'Rodzaje aktywności'],
+    ['appearance', 'style', 'Wygląd i nagrody', 'Motyw', 'Nagrody za osiągnięcia'],
+  ]) {
+    await page.goto(appUrl(`#/settings/${section}`));
+    await expect(page.locator('.settings-title')).toHaveText(title);
+    const heading = (name) => page.getByRole('heading', { name, exact: true });
+    await expect(heading(first)).toBeInViewport();
+    await expect(heading(second)).toBeAttached();
+    await page.goto(appUrl(`#/settings/${old}`));
+    await expect(page.locator('.settings-title')).toHaveText(title);
+    await expect(heading(section === 'account' ? first : second)).toBeInViewport();
+    if (section === 'account') continue;
+    // Below the top bar, not under it.
+    await screenSettled(page);
+    const [bar, part] = await Promise.all([page.locator('.topbar').boundingBox(), heading(second).boundingBox()]);
+    expect(part.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+    expect(part.y).toBeLessThan(300);
+  }
+});
+
 test.describe('v1 on a desktop', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -121,7 +148,7 @@ test.describe('v1 on a desktop', () => {
     await page.getByLabel('Imię').fill('Aleksandra');
     await page.getByRole('button', { name: 'Zapisz' }).click();
     await page.getByRole('link', { name: '‹ Ustawienia' }).click();
-    await page.getByRole('link', { name: /Punkty i nagrody/ }).click();
+    await page.getByRole('link', { name: /Punkty i aktywności/ }).click();
     await page.getByLabel('Limit na dzień').fill('200');
     await page.getByRole('button', { name: 'Zapisz limit' }).click();
     const general = page.locator('section', { has: page.getByRole('heading', { name: 'Kurs punktów' }) });

@@ -1,5 +1,5 @@
 // Achievements (#/stats/achievements, rw-1): every badge with its condition, how far it
-// is and what it unlocks. The choices themselves are in Settings → Nagrody i styl.
+// is and what it unlocks. The choices themselves are in Settings → Wygląd i nagrody.
 import { Check, Lock } from 'lucide-preact';
 import { useEffect } from 'preact/hooks';
 import { achievementInput, achievementProgress, ACHIEVEMENTS, type Achievement, type AchievementProgress } from '@/domain/achievements';

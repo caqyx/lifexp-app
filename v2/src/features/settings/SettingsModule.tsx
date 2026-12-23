@@ -2,7 +2,9 @@
 // own address (#/settings/<section>), so Back returns to the list. The list says
 // what each section is set to now. Settings that belong to one module stay there
 // (chores in Obowiązki, the limit and categories in Pieniądze); the list links to them.
-import { Bell, Blocks, ClipboardCheck, Palette, ShieldCheck, Sparkles, Trophy, UserRound, Users, Wallet, Zap } from 'lucide-preact';
+import { useEffect, useRef } from 'preact/hooks';
+import type { ComponentType } from 'preact';
+import { Bell, Blocks, ClipboardCheck, Palette, ShieldCheck, Trophy, UserRound, Wallet } from 'lucide-preact';
 import { OPTIONAL_MODULES, isModuleOn } from '@/domain/modules';
 import type { Profile } from '@/domain/profile';
 import { DAILY_LIMIT_DEFAULT } from '@/domain/points';
@@ -28,22 +30,48 @@ import { PointsSection } from './PointsSection';
 import { StyleSection } from './StyleSection';
 import './settings.css';
 
+type Part = ComponentType<{ uid: string; profile: Profile }>;
+
+/** Each section and its parts, top to bottom. */
 const SECTIONS = {
-  modules: ModulesSection,
-  appearance: AppearanceSection,
-  style: StyleSection,
-  account: AccountSection,
-  accounts: AccountsSection,
-  notifications: NotificationsSection,
-  points: PointsSection,
-  activities: ActivitiesSection,
-  consistency: ConsistencySection,
-} as const;
+  modules: [ModulesSection],
+  appearance: [AppearanceSection, StyleSection],
+  account: [AccountsSection, AccountSection],
+  notifications: [NotificationsSection],
+  points: [PointsSection, ActivitiesSection],
+  consistency: [ConsistencySection],
+} as const satisfies Record<string, readonly Part[]>;
 
 type SectionId = keyof typeof SECTIONS;
 
-function isSection(id: string): id is SectionId {
-  return Object.hasOwn(SECTIONS, id);
+/** Parts with an address of their own: it opens their section, scrolled to them (owner, 2026-12-22: fewer sections). */
+const PARTS: Readonly<Record<string, { section: SectionId; part: number }>> = {
+  style: { section: 'appearance', part: 1 },
+  accounts: { section: 'account', part: 0 },
+  activities: { section: 'points', part: 1 },
+};
+
+const isSection = (id: string): id is SectionId => Object.hasOwn(SECTIONS, id);
+const partOf = (id: string) => (Object.hasOwn(PARTS, id) ? PARTS[id] : undefined);
+
+function SectionParts({ section, part, uid, profile }: { section: SectionId; part: number; uid: string; profile: Profile }) {
+  const target = useRef<HTMLDivElement>(null);
+  // After the shell has put the new screen at its top (AppShell).
+  useEffect(() => {
+    if (part > 0) target.current?.scrollIntoView();
+  }, [section, part]);
+  const parts: readonly Part[] = SECTIONS[section];
+  return (
+    <Stack>
+      {parts.map((Body, i) => (
+        <div key={i} ref={i === part ? target : undefined} class={`settings-part${part > 0 && i === part ? ' settings-part--target' : ''}`}>
+          <Stack>
+            <Body uid={uid} profile={profile} />
+          </Stack>
+        </div>
+      ))}
+    </Stack>
+  );
 }
 
 function Home({ profile }: { profile: Profile }) {
@@ -54,137 +82,109 @@ function Home({ profile }: { profile: Profile }) {
   ].join(' · ');
   return (
     <Page>
-      <Section title={t('settings.app')}>
-        <Card padding="none">
-          <List label={t('settings.app')}>
-            <ListRow
-              leading={
-                <IconTile>
-                  <Blocks />
-                </IconTile>
-              }
-              title={t('settings.modules')}
-              meta={t('settings.modulesMeta', {
-                on: OPTIONAL_MODULES.filter((id) => isModuleOn(id, profile)).length,
-                all: OPTIONAL_MODULES.length,
-              })}
-              href="#/settings/modules"
-            />
-            <ListRow
-              leading={
-                <IconTile>
-                  <Palette />
-                </IconTile>
-              }
-              title={t('settings.appearance')}
-              meta={appearance}
-              href="#/settings/appearance"
-            />
-            <ListRow
-              leading={
-                <IconTile>
-                  <Sparkles />
-                </IconTile>
-              }
-              title={t('settings.style')}
-              meta={t('settings.styleMeta')}
-              href="#/settings/style"
-            />
-            <ListRow
-              leading={
-                <IconTile>
-                  <UserRound />
-                </IconTile>
-              }
-              title={t('settings.account')}
-              meta={profile.name}
-              href="#/settings/account"
-            />
-            <ListRow
-              leading={
-                <IconTile>
-                  <Users />
-                </IconTile>
-              }
-              title={t('settings.accounts')}
-              meta={t('accounts.count', { count: Math.max(1, accounts.value.length) })}
-              href="#/settings/accounts"
-            />
-            <ListRow
-              leading={
-                <IconTile>
-                  <Bell />
-                </IconTile>
-              }
-              title={t('settings.notifications')}
-              meta={
-                profile.notifHours.length
-                  ? sortedHours(profile.notifHours)
-                      .map((h) => formatClock(h * 60, locale()))
-                      .join(', ')
-                  : t('settings.push.noHoursShort')
-              }
-              href="#/settings/notifications"
-            />
-            <ListRow
-              leading={
-                <IconTile>
-                  <Trophy />
-                </IconTile>
-              }
-              title={t('settings.points')}
-              meta={t('settings.pointsMeta', { limit: formatInteger(profile.dailyLimit ?? DAILY_LIMIT_DEFAULT, locale()) })}
-              href="#/settings/points"
-            />
-            <ListRow
-              leading={
-                <IconTile>
-                  <Zap />
-                </IconTile>
-              }
-              title={t('settings.activities')}
-              meta={t('settings.activitiesMeta')}
-              href="#/settings/activities"
-            />
-            <ListRow
-              leading={
-                <IconTile>
-                  <ShieldCheck />
-                </IconTile>
-              }
-              title={t('settings.consistency')}
-              meta={t('settings.consistencyMeta')}
-              href="#/settings/consistency"
-            />
-          </List>
-        </Card>
-      </Section>
-      <Section title={t('settings.inModules')}>
-        <Card padding="none">
-          <List label={t('settings.inModules')}>
-            <ListRow
-              leading={
-                <IconTile>
-                  <ClipboardCheck />
-                </IconTile>
-              }
-              title={t('nav.chores')}
-              meta={t('settings.choresMeta')}
-              href="#/chores/defs"
-            />
-            <ListRow
-              leading={
-                <IconTile>
-                  <Wallet />
-                </IconTile>
-              }
-              title={t('nav.money')}
-              meta={t('settings.moneyMeta')}
-              href="#/money/settings"
-            />
-          </List>
-        </Card>
-      </Section>
+      <Stack>
+        <Section title={t('settings.app')}>
+          <Card padding="none">
+            <List label={t('settings.app')}>
+              <ListRow
+                leading={
+                  <IconTile>
+                    <Blocks />
+                  </IconTile>
+                }
+                title={t('settings.modules')}
+                meta={t('settings.modulesMeta', {
+                  on: OPTIONAL_MODULES.filter((id) => isModuleOn(id, profile)).length,
+                  all: OPTIONAL_MODULES.length,
+                })}
+                href="#/settings/modules"
+              />
+              <ListRow
+                leading={
+                  <IconTile>
+                    <Palette />
+                  </IconTile>
+                }
+                title={t('settings.appearance')}
+                meta={appearance}
+                href="#/settings/appearance"
+              />
+              <ListRow
+                leading={
+                  <IconTile>
+                    <UserRound />
+                  </IconTile>
+                }
+                title={t('settings.account')}
+                meta={[profile.name, ...(accounts.value.length > 1 ? [t('accounts.count', { count: accounts.value.length })] : [])].join(' · ')}
+                href="#/settings/account"
+              />
+              <ListRow
+                leading={
+                  <IconTile>
+                    <Bell />
+                  </IconTile>
+                }
+                title={t('settings.notifications')}
+                meta={
+                  profile.notifHours.length
+                    ? sortedHours(profile.notifHours)
+                        .map((h) => formatClock(h * 60, locale()))
+                        .join(', ')
+                    : t('settings.push.noHoursShort')
+                }
+                href="#/settings/notifications"
+              />
+              <ListRow
+                leading={
+                  <IconTile>
+                    <Trophy />
+                  </IconTile>
+                }
+                title={t('settings.points')}
+                meta={t('settings.pointsMeta', { limit: formatInteger(profile.dailyLimit ?? DAILY_LIMIT_DEFAULT, locale()) })}
+                href="#/settings/points"
+              />
+              <ListRow
+                leading={
+                  <IconTile>
+                    <ShieldCheck />
+                  </IconTile>
+                }
+                title={t('settings.consistency')}
+                meta={t('settings.consistencyMeta')}
+                href="#/settings/consistency"
+              />
+            </List>
+          </Card>
+        </Section>
+        <Section title={t('settings.inModules')}>
+          <Card padding="none">
+            <List label={t('settings.inModules')}>
+              <ListRow
+                leading={
+                  <IconTile>
+                    <ClipboardCheck />
+                  </IconTile>
+                }
+                title={t('nav.chores')}
+                meta={t('settings.choresMeta')}
+                href="#/chores/defs"
+              />
+              <ListRow
+                leading={
+                  <IconTile>
+                    <Wallet />
+                  </IconTile>
+                }
+                title={t('nav.money')}
+                meta={t('settings.moneyMeta')}
+                href="#/money/settings"
+              />
+            </List>
+          </Card>
+        </Section>
+      </Stack>
     </Page>
   );
 }
@@ -202,7 +202,8 @@ export default function SettingsModule({ params }: RouteProps) {
       </ButtonLink>
     </div>
   );
-  if (!isSection(id)) {
+  const { section, part } = partOf(id) ?? { section: id, part: 0 };
+  if (!isSection(section)) {
     return (
       <Page>
         {back}
@@ -212,14 +213,11 @@ export default function SettingsModule({ params }: RouteProps) {
       </Page>
     );
   }
-  const Body = SECTIONS[id];
   return (
     <Page>
       {back}
-      <h2 class="settings-title">{t(`settings.${id}`)}</h2>
-      <Stack>
-        <Body uid={current.user.uid} profile={current.profile} />
-      </Stack>
+      <h2 class="settings-title">{t(`settings.${section}`)}</h2>
+      <SectionParts section={section} part={part} uid={current.user.uid} profile={current.profile} />
     </Page>
   );
 }

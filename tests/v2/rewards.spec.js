@@ -1,6 +1,6 @@
 // What achievements unlock (rw-1; domain/rewards) on the Firebase emulators: themes of
 // one's own, the looks of Today's cards, the burst of a success and the arrangement of
-// Today, all from Settings → Nagrody i styl; and the wallet's card.
+// Today, all from Settings → Wygląd i nagrody; and the wallet's card.
 const { createUser, db } = require('../support/emulator');
 const { adminAccount } = require('../support/admin');
 const { test, expect, appUrl, openSignedIn, screenSettled } = require('../support/v2');
