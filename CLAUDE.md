@@ -59,7 +59,8 @@ ui (design system) i i18n nie znają domeny ani danych
 - Ikony tylko obok tekstu, nigdy zamiast niego (D9): `lucide-preact`, w `ui` przez `IconTile` albo jako `svg` z
   `aria-hidden`. Telefon: dolny pasek + drawer (D10). Motywy: LifeXP ciemny/jasny (jasny = styl referencyjny
   właściciela), iOS, Gold (PLAN.md 4.9).
-- Jedna aplikacja Firebase (`data/firebase.ts`), ładowana leniwie. `?emulator=1` na localhost podłącza emulatory
+- Jedna aplikacja Firebase (`data/firebase.ts`), ładowana leniwie. Wersja SDK jest dokładna (12.14.0):
+  od 12.15 plik rośnie o połowę, a `startAuth` zastępuje jego wewnętrzny krok (PERF.md przed każdą zmianą wersji). `?emulator=1` na localhost podłącza emulatory
   (`lib/emulator.ts`); na produkcji jest nieaktywne.
 - Testy przeglądarkowe v2 logują się na emulatorach (`tests/support/v2.js`: fixture `account`, `openSignedIn`).
   Service Worker jest w nich zablokowany, poza `tests/v2/offline.spec.js`.

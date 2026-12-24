@@ -1,7 +1,6 @@
-// The one Firebase app of v2. Same project, same default app name and the same
-// Firestore cache settings as v1 (core.js), so both share the signed-in session
-// and the IndexedDB cache on this origin (docs/v2/PLAN.md 3.2). SDK pinned to
-// 10.12.x until v1 is retired.
+// The one Firebase app. The default app name and the persistence settings are what v1
+// had, so an account signed in there stayed signed in (docs/v2/PLAN.md 3.2). The SDK's
+// version is exact: startAuth() below replaces one of its internal steps.
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   browserLocalPersistence,
@@ -47,7 +46,7 @@ export const app = initializeApp(CONFIG);
  * A session stored on this device opens at once. The SDK otherwise asks the server about
  * the account first and waits up to 30 s (60 s on a phone), and until it is done Firestore
  * answers nothing, not even from its cache. Its only public switch is being offline, so
- * this replaces the one internal step (the SDK is pinned to 10.12.x; without the step the
+ * this replaces the one internal step (checked with 12.14; without the step the
  * start is merely slower, tests/v2/weak-network.spec.js notices). data/auth.ts asks the
  * server right after, and signs out an account that is no longer valid.
  */
