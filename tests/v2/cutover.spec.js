@@ -178,7 +178,7 @@ test.describe('old addresses after the cutover', () => {
     await expect(page.locator('.topbar__title')).toHaveText('Gry');
     await page.goto(appUrl('#/games/flappy-bird'));
     await expect
-      .poll(() => page.frames().map((f) => new URL(f.url()).pathname))
+      .poll(() => page.frames().map((f) => (f.url() ? new URL(f.url()).pathname : ''))) // a frame just added has no address yet
       .toContain('/games/flappy/index.html');
     await page.goBack();
     await expect(page).toHaveURL(/#\/games$/);
