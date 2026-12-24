@@ -117,6 +117,7 @@ const loan = (n: number, grosze: number, repaid: number): Loan => ({
 });
 const note = (n: number, archived = false): Note => ({
   id: id(`note${n}`),
+  kind: 'text',
   title: `Notatka ${n}`,
   content: 'treść',
   icon: '',

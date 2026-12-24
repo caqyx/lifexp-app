@@ -329,7 +329,131 @@
     "notFound": "Nie ma takiej notatki. Mogła zostać usunięta.",
     "loadFailed": "Nie udało się wczytać notatek. Sprawdź połączenie.",
     "createdOn": "Utworzona {{date}}",
-    "inArchive": "W archiwum"
+    "inArchive": "W archiwum",
+    "kind": "Rodzaj",
+    "kinds": {
+      "text": "Notatka",
+      "mindmap": "Mapa myśli",
+      "board": "Tablica"
+    },
+    "kindAsk": {
+      "text": "Zmienić na notatkę?",
+      "mindmap": "Zmienić na mapę myśli?",
+      "board": "Zmienić na tablicę?"
+    },
+    "kindLoses": {
+      "text": "Cały wpisany tekst zostanie usunięty. Tego nie da się cofnąć.",
+      "mindmap": "Cała mapa myśli zostanie usunięta. Tego nie da się cofnąć.",
+      "board": "Wszystko na tablicy, także obrazy, zostanie usunięte. Tego nie da się cofnąć."
+    },
+    "kindConfirm": "Usuń i zmień"
+  },
+  "canvas": {
+    "about": {
+      "board": "Tablica „{{title}}”",
+      "mindmap": "Mapa myśli „{{title}}”"
+    },
+    "picture": "Zapisz obraz",
+    "details": "Szczegóły",
+    "tools": "Narzędzia",
+    "view": "Widok",
+    "undo": "Cofnij",
+    "redo": "Ponów",
+    "zoomOut": "Pomniejsz",
+    "zoomIn": "Powiększ",
+    "fit": "Całość",
+    "edit": "Edytuj",
+    "delete": "Usuń",
+    "duplicate": "Powiel",
+    "toFront": "Na wierzch",
+    "toTask": "Do zadań",
+    "isTask": "W zadaniach",
+    "colour": "Kolor",
+    "colours": {
+      "ink": "Tekst",
+      "violet": "Fioletowy",
+      "teal": "Turkusowy",
+      "green": "Zielony",
+      "yellow": "Żółty",
+      "orange": "Pomarańczowy",
+      "red": "Czerwony",
+      "pink": "Różowy"
+    },
+    "tool": {
+      "select": "Wybierz",
+      "hand": "Przesuń",
+      "pen": "Pióro",
+      "marker": "Zakreślacz",
+      "eraser": "Gumka",
+      "sticky": "Karteczka",
+      "text": "Tekst",
+      "shape": "Kształt",
+      "arrow": "Strzałka",
+      "image": "Obraz"
+    },
+    "widths": {
+      "thin": "Cienka",
+      "medium": "Średnia",
+      "thick": "Gruba"
+    },
+    "shapes": {
+      "rect": "Prostokąt",
+      "ellipse": "Elipsa",
+      "diamond": "Romb"
+    },
+    "items": "Elementy",
+    "item": {
+      "sticky": "Karteczka",
+      "text": "Tekst",
+      "shape": "Kształt",
+      "image": "Obraz"
+    },
+    "typeText": "Tekst",
+    "startTitle": "Od czego zacząć?",
+    "startLead": "Weź pustą tablicę albo gotowy układ. Wszystko da się potem zmienić.",
+    "startEmpty": "Pusta tablica",
+    "templates": {
+      "prosCons": "Za i przeciw",
+      "week": "Plan tygodnia",
+      "brainstorm": "Burza mózgów",
+      "stages": "Etapy pracy"
+    },
+    "template": {
+      "pros": "Za",
+      "cons": "Przeciw",
+      "todo": "Do zrobienia",
+      "doing": "W trakcie",
+      "done": "Zrobione",
+      "topic": "Temat",
+      "days": [
+        "Poniedziałek",
+        "Wtorek",
+        "Środa",
+        "Czwartek",
+        "Piątek",
+        "Sobota",
+        "Niedziela"
+      ]
+    },
+    "map": {
+      "child": "Podpunkt",
+      "sibling": "Obok",
+      "tidy": "Uporządkuj",
+      "type": "Tekst pomysłu",
+      "empty": "Nowy pomysł",
+      "limit": "Mapa ma już {{max}} pomysłów. Usuń któryś, żeby dodać nowy."
+    },
+    "full": "Nie ma już miejsca w tej notatce. Usuń coś, żeby dodać nowe rzeczy.",
+    "imageLimit": "Na tablicy mieści się {{max}} obrazów.",
+    "imageFailed": "Nie udało się dodać tego obrazu.",
+    "nothingToSave": "Tablica jest pusta.",
+    "pictureSaved": "Obraz zapisany.",
+    "pictureFailed": "Nie udało się zapisać obrazu.",
+    "taskMade": "Zadanie dodane na dziś.",
+    "taskSee": "Zobacz",
+    "taskFailed": "Nie udało się dodać zadania.",
+    "taskLimit": "Masz już najwięcej otwartych zadań. Zrób albo usuń któreś.",
+    "taskTooLong": "Ten tekst jest za długi na zadanie."
   },
   "tasks": {
     "count": "{{count}} z {{max}} zadań",

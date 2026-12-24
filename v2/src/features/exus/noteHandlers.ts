@@ -36,7 +36,7 @@ export const NOTE_HANDLERS = {
           // The note goes again, unless it was edited in the meantime: then its new text would be lost.
           run: async () => {
             const now = notes.value.list?.find((n) => n.id === id);
-            if (now && (now.title !== title || now.content !== content)) throw new Error('edited');
+            if (now && (now.kind !== 'text' || now.title !== title || now.content !== content)) throw new Error('edited');
             await deleteNote(uid, id);
           },
         },

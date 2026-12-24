@@ -98,7 +98,7 @@ const loan: Loan = {
   createdAt: null,
   completedAt: null,
 };
-const note: Note = { id: 'note-id-1', title: 'Lista zakupów', content: 'mleko', icon: '', color: '', createdAt: null, archived: false };
+const note: Note = { id: 'note-id-1', kind: 'text' as const, title: 'Lista zakupów', content: 'mleko', icon: '', color: '', createdAt: null, archived: false };
 
 export function typicalContext() {
   return buildContext({

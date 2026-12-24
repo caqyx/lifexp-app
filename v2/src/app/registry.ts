@@ -155,7 +155,9 @@ export const FEATURES: readonly FeatureDef[] = [
     labelKey: 'nav.notes',
     optional: 'notes',
     icon: NotebookPen,
-    paths: ['/notes', '/notes/:id'],
+    paths: ['/notes', '/notes/:id', '/notes/:id/open'],
+    // A mind map or a whiteboard takes the whole screen.
+    bare: ['/notes/:id/open'],
     nav: { section: 'writing', order: 10 },
     stage: '3a',
     view: () => import('@/features/notes/NotesModule'),

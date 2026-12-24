@@ -11,12 +11,14 @@ import {
   Lightbulb,
   type LucideIcon,
   Music,
+  Network,
   Notebook,
   Plane,
+  Presentation,
   ShoppingCart,
   Star,
 } from 'lucide-preact';
-import { isNoteIcon, type NoteIcon } from '@/domain/notes';
+import { isNoteIcon, type NoteIcon, type NoteKind } from '@/domain/notes';
 
 const ICONS: Readonly<Record<NoteIcon, LucideIcon>> = {
   'ti-notebook': Notebook,
@@ -33,14 +35,17 @@ const ICONS: Readonly<Record<NoteIcon, LucideIcon>> = {
   'ti-music': Music,
 };
 
+const KIND_ICONS = { mindmap: Network, board: Presentation } as const;
+
 /** v1 renders "" (and anything unknown) as the notebook. */
 export function noteIconOf(icon: string): LucideIcon {
   return isNoteIcon(icon) ? ICONS[icon] : Notebook;
 }
 
 /** Decorative: the note's title next to it says what it is (D9). */
-export function NoteBadge({ icon, color, size = 'md' }: { icon: string; color: string; size?: 'md' | 'lg' }) {
-  const Icon = noteIconOf(icon);
+export function NoteBadge({ icon, color, kind = 'text', size = 'md' }: { icon: string; color: string; kind?: NoteKind; size?: 'md' | 'lg' }) {
+  // Without an icon of its own, a mind map or a whiteboard shows what it is.
+  const Icon = icon || kind === 'text' ? noteIconOf(icon) : KIND_ICONS[kind];
   return (
     <span
       class={`notes-badge notes-badge--${size}${color ? '' : ' notes-badge--plain'}`}

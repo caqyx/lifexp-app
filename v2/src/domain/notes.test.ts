@@ -3,7 +3,7 @@ import { canAddNote, NOTE_MAX_LINES, noteExcerpt, noteProblem, notesInView, NOTE
 
 let n = 0;
 const note = (patch: Partial<Note> = {}): Note => ({
-  id: `n${(n += 1)}`,
+  id: `n${(n += 1)}`, kind: 'text', 
   title: 'Tytuł',
   content: '',
   icon: '',

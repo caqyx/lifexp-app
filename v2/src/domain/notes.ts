@@ -31,11 +31,20 @@ export const isNoteIcon = (icon: string): icon is NoteIcon => (NOTE_ICONS as rea
 /** v1 NOTE_COLOR_PRESETS, in its order. "" = no colour. */
 export const NOTE_COLORS = ['#6c63ff', '#4ecca3', '#ffd700', '#ff6b6b', '#8a8fa8', '#ff9f43', '#00d2d3', '#feca57'] as const;
 
+/**
+ * What a note is (nb-1, owner 2026-12-27): one of these at a time. Changing it empties
+ * the note, after asking. A mind map's and a whiteboard's content is in noteCanvas.
+ */
+export const NOTE_KINDS = ['text', 'mindmap', 'board'] as const;
+export type NoteKind = (typeof NOTE_KINDS)[number];
+export type CanvasKind = Exclude<NoteKind, 'text'>;
+
 /** users/{uid}/notes/{id}. */
 export interface Note {
   id: string;
+  kind: NoteKind;
   title: string;
-  /** Markdown. */
+  /** Markdown; '' unless the kind is text. */
   content: string;
   /** v1 Tabler class name (NOTE_ICONS); "" = none chosen. v2 draws it with its lucide twin. */
   icon: string;

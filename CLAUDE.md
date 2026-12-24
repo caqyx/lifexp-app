@@ -99,6 +99,9 @@ ui (design system) i i18n nie znają domeny ani danych
   wejście zwalnia do miejsca, wyjście jest krótsze. `prefers-reduced-motion` = 0 ms (tokeny robią to same). Czego nie
   zrobi CSS, to `ui/motion.ts` (`playEnter`, `cssDurationMs`). Test: `tests/v2/motion.spec.js`. Testy mierzące
   pozycję elementów ekranu czekają na `screenSettled(page)` (`tests/support/v2.js`), inaczej łapią klatkę wjazdu.
+- Tablica i mapa myśli (`features/notes/canvas`): to, co na płótnie, zmienia się tylko przez `useCanvasDoc.commit` (cofanie i zapis
+  samych zmian); logika w `domain/board`, `domain/mindmap`. Element rysowany na `<canvas>` ma też wpis na ukrytej liście
+  dla czytnika ekranu i klawiatury. Pełny ekran bez menu: adres `/notes/:id/open` w `bare` modułu.
 - Wykresy: `ui/components/BarChart` (jedna seria, jedna oś od zera, każda wartość także w tekście). Dwie miary
   o różnych jednostkach = dwa wykresy, nigdy dwie osie.
 
