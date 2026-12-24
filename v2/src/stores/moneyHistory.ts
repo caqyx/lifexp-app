@@ -39,6 +39,9 @@ export function watchHistory(sources: HistorySources, first: string | null, set:
     wanted = from;
     const mine = ++run;
     stopAll(next);
+    /** What is left before `from`; null until this load's own answer (the previous one's is about a later day). */
+    let left: string | null = null;
+    let here = false;
     const arrived = (txs: MoneyTx[]) => {
       if (mine !== run) return;
       if (next.length > 0) {
@@ -46,7 +49,12 @@ export function watchHistory(sources: HistorySources, first: string | null, set:
         [current, next] = [next, current];
       }
       shown = true;
-      set({ txs, from, loadingOlder: false, ...(from === null ? { older: null } : {}) });
+      here = true;
+      set({ txs, from, older: left, loadingOlder: false });
+    };
+    const olderChanged = (day: string | null) => {
+      left = day;
+      if (mine === run && here) set({ older: day });
     };
     const failed = (error: unknown) => {
       if (mine !== run) return;
@@ -59,7 +67,7 @@ export function watchHistory(sources: HistorySources, first: string | null, set:
     const started: (() => void)[] = [() => undefined];
     next = started;
     started.push(sources.txs(from, arrived, failed));
-    if (from !== null) started.push(sources.older(from, (older) => mine === run && set({ older }), failed));
+    if (from !== null) started.push(sources.older(from, olderChanged, failed));
   };
   load(first);
 

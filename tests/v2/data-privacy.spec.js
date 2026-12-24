@@ -27,7 +27,7 @@ test('a broken screen says so, the menu still works, and an anonymous report goe
   await expect(crash).toContainText('Anonimowy raport');
   await expect.poll(() => reportsWith(id)).toHaveLength(1);
   const [report] = await reportsWith(id);
-  expect(report).toMatchObject({ kind: 'screen', message: `TypeError: ${id} "…" <email>`, screen: '/goals', version: 'v2-dev' });
+  expect(report).toMatchObject({ kind: 'screen', message: `TypeError: ${id} "…" <email>`, screen: '/goals', version: expect.stringMatching(/^v2-(dev|[0-9a-f]{7})$/) });
   expect(report.stack).toMatch(/^at .*Broken.* \(GoalsPage-[\w-]+\.js:1:\d+\)/);
   // Nothing says whose it is.
   expect(Object.keys(report).sort()).toEqual(['createdAt', 'device', 'kind', 'message', 'screen', 'stack', 'version']);

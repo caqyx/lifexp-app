@@ -82,6 +82,26 @@ describe.each([true, false])('money history (answers at once: %s)', (atOnce) => 
   });
 });
 
+test('until it is known what is older still, nothing is offered: a second tap would ask for the same months', () => {
+  let answerOlder: ((day: string | null) => void) | undefined;
+  let now: Partial<HistoryState> = {};
+  const history = watchHistory(
+    {
+      txs: (_from, onChange) => (onChange([tx('2026-12-20')]), () => undefined),
+      older: (_from, onChange) => ((answerOlder = onChange), () => undefined),
+    },
+    '2026-09-01',
+    (patch) => (now = { ...now, ...patch }),
+    () => undefined,
+  );
+  answerOlder!('2026-01-05');
+  expect(now.older).toBe('2026-01-05');
+  history.extend('2025-02-01');
+  expect(now).toMatchObject({ from: '2025-02-01', older: null });
+  answerOlder!('2024-02-10');
+  expect(now.older).toBe('2024-02-10');
+});
+
 test('asked for everything while the first part is on its way: only the last request counts', () => {
   const h = setup('2026-09-01', false);
   h.history.extend(null);
