@@ -196,11 +196,11 @@ export const FEATURES: readonly FeatureDef[] = [
     id: 'reports',
     labelKey: 'nav.reports',
     icon: Megaphone,
-    paths: ['/reports', '/reports/broadcasts', '/reports/updates'],
+    paths: ['/reports', '/reports/broadcasts', '/reports/updates', '/reports/crashes'],
     nav: { section: 'system', order: 20 },
     stage: '4',
     view: () => import('@/features/reports/ReportsModule'),
-    views: ['/reports', '/reports/broadcasts', '/reports/updates'],
+    views: ['/reports', '/reports/broadcasts', '/reports/updates', '/reports/crashes'],
   },
   {
     id: 'settings',

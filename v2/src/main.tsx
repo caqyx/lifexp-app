@@ -6,6 +6,8 @@ import '@/app/shell.css';
 import { effect } from '@preact/signals';
 import { render } from 'preact';
 import { App } from '@/app/App';
+import { watchErrors } from '@/app/crash';
+import { CrashBoundary } from '@/app/CrashBoundary';
 import { startLanguageSync } from '@/app/language';
 import { localStorageOrNull, removeSiriOus } from '@/app/legacy';
 import { afterFirstScreen, registerServiceWorker, reloadOnStaleChunk } from '@/app/pwa';
@@ -33,6 +35,7 @@ startLanguageSync();
 startThemeSync();
 startRouter();
 reloadOnStaleChunk();
+watchErrors();
 removeSiriOus(localStorageOrNull());
 followOtherTabs();
 void startSession();
@@ -55,7 +58,9 @@ if (!root) throw new Error('Missing #app root element');
 void languageReady.then(() =>
   render(
     <>
-      <App />
+      <CrashBoundary>
+        <App />
+      </CrashBoundary>
       <UpdateBanner />
       <GlassFilters />
     </>,

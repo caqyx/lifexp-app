@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from 'node:url';
 import preact from '@preact/preset-vite';
 import { defineConfig } from 'vite';
 import { VitePWA, type ManifestOptions } from 'vite-plugin-pwa';
+import { dictionaryParts } from './tools/dictionary-parts';
 import { bundleBudget } from './tools/bundle-budget.ts';
 import { shellCopies } from './tools/shell-copies.ts';
 import { startFilesPlugin } from './tools/start-files.ts';
@@ -33,6 +34,8 @@ export default defineConfig({
   // local previews and tests (copies in other folders say where the root is: tools/shell-copies.ts).
   base: './',
   plugins: [
+    // Each screen brings its own Polish texts (tools/dictionary-parts.ts).
+    dictionaryParts(),
     preact(),
     // The start-up JS and CSS stay within budget (docs/v2/PERF.md).
     bundleBudget(),

@@ -1108,7 +1108,8 @@
     },
     "activityColorOther": "Current colour",
     "consistency": "Data consistency",
-    "consistencyMeta": "Points and balance set against history",
+    "data": "Data and privacy",
+    "dataMeta": "Downloading data, crash reports, consistency",
     "consistencyNote": "Adds points and the balance up again from history and compares them with what the account says. Changes nothing.",
     "consistencyRun": "Check consistency",
     "consistencyFailed": "Could not check. An internet connection is needed.",
@@ -1234,6 +1235,76 @@
     "start": "Save and start",
     "saveFailed": "Could not save. Check your connection and try again."
   },
+  "crash": {
+    "title": "Something went wrong",
+    "body": "This screen stopped working. Your saved data is safe.",
+    "reported": "An anonymous crash report goes to the maker of LifeXP.",
+    "reload": "Reload",
+    "home": "Back to Today",
+    "settingsTitle": "Crash reports",
+    "settingsLabel": "Send anonymous reports",
+    "settingsNote": "When something in LifeXP breaks, its maker gets the error, the screen’s name, the app version and the kind of device and browser. No name, e-mail, note contents or amounts."
+  },
+  "crashes": {
+    "note": "Errors from everyone’s devices, without saying whose. Delete an entry once the bug is fixed.",
+    "none": "No crashes.",
+    "loadFailed": "Could not load the crashes. Check the connection and that the new Firestore rules are published.",
+    "kinds": {
+      "screen": "A screen stopped working",
+      "background": "An error in the background"
+    },
+    "times": "Times",
+    "last": "Last",
+    "screen": "Screen",
+    "device": "Device",
+    "version": "Version",
+    "stack": "Technical details",
+    "delete": "Delete",
+    "deleteNamed": "Delete: {{message}}",
+    "deleted": "Deleted.",
+    "deleteFailed": "Could not delete. Check the connection."
+  },
+  "dataExport": {
+    "title": "Download my data",
+    "note": "The files are made on this device. An internet connection is needed. Books and game records are only on the device, so they are not included.",
+    "save": "Download",
+    "saveNamed": "Download: {{name}}",
+    "saved": "File ready: {{file}}",
+    "failed": "Could not download the data. Check the connection and try again.",
+    "kinds": {
+      "all": "Everything",
+      "money": "Transactions",
+      "activities": "Activities",
+      "notes": "Notes"
+    },
+    "about": {
+      "all": "The account’s whole history, a JSON file",
+      "money": "For a spreadsheet, a CSV file",
+      "activities": "For a spreadsheet, a CSV file",
+      "notes": "For a spreadsheet, a CSV file"
+    },
+    "columns": {
+      "money": [
+        "Date",
+        "Amount (PLN)",
+        "Category",
+        "Note",
+        "Points taken"
+      ],
+      "activities": [
+        "When",
+        "Activity",
+        "Minutes",
+        "Points",
+        "Description"
+      ],
+      "notes": [
+        "Created",
+        "Title",
+        "Content"
+      ]
+    }
+  },
   "reports": {
     "newTitle": "Report a bug",
     "newHint": "Something broken or looks wrong? Describe it. One report a day.",
@@ -1288,6 +1359,7 @@
     "viewReports": "Reports",
     "viewBroadcasts": "Messages",
     "viewUpdates": "Updates",
+    "viewCrashes": "Crashes",
     "updatesIntro": "What we added and fixed in each version of LifeXP.",
     "version": "Version {{v}}",
     "adminTabs": "Reports by state",

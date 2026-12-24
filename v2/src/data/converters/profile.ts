@@ -56,6 +56,8 @@ export function profileFromData(data: DocumentData): Profile {
       : [],
     rewards: rewardsFromData(data.rewards),
     lastBugReportAt: typeof data.lastBugReportAt === 'string' && data.lastBugReportAt !== '' ? data.lastBugReportAt : null,
+    // New in v2 (rel-1): missing means on.
+    crashReports: data.crashReports !== false,
     notifHours: notifHoursFromData(data.notifHours),
     // New in v2 (M4): missing means v1's UTC days.
     dayKeyMode: data.dayKeyMode === 'local' ? 'local' : 'utc',

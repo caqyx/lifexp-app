@@ -1108,7 +1108,8 @@
     },
     "activityColorOther": "Obecny kolor",
     "consistency": "Spójność danych",
-    "consistencyMeta": "Punkty i saldo porównane z historią",
+    "data": "Dane i prywatność",
+    "dataMeta": "Pobieranie danych, raporty o błędach, spójność",
     "consistencyNote": "Liczy punkty i saldo od nowa z historii i porównuje z tym, co zapisane na koncie. Niczego nie zmienia.",
     "consistencyRun": "Sprawdź spójność",
     "consistencyFailed": "Nie udało się sprawdzić. Potrzebne jest połączenie z internetem.",
@@ -1234,6 +1235,76 @@
     "start": "Zapisz i zacznij",
     "saveFailed": "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie."
   },
+  "crash": {
+    "title": "Coś poszło nie tak",
+    "body": "Ten ekran przestał działać. Zapisane dane są bezpieczne.",
+    "reported": "Anonimowy raport o błędzie trafi do twórcy LifeXP.",
+    "reload": "Odśwież",
+    "home": "Wróć na Dziś",
+    "settingsTitle": "Raporty o błędach",
+    "settingsLabel": "Wysyłaj anonimowe raporty",
+    "settingsNote": "Gdy coś w LifeXP się zepsuje, wyślemy twórcy opis błędu, nazwę ekranu, wersję aplikacji oraz rodzaj urządzenia i przeglądarki. Bez imienia, e-maila, treści notatek i kwot."
+  },
+  "crashes": {
+    "note": "Błędy z urządzeń wszystkich osób, bez informacji czyich. Usuń wpis, gdy błąd jest naprawiony.",
+    "none": "Brak awarii.",
+    "loadFailed": "Nie udało się wczytać awarii. Sprawdź połączenie i czy nowe reguły Firestore są opublikowane.",
+    "kinds": {
+      "screen": "Ekran przestał działać",
+      "background": "Błąd w tle"
+    },
+    "times": "Ile razy",
+    "last": "Ostatnio",
+    "screen": "Ekran",
+    "device": "Urządzenie",
+    "version": "Wersja",
+    "stack": "Szczegóły techniczne",
+    "delete": "Usuń",
+    "deleteNamed": "Usuń: {{message}}",
+    "deleted": "Usunięto.",
+    "deleteFailed": "Nie udało się usunąć. Sprawdź połączenie."
+  },
+  "dataExport": {
+    "title": "Pobierz moje dane",
+    "note": "Pliki powstają na tym urządzeniu. Potrzebne jest połączenie z internetem. Książki i rekordy z gier są tylko na urządzeniu, więc ich tu nie ma.",
+    "save": "Pobierz",
+    "saveNamed": "Pobierz: {{name}}",
+    "saved": "Plik gotowy: {{file}}",
+    "failed": "Nie udało się pobrać danych. Sprawdź połączenie i spróbuj ponownie.",
+    "kinds": {
+      "all": "Wszystko",
+      "money": "Transakcje",
+      "activities": "Aktywności",
+      "notes": "Notatki"
+    },
+    "about": {
+      "all": "Cała historia konta, plik JSON",
+      "money": "Do arkusza, plik CSV",
+      "activities": "Do arkusza, plik CSV",
+      "notes": "Do arkusza, plik CSV"
+    },
+    "columns": {
+      "money": [
+        "Data",
+        "Kwota (zł)",
+        "Kategoria",
+        "Notatka",
+        "Punkty zabrane"
+      ],
+      "activities": [
+        "Kiedy",
+        "Aktywność",
+        "Minuty",
+        "Punkty",
+        "Opis"
+      ],
+      "notes": [
+        "Utworzono",
+        "Tytuł",
+        "Treść"
+      ]
+    }
+  },
   "reports": {
     "newTitle": "Zgłoś błąd",
     "newHint": "Coś nie działa albo wygląda źle? Opisz to. Jedno zgłoszenie dziennie.",
@@ -1288,6 +1359,7 @@
     "viewReports": "Zgłoszenia",
     "viewBroadcasts": "Wiadomości",
     "viewUpdates": "Aktualizacje",
+    "viewCrashes": "Awarie",
     "updatesIntro": "Co dodaliśmy i naprawiliśmy w kolejnych wersjach LifeXP.",
     "version": "Wersja {{v}}",
     "adminTabs": "Zgłoszenia według stanu",

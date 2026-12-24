@@ -28,6 +28,7 @@ const profile: Profile = {
   pendingParentEmail: null,
   autoReport: false,
   parentAlerts: true,
+  crashReports: true,
   modulesChosen: true,
   enabledModules: ['chores', 'money', 'stats', 'notes', 'aichat'],
   disabledModules: null,

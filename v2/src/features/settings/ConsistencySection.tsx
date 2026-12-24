@@ -148,24 +148,26 @@ export function ConsistencySection({ uid }: { uid: string; profile: Profile }) {
 
   return (
     <>
-      <Card>
-        <Stack gap="sm">
-          <p class="settings-note">{t('settings.consistencyNote')}</p>
-          <div>
-            <Button onClick={run} busy={status === 'running'}>
-              {t('settings.consistencyRun')}
-            </Button>
-          </div>
-          {status === 'failed' && (
-            <p class="settings-problem" role="alert">
-              {t('settings.consistencyFailed')}
+      <Section title={t('settings.consistency')}>
+        <Card>
+          <Stack gap="sm">
+            <p class="settings-note">{t('settings.consistencyNote')}</p>
+            <div>
+              <Button onClick={run} busy={status === 'running'}>
+                {t('settings.consistencyRun')}
+              </Button>
+            </div>
+            {status === 'failed' && (
+              <p class="settings-problem" role="alert">
+                {t('settings.consistencyFailed')}
+              </p>
+            )}
+            <p class={`settings-verdict tone-${issues === 0 ? 'positive' : 'warning'}`} role="status">
+              {result && (issues === 0 ? t('settings.consistencyAllOk') : t('settings.consistencyIssues', { count: issues }))}
             </p>
-          )}
-          <p class={`settings-verdict tone-${issues === 0 ? 'positive' : 'warning'}`} role="status">
-            {result && (issues === 0 ? t('settings.consistencyAllOk') : t('settings.consistencyIssues', { count: issues }))}
-          </p>
-        </Stack>
-      </Card>
+          </Stack>
+        </Card>
+      </Section>
       {result && <Results result={result} />}
     </>
   );

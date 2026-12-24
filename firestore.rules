@@ -122,6 +122,22 @@ match /users/{uid} {
       allow create, update, delete: if isBugAdmin();
     }
 
+    // Raporty o awariach aplikacji (rel-1): dodaje każdy zalogowany, bez niczego, co mówi, czyj
+    // to raport; czyta i kasuje tylko admin. Tylko te pola i te długości (v2/src/domain/crash.ts).
+    match /crashReports/{id} {
+      function text(name, most) {
+        return request.resource.data[name] is string && request.resource.data[name].size() <= most;
+      }
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasAll(['kind', 'message', 'stack', 'screen', 'version', 'device', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['kind', 'message', 'stack', 'screen', 'version', 'device', 'createdAt'])
+        && request.resource.data.kind in ['screen', 'background']
+        && text('message', 300) && text('stack', 3000) && text('screen', 80) && text('version', 40) && text('device', 80)
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isBugAdmin();
+      allow update: if false;
+    }
+
     // Allowlist kont testowych AI Assistant. Klient może sprawdzić tylko,
     // czy JEGO WŁASNY uid tam jest (żeby pokazać/ukryć przycisk AI w UI).
     // Dodawanie/usuwanie wpisów robi wyłącznie Cloud Function (Admin SDK).
