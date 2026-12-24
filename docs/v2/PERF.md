@@ -128,7 +128,7 @@ Powrót nie zależy już od sieci: wcześniej strona czekała na nią do 3 s, a 
   wersja instaluje się w tle, a pasek „Dostępna nowa wersja” pokazuje się, gdy jest gotowa do przejęcia.
 - **Sesja z urządzenia** (`data/firebase.ts`): pominięte pytanie SDK o konto przed startem; `data/auth.ts`
   `confirmSession` pyta zaraz po nim i wylogowuje konto, którego serwer już nie uznaje. To wewnętrzny krok SDK
-  10.12.x: przy zmianie wersji Firebase sprawdź go (`tests/v2/weak-network.spec.js` padnie, jeśli zniknie).
+  12.14: przy zmianie wersji Firebase sprawdź go (`tests/v2/weak-network.spec.js` padnie, jeśli zniknie).
 - **Podział plików** (`tools/start-files.ts`): do instalacji start, logowanie, angielski i ekrany paska dolnego;
   reszta w `lifexp-v2-screens` (`src/swFill.ts`): z wyprzedzeniem na dobrej sieci, przerywana przy < ~1 Mb/s,
   oszczędzaniu danych albo 3G. Worker pdf.js (110 kB) nie jest już pobierany przez każdego.
@@ -179,9 +179,22 @@ teksty przychodzą razem z ekranem, który ich używa, i niczego nie trzeba wpis
 
 Budżet JS startu: 240 → 200 KiB, żeby zysk został. Angielski nadal jest jednym plikiem (80 kB, tylko dla używających go).
 
+## Firebase 12.14, nie najnowszy (rel-5, 2026-12-24)
+
+Rozmiar pliku `firebase-*.js` naszej aplikacji (surowo / gzip):
+
+| Wersja | Rozmiar |
+|---|---|
+| 10.12.0 (poprzednia) | 406 / 120 kB |
+| **12.14.0 (obecna)** | 422 / 126 kB |
+| 12.15.0 | 638 / 187 kB |
+| 13.5.1 | 677 / 200 kB |
+
+Od 12.15 plik rośnie o połowę, choć niczego nowego z niego nie używamy. Przed następną zmianą wersji zmierz to samo.
+
 ## Co zostaje (świadomie nie ruszone)
 
-- Firebase (Auth + Firestore) to 395 kB surowo / 117 kB gzip — największy plik startu; przypięty do 10.12.x i
+- Firebase (Auth + Firestore) to 395 kB surowo / 117 kB gzip — największy plik startu; przypięty dokładnie (12.14.0, niżej) i
   już ładowany leniwie. Na wolnym 4G to on wyznacza czas do pierwszego ekranu.
 - i18next (~43 kB) w wejściu: wymiana biblioteki to osobna, większa zmiana.
 - Otwarcie arkusza: koszt to głównie natywne `showModal()`/`close()` (styl całego dokumentu, `inert`), ~25 ms przy 4×.
