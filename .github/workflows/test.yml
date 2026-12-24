@@ -38,8 +38,35 @@ jobs:
   v2:
     name: v2 checks and site build
     runs-on: ubuntu-24.04
-    # Checks, build and ~6 min of browser tests; the rest is room for a slow install.
-    timeout-minutes: 30
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            v2/package-lock.json
+      - run: npm ci --prefix v2
+      # typecheck, architecture lint, unit tests
+      - run: npm run check --prefix v2
+      - run: npm run build --prefix v2
+      # Same assembly as the Deploy workflow, so a missing file fails here, not in production.
+      - run: node scripts/build-site.js --out _site
+
+  browser:
+    # The same tests as `npm run test:v2`, shared out between machines: one would take ~15 min.
+    name: v2 browser tests ${{ matrix.part }}/4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      # Every failure in one run, not only the first machine's.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      PLAYWRIGHT_SHARD: ${{ matrix.part }}/4
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -62,11 +89,6 @@ jobs:
       - run: npm ci --prefix v2
       # test:v2 runs exusTurn on the Functions emulator (fake model, no key).
       - run: npm ci --prefix functions
-      # typecheck, architecture lint, unit tests
-      - run: npm run check --prefix v2
-      - run: npm run build --prefix v2
-      # Same assembly as the Deploy workflow, so a missing file fails here, not in production.
-      - run: node scripts/build-site.js --out _site
       # The app in a real browser, signed in on the emulators: login and boot
       # gates, drawer, sidebar, themes, layout (tests/v2). Rebuilds v2 (seconds).
       - run: npm ci
@@ -108,7 +130,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-v2-results
+          name: playwright-v2-results-${{ matrix.part }}
           path: |
             test-results/
             firestore-debug.log
