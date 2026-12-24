@@ -4,7 +4,7 @@
 // the same time as another one keeps both (B13).
 const { Timestamp } = require('firebase-admin/firestore');
 const { FieldValue } = require('firebase-admin/firestore');
-const { createUser, db, openApp, serveCdnFromNpm, signInToApp, todayUtcKey } = require('../support/emulator');
+const { createUser, db, todayUtcKey } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -141,34 +141,4 @@ test('a new message from the admin is marked, read in the thread, and a reply ke
   // Read marks live under v1's key, so v1 on this device counts it read too.
   const marks = await page.evaluate(() => JSON.parse(localStorage.getItem('lifexp-bug-read') || '{}'));
   expect(marks[`thread-${account.uid}`]).toBeTruthy();
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 lists a report sent in v2', async ({ page, context }) => {
-    const account = await createUser({ tag: 'reports-v2-to-v1', profile: { name: 'Ola' } });
-    await openSignedIn(page, account, '#/reports');
-    const sheet = await fillReport(page, SALDO);
-    await sheet.getByRole('button', { name: 'Wyślij zgłoszenie' }).click();
-    await expect.poll(async () => (await reportsOf(account.uid)).length).toBe(1);
-    await serveCdnFromNpm(context);
-    await openApp(page);
-    await page.evaluate(() => window.showPage('report-bug'));
-    await expect(page.locator('#my-bug-reports')).toContainText('Saldo');
-  });
-
-  test('parity: v1 sends the same report as the same document', async ({ page, context }) => {
-    const account = await createUser({ tag: 'reports-v1', profile: { name: 'Ola' } });
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.evaluate(() => window.showPage('report-bug'));
-    await page.fill('#bug-title', SALDO.title);
-    await page.selectOption('#bug-area', 'money');
-    await page.fill('#bug-desc', SALDO.description);
-    await page.click('#bug-submit-btn');
-    await expect.poll(async () => (await reportsOf(account.uid)).map(written)).toEqual([SALDO_DOC(account)]);
-    // v1 writes the report first and lastBugReportAt in a second write (bug-reports.js), so wait for it.
-    await expect.poll(async () => (await db.doc(`users/${account.uid}`).get()).data()?.lastBugReportAt?.slice(0, 10)).toBe(todayUtcKey());
-  });
 });

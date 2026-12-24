@@ -23,7 +23,15 @@ export const SHELL_COPIES: readonly ShellCopy[] = [
   { file: 'app.html', root: './', canonical: true },
   { file: 'verify.html', root: './', canonical: true },
   { file: 'parent.html', root: './', hash: '#/parent', canonical: true },
+  // v1's FPS game is gone with v1 (rel-4): its address opens the games of v2.
+  { file: 'fps.html', root: './', hash: '#/games', canonical: true },
   { file: 'v2/index.html', root: '../', manifest: 'manifest.webmanifest' },
+  // v1 as it was under /v1/ after the cutover, until rel-4.
+  { file: 'v1/index.html', root: '../', manifest: 'manifest.json' },
+  { file: 'v1/app.html', root: '../', manifest: 'manifest.json' },
+  { file: 'v1/verify.html', root: '../', manifest: 'manifest.json' },
+  { file: 'v1/parent.html', root: '../', hash: '#/parent', manifest: 'manifest.json' },
+  { file: 'v1/fps.html', root: '../', hash: '#/games', manifest: 'manifest.json' },
 ];
 
 /** The meta tag lib/app-root.ts reads: where the app's root is, relative to this page. */
@@ -51,7 +59,7 @@ export function shellCopy(indexHtml: string, copy: ShellCopy): string {
 }
 
 /**
- * The manifest of an app installed while v2 lived under /v2/: the same start page (so the
+ * The manifest of an app installed from another folder (v2 while it lived under /v2/, v1 under /v1/): the same start page (so the
  * same identity: Chrome's id is the start_url when no id is given) with the scope widened
  * to the whole site, so the root is no longer "outside the app".
  */
@@ -74,10 +82,12 @@ export function shellCopies(manifest: object): Plugin {
       const index = bundle['index.html'];
       if (!index || index.type !== 'asset') this.error('index.html is missing from the build');
       const html = String(index.source);
+      const manifests = new Set<string>();
       for (const copy of SHELL_COPIES) {
         this.emitFile({ type: 'asset', fileName: copy.file, source: shellCopy(html, copy) });
-        if (copy.manifest) {
-          const dir = copy.file.slice(0, copy.file.lastIndexOf('/') + 1);
+        const dir = copy.file.slice(0, copy.file.lastIndexOf('/') + 1);
+        if (copy.manifest && !manifests.has(dir)) {
+          manifests.add(dir);
           this.emitFile({ type: 'asset', fileName: `${dir}${copy.manifest}`, source: JSON.stringify(legacyV2Manifest(manifest)) });
         }
       }

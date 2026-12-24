@@ -2,7 +2,7 @@
 // the same numbers as v1's stats page and dashboard on the same account, the
 // history a page at a time, and not a single write from v2.
 const { Timestamp } = require('firebase-admin/firestore');
-const { createUser, db, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -144,41 +144,6 @@ test('a bar shows its day and value on hover', async ({ page }) => {
   await today.hover();
   await expect(tip).toHaveCSS('opacity', '1');
   await expect(tip).toContainText('60 pkt');
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 shows the same totals, top activity and facts', async ({ page, context }) => {
-    const account = await statsAccount();
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    // The dashboard carries v1's top activities and facts.
-    await expect(page.locator('#top-activities-list')).toContainText('Nauka');
-    await expect(page.locator('#top-activities-list')).toContainText('3×');
-    await expect(page.locator('#top-activities-list')).toContainText('+120');
-    const facts = page.locator('#facts-list > div');
-    await expect(facts).toHaveCount(5);
-    await expect(facts.nth(1)).toContainText('70 pkt więcej');
-    await expect(facts.nth(1)).toContainText('(120 vs 50 pkt)');
-    await expect(facts.nth(2)).toContainText('12.00 zł');
-    await expect(facts.nth(3)).toContainText('1h 30m więcej');
-    await expect(facts.nth(4)).toContainText('— 60 pkt');
-
-    await page.click('.sidebar .nav-item[data-page="stats"]');
-    await expect(page.locator('#stats-earned')).toHaveText('620');
-    await expect(page.locator('#stats-spent')).toHaveText('50');
-    await expect(page.locator('#stats-gaming')).toHaveText('2h 0m');
-  });
-
-  test('v1 counts the same history', async ({ page, context }) => {
-    const account = await historyAccount();
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="history"]');
-    await expect(page.locator('#history-page-info')).toHaveText('Strona 1 / 2 · 20 aktywności');
-    await expect(page.locator('#history-list .activity-item')).toHaveCount(15);
-  });
 });
 
 /** 20 activities a minute apart; "wpis 1" is the newest. */

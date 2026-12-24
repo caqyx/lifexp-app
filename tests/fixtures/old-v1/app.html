@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- An installed v1 as the tests of its retirement need it (tests/v2/cutover.spec.js):
+     v1 itself is gone from the repo; what matters is its worker and the "new version" bar. -->
+<html lang="pl">
+<head><meta charset="utf-8"><title>LifeXP v1</title><link rel="manifest" href="manifest.json"></head>
+<body>
+  <h1>LifeXP v1</h1>
+  <div id="update" role="status" aria-label="Dostępna nowa wersja LifeXP" hidden><button type="button">Odśwież</button></div>
+  <script>
+    let reloading = false;
+    navigator.serviceWorker.register('sw.js').then((registration) => {
+      const offer = () => { document.getElementById('update').hidden = !registration.waiting || !navigator.serviceWorker.controller; };
+      registration.addEventListener('updatefound', () => registration.installing.addEventListener('statechange', offer));
+      document.addEventListener('visibilitychange', () => registration.update());
+      document.querySelector('#update button').addEventListener('click', () => {
+        reloading = true;
+        registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      });
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) location.reload(); });
+  </script>
+</body>
+</html>

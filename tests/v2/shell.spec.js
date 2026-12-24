@@ -170,25 +170,14 @@ test.describe('phone: drawer', () => {
     await expect(page.locator('.shell__edge')).toHaveCount(0);
   });
 
-  test('the menu has no Beta and ends with the previous version (v1 under /v1/)', async ({ page, account }) => {
+  test('the menu has no Beta and no way to the old version (rel-4)', async ({ page, account }) => {
     await openApp(page, account);
     await menuButton(page).click();
     await waitForDrawer(page, 'open');
     await expect(drawer(page).locator('.nav__wordmark')).toHaveText('LifeXP');
     await expect(drawer(page).getByText('Beta')).toHaveCount(0);
 
-    const back = drawer(page).getByRole('link', { name: 'Poprzednia wersja LifeXP' });
-    await expect(back).toBeVisible();
-    // Icon next to the text (D9), not instead of it.
-    await expect(back.locator('svg[aria-hidden="true"]')).toHaveCount(1);
-    // The fallback v1 under /v1/ of the site root (lib/app-root.ts), from any copy of the shell.
-    expect(await back.evaluate((a) => new URL(a.href).pathname)).toBe('/v1/app.html');
-    // At the bottom: below every module entry, above the account.
-    const backBox = await back.boundingBox();
-    const lastModule = await drawer(page).locator('.nav__link').last().boundingBox();
-    const accountBox = await drawer(page).locator('.nav__account').boundingBox();
-    expect(backBox.y).toBeGreaterThan(lastModule.y);
-    expect(backBox.y + backBox.height).toBeLessThanOrEqual(accountBox.y + 1);
+    await expect(drawer(page).locator('a[href*="v1/"]')).toHaveCount(0);
   });
 
   test('the menu lists modules in labelled sections: what goes together sits together', async ({ page, account }) => {
@@ -281,14 +270,14 @@ test.describe('phone: tab bar', () => {
     expect(lastBottom).toBeLessThanOrEqual(bar.y);
   });
 
-  test('"+" opens the Add sheet, with the previous version as a quiet way out', async ({ page, account }) => {
+  test('"+" opens the Add sheet', async ({ page, account }) => {
     await openApp(page, account);
     const add = tabBar(page).getByRole('button', { name: 'Dodaj' });
     await add.click();
     const sheet = page.getByRole('dialog', { name: 'Dodaj' });
     await expect(sheet).toBeVisible();
     await expect(sheet.getByText('Wydatek')).toBeVisible();
-    expect(await sheet.getByRole('link', { name: 'Dodaj w poprzedniej wersji' }).evaluate((a) => new URL(a.href).pathname)).toBe('/v1/app.html');
+    await expect(sheet.getByRole('link')).toHaveCount(0);
 
     await sheet.getByRole('button', { name: 'Zamknij' }).click();
     await expect(sheet).toBeHidden();

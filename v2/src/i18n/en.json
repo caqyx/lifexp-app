@@ -26,7 +26,6 @@
     "gallery": "Components",
     "account": "Account",
     "signOut": "Log out",
-    "classicApp": "Previous version of LifeXP",
     "tabBar": "Shortcuts",
     "add": "Add",
     "parent": "Parent",
@@ -774,8 +773,8 @@
     "added": "Draft saved to your account.",
     "discarded": "Draft discarded.",
     "empty": "All drafts processed.",
-    "gamingNote": "Add the gaming session in the previous version of LifeXP, or discard it here.",
-    "otherNote": "Open this draft in the previous version of LifeXP.",
+    "gamingNote": "This draft from the old version can no longer be added. You can discard it.",
+    "otherNote": "This draft from the old version can no longer be opened. You can discard it.",
     "invalid": "This draft can't be saved. You can discard it.",
     "failed": "Couldn't save. Check your connection and try again.",
     "pending_one": "You have {{count}} draft to confirm",
@@ -797,9 +796,7 @@
     "event": "Event",
     "chore": "Chore",
     "expense": "Expense",
-    "note": "Note",
-    "comingIn": "Here from stage {{stage}}",
-    "openV1": "Add in the previous version"
+    "note": "Note"
   },
   "auth": {
     "boot": "Starting LifeXP…",
@@ -874,11 +871,6 @@
       "language": "Language",
       "submit": "Create account"
     }
-  },
-  "comingSoon": {
-    "overline": "Under construction",
-    "body": "For now this screen is only in the previous version of LifeXP.",
-    "openV1": "Open the previous version"
   },
   "ui": {
     "loading": "Loading…",
@@ -1025,7 +1017,7 @@
       "pl": "Polski",
       "en": "English"
     },
-    "languageEverywhere": "The language is saved to your account, so it also applies on other devices and in the previous version.",
+    "languageEverywhere": "The language is saved to your account, so it also applies on other devices.",
     "profile": "Profile",
     "accountMode": "Account mode",
     "accountModeHint": "Change it any time. Switching to solo unlinks your parent.",
@@ -1069,8 +1061,6 @@
     "activityPoints": "Points",
     "perHour": "pts/h",
     "activityPointsHint": "Per hour; a shorter activity earns proportionally less.",
-    "activityIcon": "Icon",
-    "activityIconHint": "Shown in the previous version of LifeXP.",
     "activityColor": "Colour",
     "activityNeedName": "Enter a name.",
     "activityNeedPoints": "Enter points above zero.",
@@ -1082,21 +1072,6 @@
     "activityDeleteNamed": "Delete: {{name}}",
     "delete": "Delete",
     "pointsPerHour": "{{points}} pts/h",
-    "activityIconNames": {
-      "book": "Book",
-      "code": "Code",
-      "run": "Running",
-      "school": "School",
-      "book2": "Books",
-      "music": "Music",
-      "palette": "Palette",
-      "language": "Languages",
-      "bike": "Bike",
-      "dumbbell": "Dumbbell",
-      "pencil": "Pencil",
-      "brain": "Brain"
-    },
-    "activityIconOther": "Current icon",
     "activityColorNames": {
       "violet": "Violet",
       "green": "Green",
@@ -1146,7 +1121,7 @@
     "daysOff_other": "{{count}} days do not match",
     "checkOk": "Matches",
     "daysTitle": "Days that do not match",
-    "daysNote": "Days before the switch to local time are counted in UTC, as in the previous version; after it, by the device's clock.",
+    "daysNote": "Days before the switch to local time are counted in UTC; after it, by the device's clock.",
     "dayMeta": "Activities {{expected}} · day record {{actual}}",
     "daysShown": "Showing the newest {{shown}} of {{all}}.",
     "balanceTitle": "Where the balance from history comes from",
@@ -2287,7 +2262,7 @@
       },
       "layout": {
         "title": "Everything at hand",
-        "body": "On a phone the main screens are on the bottom bar and the rest in the menu. When a new version is out, \"Refresh\" appears at the top. The previous version stays in the menu for a while."
+        "body": "On a phone the main screens are on the bottom bar and the rest in the menu. When a new version is out, \"Refresh\" appears at the top."
       }
     }
   },
@@ -2428,7 +2403,7 @@
     "switchFailed": "The account could not be switched. Try again.",
     "pin": "PIN",
     "hasPin": "with a PIN",
-    "pinNote": "Four digits LifeXP asks for when switching to this account and when the app is opened on this device. A PIN does not encrypt the data and does not work in the previous version of LifeXP.",
+    "pinNote": "Four digits LifeXP asks for when switching to this account and when the app is opened on this device. A PIN does not encrypt the data.",
     "pinChoose": "Choose a PIN",
     "pinNew": "New PIN",
     "pinAgain": "Repeat the PIN",

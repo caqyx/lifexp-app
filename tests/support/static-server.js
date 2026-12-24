@@ -1,9 +1,9 @@
 /* Minimal static file server for the test suite — no framework needed for a
    handful of html/js/css files. Serves the site as scripts/build-site.js lays it
    out on Pages (PLAN.md 9.1, C3), straight from the sources:
-     /v1/...  → v1/ (the fallback v1 app)
-     /...     → v2/dist (the built v2: index.html, sw.js, manifest.json, assets),
-                then site/ (fps.html → v1, the retired /v2/ worker),
+     /...     → v2/dist (the built v2: index.html, sw.js, manifest.json, assets,
+                copies of the shell at old addresses),
+                then site/ (the retiring workers of /v1/ and /v2/),
                 then the repo root (tests/fixtures, node_modules, v2/dist/...). */
 const http = require('http');
 const fs = require('fs');
@@ -29,16 +29,18 @@ function simulatedDeploy(req, filePath, data) {
   return Buffer.concat([data, Buffer.from(`\n// test deploy ${deploy[1]}\n`)]);
 }
 
-// The site before the cutover, as a test of the migration sees it (tests/v2/cutover.spec.js):
-// with this cookie, v1 is served at the root again, as it was until stage C3.
-const OLD_SITE_COOKIE = /(?:^|;\s*)lifexp-test-site=v1-root(?:;|$)/;
+// The site when v1 was still there, as a test of its retirement sees it
+// (tests/v2/cutover.spec.js): "root" = v1 at the site root (before stage C3), "folder" =
+// v1 under /v1/ (until rel-4). v1 is played by tests/fixtures/old-v1.
+const OLD_SITE_COOKIE = /(?:^|;\s*)lifexp-test-site=(root|folder)(?:;|$)/;
+const OLD_V1 = path.join(ROOT, 'tests', 'fixtures', 'old-v1');
 
 /** Where a URL path lives in the repo, in the order of the site's layout. */
 function resolve(urlPath, req) {
   const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '').replace(/\/$/, '/index.html');
-  if (rel.startsWith('v1/')) return path.join(ROOT, rel);
-  const oldSite = OLD_SITE_COOKIE.test(req.headers.cookie || '');
-  const bases = oldSite ? [path.join(ROOT, 'v1'), ROOT] : [path.join(ROOT, 'v2', 'dist'), path.join(ROOT, 'site'), ROOT];
+  const oldSite = OLD_SITE_COOKIE.exec(req.headers.cookie || '')?.[1];
+  if (oldSite === 'folder' && rel.startsWith('v1/')) return path.join(OLD_V1, rel.slice(3));
+  const bases = oldSite === 'root' ? [OLD_V1, ROOT] : [path.join(ROOT, 'v2', 'dist'), path.join(ROOT, 'site'), ROOT];
   for (const base of bases) {
     const candidate = path.join(base, rel);
     if (candidate.startsWith(base) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;

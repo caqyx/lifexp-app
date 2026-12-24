@@ -1,13 +1,11 @@
-// The cutover (PLAN.md 9.1, C3) as an installed v1 app lives through it, on the Firebase
-// emulators: v1 at the site root with its sw.js controlling the page, then the deploy
-// that puts v2 there. The open v1 page offers "Dostępna nowa wersja LifeXP"; "Odśwież"
-// lets v2's worker take over (it deletes v1's old caches) and the page lands in v2,
-// still signed in, with "Co nowego" once. Then the old addresses, which open v2 in
-// place (no redirect, so an installed app never leaves its scope and shows no browser
-// bar): push links (app.html), the parent's page, /v2/; and the way back from games.
+// v1's end as an installed v1 app lives through it (PLAN.md 9.1, C3 and rel-4), on the
+// Firebase emulators. v1 is played by tests/fixtures/old-v1 (its worker and its "new
+// version" bar), at the site root as before the cutover and under /v1/ as after it. Then
+// the old addresses, which open v2 in place (no redirect, so an installed app never leaves
+// its scope and shows no browser bar): push links (app.html), the parent's page, /v1/,
+// /v2/, the FPS game; and the way back from games.
 const { oldSiteUntilCutover } = require('../support/deploy');
-const { serveCdnFromNpm, skipWhatsNew, waitForApp } = require('../support/emulator');
-const { test, expect, appUrl, openSignedIn } = require('../support/v2');
+const { test, expect, appUrl, openSignedIn, signIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'allow', showWelcome: true });
 
@@ -35,21 +33,13 @@ const worker = (page) =>
     };
   });
 
-test('an installed v1 app asks to reload, then moves to v2 at the root, signed in', async ({ page, context, account }) => {
-  const site = await oldSiteUntilCutover(context);
-  await serveCdnFromNpm(context);
-  await skipWhatsNew(page);
-
-  // Before: v1 at the root, signed in, its worker in control (scope /).
-  await page.goto('/index.html?emulator=1');
-  await page.fill('#login-email', account.email);
-  await page.fill('#login-password', account.password);
-  await Promise.all([page.waitForURL('**/app.html'), page.click('#form-login button')]);
-  await waitForApp(page);
+test('an installed v1 app asks to reload, then moves to v2 at the root', async ({ page, context, account }) => {
+  const site = await oldSiteUntilCutover(context, 'root');
+  // Before: v1 at the root, its worker in control (scope /), with its cache.
+  await page.goto('/app.html?emulator=1');
   await expect.poll(async () => (await worker(page)).controlled, { timeout: 20000 }).toBe(true);
   expect((await worker(page)).scope).toBe('/');
-  // v1's app-shell cache from before the cutover.
-  await page.evaluate(() => caches.open('lifexp-shell-v58').then((c) => c.put('/old-v1-file.txt', new Response('v1'))));
+  expect((await worker(page)).caches).toContain('lifexp-shell-v58');
 
   // The deploy. The open v1 page checks for a new worker when it comes back into view.
   await site.cutover();
@@ -59,6 +49,8 @@ test('an installed v1 app asks to reload, then moves to v2 at the root, signed i
   expect((await worker(page)).waiting).toBe(true);
 
   await banner.getByRole('button', { name: 'Odśwież' }).click();
+  await expect(page.getByRole('button', { name: 'Zaloguj się' })).toBeVisible({ timeout: 20000 });
+  await signIn(page, account);
   // "Co nowego" first, once.
   await expect(page.getByText('Co nowego w LifeXP')).toBeVisible({ timeout: 20000 });
   // v1's app.html now is the v2 shell itself: the reload loaded it in place, no redirect hop,
@@ -67,7 +59,7 @@ test('an installed v1 app asks to reload, then moves to v2 at the root, signed i
   expect(await loadedPath(page)).toBe('/app.html');
   await page.getByRole('button', { name: 'Pomiń' }).click();
   await expect(page.locator('.topbar__title')).toHaveText('Dziś');
-  await expect(page).toHaveURL(/\/#\/today$/);
+  await expect(page).toHaveURL(/\/\?emulator=1#\/today$/);
 
   // v2's worker took over the same registration and deleted v1's old caches.
   await expect.poll(async () => (await worker(page)).caches.some((n) => n.startsWith('lifexp-shell-'))).toBe(false);
@@ -85,6 +77,30 @@ test('an installed v1 app asks to reload, then moves to v2 at the root, signed i
 test.describe('old addresses after the cutover', () => {
   test.use({ showWelcome: false });
 
+  test('an app installed from /v1/ opens v2 in place; v1\'s worker removes itself and its cache', async ({ page, context, account }) => {
+    const site = await oldSiteUntilCutover(context, 'folder');
+    await page.goto('/v1/app.html?emulator=1');
+    const scopes = () => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).map((r) => new URL(r.scope).pathname));
+    await expect.poll(async () => (await worker(page)).controlled, { timeout: 20000 }).toBe(true);
+    expect(await scopes()).toEqual(['/v1/']);
+    expect((await worker(page)).caches).toContain('lifexp-v1-shell-v1');
+
+    await site.cutover();
+    const response = await page.goto('/v1/app.html?emulator=1');
+    expect(response.request().redirectedFrom()).toBeNull();
+    await expect(page.getByRole('button', { name: 'Zaloguj się' })).toBeVisible({ timeout: 20000 });
+    await signIn(page, account);
+    await expect(page.locator('.topbar__title')).toHaveText('Dziś');
+    // Inside the installed app's old scope, with a manifest that widens it to the site.
+    expect(await loadedPath(page)).toBe('/v1/app.html');
+    expect(await manifestOf(page)).toMatchObject({ url: '/v1/manifest.json', startUrl: '/v1/', scope: '/' });
+    await expect.poll(scopes, { timeout: 20000 }).toEqual(['/']);
+    await expect.poll(async () => (await worker(page)).caches.some((n) => n.startsWith('lifexp-v1-shell-'))).toBe(false);
+    await page.goto('/v1/?emulator=1');
+    await expect(page.locator('.topbar__title')).toHaveText('Dziś');
+    expect(await loadedPath(page)).toBe('/v1/');
+  });
+
   test('push links (app.html), verify.html and parent.html open v2 in place: no redirect, no second page load', async ({ page, account }) => {
     await openSignedIn(page, account, '#/money');
     // The link the deployed push functions still send (v1's app), and v1's other pages.
@@ -92,6 +108,7 @@ test.describe('old addresses after the cutover', () => {
       ['/app.html', 'Dziś', '#/today'],
       ['/verify.html', 'Dziś', '#/today'],
       ['/parent.html', null, '#/parent'],
+      ['/fps.html', 'Gry', '#/games'],
     ]) {
       const response = await page.goto(path);
       expect(response.status()).toBe(200);
@@ -148,7 +165,7 @@ test.describe('old addresses after the cutover', () => {
     // v1's installs (manifest at v1's address, start ./) and v2's own.
     expect(root).toMatchObject({ url: '/manifest.json', startUrl: '/', scope: '/' });
     expect(root.id).toBeUndefined();
-    for (const start of ['/', '/app.html', '/v2/']) {
+    for (const start of ['/', '/app.html', '/v1/', '/v2/']) {
       expect(start.startsWith(root.scope)).toBe(true);
       const res = await page.request.get(start, { maxRedirects: 0 });
       expect(res.status(), start).toBe(200);
@@ -156,23 +173,12 @@ test.describe('old addresses after the cutover', () => {
     }
   });
 
-  test('the previous version stays under /v1/, and fps.html leads to its game, whose way back is v1', async ({ page }) => {
-    await page.goto('/fps.html');
-    await expect(page).toHaveURL(/\/v1\/fps\.html$/);
-    const back = page.locator('#panel a[href="app.html"]');
-    await expect(back).toHaveCount(1);
-    expect(await back.evaluate((a) => new URL(a.href).pathname)).toBe('/v1/app.html');
-    const v1 = await page.request.get('/v1/app.html');
-    expect(v1.ok()).toBe(true);
-    expect(await v1.text()).toContain('core.js');
-  });
-
   test("v2's games run at the root and the way back returns to the games list", async ({ page, account }) => {
     await openSignedIn(page, account, '#/games');
     await expect(page.locator('.topbar__title')).toHaveText('Gry');
     await page.goto(appUrl('#/games/flappy-bird'));
     await expect
-      .poll(() => page.frames().map((f) => new URL(f.url()).pathname))
+      .poll(() => page.frames().map((f) => (f.url() ? new URL(f.url()).pathname : ''))) // a frame just added has no address yet
       .toContain('/games/flappy/index.html');
     await page.goBack();
     await expect(page).toHaveURL(/#\/games$/);

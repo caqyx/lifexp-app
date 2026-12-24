@@ -3,7 +3,7 @@
 // new dailyLog entries go under the device's local day. Checked on a device far east of
 // UTC, where the local day is often not the UTC one.
 const { FieldValue } = require('firebase-admin/firestore');
-const { createUser, db, openApp, serveCdnFromNpm } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 const ZONE = 'Pacific/Kiritimati'; // UTC+14
@@ -44,16 +44,4 @@ test('the first start sets local days once; an activity then goes under the loca
       return logs.map((d) => d.id).filter((id) => days.has(id)).length;
     })
     .toBe(1);
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 (the fallback under /v1/) still starts on a migrated account', async ({ page, context }) => {
-    const account = await createUser({ tag: 'm4-v1', profile: { dayKeyMode: 'local', migrations: { M4: new Date().toISOString() } } });
-    await openSignedIn(page, account, '#/today');
-    await serveCdnFromNpm(context);
-    await openApp(page);
-    await expect(page.locator('#user-name')).toHaveText('Tester');
-  });
 });

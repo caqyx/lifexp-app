@@ -2,7 +2,7 @@
 // module turned off leaves the menu, the tab bar, "+" and Today, and its address
 // leads to Today (v1 showPage). v1 keeps reading enabledModules, so turning a module
 // off in v2 or v1 leaves the same list there; v2 also writes disabledModules.
-const { createUser, db, openApp, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -106,37 +106,5 @@ test('B9 / M3: an account that chose the Planner before 24.08 sees Notes', async
   await expect.poll(() => modulesOf(account.uid)).toEqual({
     enabledModules: ['chores', 'notes'],
     disabledModules: ['money', 'stats', 'games', 'aichat'],
-  });
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 hides a module turned off in v2', async ({ page, context }) => {
-    const account = await createUser({ tag: 'modules-v2-to-v1' });
-    await openSignedIn(page, account, '#/settings/modules');
-    await turnOff(page, 'Pieniądze');
-    await expect.poll(async () => (await modulesOf(account.uid)).disabledModules).toEqual(['money']);
-    await serveCdnFromNpm(context);
-    await openApp(page);
-    await expect(page.locator('.sidebar .nav-item[data-page="chores"]')).toBeVisible();
-    await expect(page.locator('.sidebar .nav-item[data-page="money"]')).toHaveCount(0);
-  });
-
-  test('parity: turning Money off in v1 leaves the same enabledModules as in v2', async ({ page, context }) => {
-    const account = await createUser({ tag: 'modules-v1' });
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="settings"]');
-    await page.click('#settings-cat-modules .settings-cat-label');
-    // v1 calls Money "Money" in Polish too.
-    await page.locator('#settings-modules-list .module-toggle-row', { hasText: 'Money' }).locator('.toggle').click();
-    await expect.poll(async () => (await modulesOf(account.uid)).enabledModules).toEqual([
-      'chores',
-      'games',
-      'stats',
-      'notes',
-      'aichat',
-    ]);
   });
 });

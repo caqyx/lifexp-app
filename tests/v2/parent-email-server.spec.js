@@ -2,7 +2,7 @@
 // sendParentEmailCode / verifyParentEmailCode on the Functions emulator, whose fake
 // mailer keeps the code in emulatorMail/{uid} (never in production). The browser
 // never talks to EmailJS and never sees the code; the profile never holds it.
-const { createUser, db, openApp, serveCdnFromNpm } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect: baseExpect, openSignedIn } = require('../support/v2');
 
 // The Functions emulator starts a worker on its first call.
@@ -107,23 +107,4 @@ test('more than three codes in a quarter of an hour are refused', async ({ page 
   await sendCode(page, 'mama@poczta.pl');
   await expect(page.getByText('Za dużo kodów naraz. Spróbuj za kwadrans.')).toBeVisible();
   expect((await mailOf(account.uid)).to).toBe('mama2@poczta.pl');
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 shows an address verified on the server as verified', async ({ page, context }) => {
-    const account = await supervised('server-to-v1');
-    await openSignedIn(page, account, '#/settings/account');
-    await sendCode(page, 'mama@poczta.pl');
-    await expect(page.getByLabel('Kod z e-maila')).toBeVisible();
-    await confirm(page, (await mailOf(account.uid)).code);
-    await expect(page.getByText('Potwierdzony adres: mama@poczta.pl')).toBeVisible();
-
-    await serveCdnFromNpm(context);
-    await openApp(page);
-    await page.click('.sidebar .nav-item[data-page="settings"]');
-    await expect(page.locator('#parent-email-verified-addr')).toHaveText('mama@poczta.pl');
-    await expect(page.locator('#parent-email-verified-row')).not.toHaveCSS('display', 'none');
-  });
 });

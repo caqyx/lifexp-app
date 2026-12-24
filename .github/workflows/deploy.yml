@@ -1,7 +1,7 @@
 name: Deploy
 
-# Publishes GitHub Pages from main: v1 files at the site root, unchanged, and
-# the v2 build under /v2/ (docs/v2/PLAN.md 3.1). Requires Settings → Pages →
+# Publishes GitHub Pages from main: the built v2 at the site root, with the old
+# addresses (v1/, v2/, app.html…) served in place (docs/v2/PLAN.md 9.1). Requires Settings → Pages →
 # Source = "GitHub Actions"; until that switch the deploy step is skipped with
 # a notice and the old branch-based publishing keeps serving the site.
 

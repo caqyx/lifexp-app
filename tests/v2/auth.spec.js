@@ -1,7 +1,7 @@
 // v2 login and boot gates (docs/v2/PLAN.md 9.1, stages 1e and C1) on the Firebase
 // emulators: the same accounts and session as v1, v1's gate order, each gate answered
 // in v2 (sign-up and the e-mail code: tests/v2/signup.spec.js).
-const { auth, db, readyProfile, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { auth, db, readyProfile } = require('../support/emulator');
 const { test, expect, appUrl, signIn, openSignedIn } = require('../support/v2');
 
 const PHONE = { width: 390, height: 844 };
@@ -117,27 +117,6 @@ test.describe('login', () => {
     await openMenu(page);
     await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('lifexp-lang'))).toBe('en');
-  });
-});
-
-test.describe('one session with v1', () => {
-  // Service Workers are not what this checks.
-  test.use({ serviceWorkers: 'block' });
-
-  test('logged in to v1 means logged in to v2, and logging out of v2 logs out of v1', async ({ page, context, account }) => {
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-
-    await page.goto(appUrl('#/today'));
-    await expect(title(page)).toHaveText('Dziś');
-    await expect(loginHeading(page)).toHaveCount(0);
-
-    await openMenu(page);
-    await page.getByRole('button', { name: 'Wyloguj' }).click();
-    await expect(loginHeading(page)).toBeVisible();
-
-    await page.goto('/v1/app.html?emulator=1');
-    await page.waitForURL('**/v1/index.html');
   });
 });
 

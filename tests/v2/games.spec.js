@@ -5,7 +5,7 @@
 // so minutes pass in an instant. Parity (PLAN.md 8.3): v1 writes the same shape and
 // shows the session v2 wrote.
 const { test, expect, openSignedIn } = require('../support/v2');
-const { createUser, db, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 
 const PHONE = { width: 360, height: 780 };
 const GAME = 'Gra testowa';
@@ -329,50 +329,6 @@ test.describe('on a phone', () => {
   });
 });
 
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity: v1 writes the same shape, and its history shows the session v2 wrote', async ({ page, browser }) => {
-    const account = await createUser({ tag: 'games-v1' });
-    // v2 plays the test game for 2 minutes.
-    await openGame(page, account);
-    await page.clock.fastForward('02:00');
-    await exitGame(page);
-    await expect.poll(async () => (await gamingState(account.uid)).sessions.length).toBe(1);
-    const v2Session = (await gamingState(account.uid)).sessions[0];
-
-    // v1, on its own clock, shows it and logs one by hand.
-    const v1Context = await browser.newContext();
-    try {
-      const v1 = await v1Context.newPage();
-      await serveCdnFromNpm(v1Context);
-      await signInToApp(v1, account);
-      await v1.evaluate(() => window.showPage('log-gaming'));
-      await expect(v1.locator('#gaming-history-list')).toContainText(GAME);
-      await expect(v1.locator('#gaming-history-list')).toContainText('2m');
-      await v1.selectOption('#game-select', 'Minecraft');
-      await v1.fill('#game-minutes', '5');
-      await v1.click('#page-log-gaming button.btn-primary');
-      await expect.poll(async () => (await gamingState(account.uid)).sessions.length).toBe(2);
-      // v1 adds the session, then the day's minutes: wait for both before closing v1.
-      const v1Day = (await gamingState(account.uid)).sessions.find((s) => s.game === 'Minecraft').date;
-      if (v1Day === v2Session.date) {
-        await expect.poll(async () => (await gamingState(account.uid)).days[v1Day]?.gamingMinutes).toBe(7);
-      }
-    } finally {
-      await v1Context.close();
-    }
-    const v1Session = (await gamingState(account.uid)).sessions.find((s) => s.game === 'Minecraft');
-
-    const shape = (s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v?.constructor?.name ?? typeof v]));
-    expect(shape(v2Session)).toEqual(shape(v1Session));
-    expect(shape(v2Session)).toEqual({ game: 'String', duration: 'Number', date: 'String', timestamp: 'Timestamp' });
-    if (v1Session.date === v2Session.date) {
-      expect((await gamingState(account.uid)).days[v2Session.date]).toEqual({ pointsEarned: 0, gamingMinutes: 7 });
-    }
-  });
-});
-
 // ── The vendored games (stage g-2): they play inside the host, offline-safe and sealed ──
 
 /**
@@ -435,7 +391,6 @@ async function reloadRush(page, game) {
 
 /** Rush's modes and their pages (stage rr-a). */
 const RUSH_MODES = { 'Wave Rush': 'wave-rush', 'Ship Rush': 'ship-rush', 'Flip Rush': 'flip-rush', 'Robot Rush': 'robot-rush' };
-
 
 async function endAndExpectSession(page, account, name) {
   await page.clock.fastForward('01:00');
@@ -574,7 +529,6 @@ test.describe('Wartime', () => {
       expect(problems).toEqual([]);
     });
   });
-
 
   // wt-phone2 (docs/v2/VENDOR-PATCHES.md, Wartime 8–10): the island below the top bar, quieter
   // notifications, more room on a phone held sideways.
@@ -2337,4 +2291,3 @@ test.describe('Rush level editor', () => {
     });
   });
 });
-

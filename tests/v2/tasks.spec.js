@@ -1,7 +1,7 @@
 // Plan's list of tasks (docs/v2/PLAN.md 9, stage 3a and pl-1; GOLDEN G9) on the
 // Firebase emulators. Parity (PLAN.md 8.3): v1 and v2 write the same task. A task done
 // in time earns its size's points like an activity; v1's PC build stays untouched.
-const { createUser, db, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, appUrl, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -81,45 +81,6 @@ test('a new task in v2 is v1\'s task document; the profile gets no PC build', as
   const open = page.getByRole('list', { name: 'Później' }).getByRole('listitem');
   await expect(open).toHaveCount(1);
   await expect(open.first()).toContainText(TEXT);
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity: v1 writes the same task', async ({ page, context }) => {
-    const account = await createUser({ tag: 'tasks-v1' });
-    const due = localDay(2);
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="notes"]');
-    await page.click('#notes-tabs .seg-btn[data-tab="todos"]');
-    await page.click('button[onclick="openTodoForm()"]');
-    await page.fill('#todo-text', TEXT);
-    await page.fill('#todo-due', due);
-    await page.click('#todo-size-tabs .seg-btn[data-size="M"]');
-    await page.click('#todo-form button[onclick="saveTodo()"]');
-    await page.click('#confirm-modal-ok');
-    expect(await comparableTask(account.uid)).toEqual(expectedTask(due));
-  });
-
-  test('v1 lists a task that v2 wrote', async ({ page, context }) => {
-    const account = await createUser({ tag: 'tasks-v2-to-v1' });
-    await openSignedIn(page, account, '#/tasks/new');
-    const sheet = page.getByRole('dialog', { name: 'Nowe zadanie' });
-    await sheet.getByLabel('Co jest do zrobienia?').fill(TEXT);
-    await sheet.getByLabel('Termin').fill(localDay(1));
-    await sheet.getByRole('button', { name: 'Dodaj zadanie' }).click();
-    await onlyTask(account.uid);
-    await page.getByRole('button', { name: 'Wyloguj' }).click();
-    await expect(page.getByRole('heading', { name: 'Zaloguj się' })).toBeVisible();
-
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="notes"]');
-    await page.click('#notes-tabs .seg-btn[data-tab="todos"]');
-    await expect(page.locator('#todos-list .todo-item')).toHaveCount(1);
-    await expect(page.locator('#todos-list .todo-item')).toContainText(TEXT);
-  });
 });
 
 test('done in time: the size\'s points, in the history, the day and the total; a PC build from v1 stays as it was', async ({ page }) => {

@@ -1,12 +1,12 @@
 // Menu content (docs/v2/PLAN.md 7.4), generated from the registry: modules in
 // labelled sections (registry NAV_SECTIONS), each module's icon next to its name (D9). Right-hand metadata ("2 po terminie") arrives with
 // the modules' data (stage 2+).
-import { Lock, LogOut, Sparkles, Undo2, Users } from 'lucide-preact';
+import { Lock, LogOut, Sparkles, Users } from 'lucide-preact';
 import { isModuleOn, type ModuleChoice } from '@/domain/modules';
 import { t } from '@/i18n';
 import { accounts } from '@/stores/accounts';
 import { isParent } from '@/stores/parent';
-import { isPlainClick, v1AppUrl } from './links';
+import { isPlainClick } from './links';
 import { featureHref, featurePath, navSections, type FeatureDef, type ModuleId } from './registry';
 
 export interface Account {
@@ -79,11 +79,6 @@ export function NavMenu({ activeId, onSelect, account, modules, onSignOut, onSwi
           </div>
         );
       })}
-      {/* The previous version (v1 under /v1/) stays in reach while it is kept as the fallback. */}
-      <a class="nav__classic" href={v1AppUrl()}>
-        <Undo2 class="nav__icon" aria-hidden="true" />
-        {t('nav.classicApp')}
-      </a>
       <section class="nav__account" aria-label={t('nav.account')}>
         <p class="nav__account-name">{account.name}</p>
         {account.email && <p class="nav__account-email">{account.email}</p>}

@@ -1,7 +1,7 @@
 // The parent's e-mail and the weekly report (docs/v2/PLAN.md 9, stage 4g; v1
 // settings.js) on the Firebase emulators. EmailJS is answered by the test, so
 // nothing leaves the machine; a real e-mail is for the owner to check.
-const { createUser, db, openApp, serveCdnFromNpm } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -111,27 +111,4 @@ test('an address saved before codes is asked to be verified again', async ({ pag
   await expect(page.getByText(/zanim adresy potwierdzało się kodem/)).toBeVisible();
   await expect(page.getByLabel('Adres rodzica')).toHaveValue('mama@poczta.pl');
   await expect(page.getByText('Najpierw potwierdź e-mail rodzica, inaczej raport nie wyjdzie.')).toBeVisible();
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 shows an address verified in v2 as verified', async ({ page, context }) => {
-    const account = await supervised('parent-v2-to-v1');
-    const sent = await fakeEmailJs(page);
-    await openSignedIn(page, account, '#/settings/account');
-    await page.getByLabel('Adres rodzica').fill('mama@poczta.pl');
-    await page.getByRole('button', { name: 'Wyślij kod' }).click();
-    // The request is made asynchronously after the click: wait for it before reading it.
-    await expect.poll(() => sent.length).toBeGreaterThan(0);
-    await page.getByLabel('Kod z e-maila').fill(sent[0].template_params.code);
-    await page.getByRole('button', { name: 'Potwierdź' }).click();
-    await expect(page.getByText('Potwierdzony adres: mama@poczta.pl')).toBeVisible();
-
-    await serveCdnFromNpm(context);
-    await openApp(page);
-    await page.click('.sidebar .nav-item[data-page="settings"]');
-    await expect(page.locator('#parent-email-verified-addr')).toHaveText('mama@poczta.pl');
-    await expect(page.locator('#parent-email-verified-row')).not.toHaveCSS('display', 'none');
-  });
 });

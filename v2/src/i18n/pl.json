@@ -26,7 +26,6 @@
     "gallery": "Komponenty",
     "account": "Konto",
     "signOut": "Wyloguj",
-    "classicApp": "Poprzednia wersja LifeXP",
     "tabBar": "Na skróty",
     "add": "Dodaj",
     "parent": "Rodzic",
@@ -774,8 +773,8 @@
     "added": "Szkic zapisany na koncie.",
     "discarded": "Szkic odrzucony.",
     "empty": "Wszystkie szkice przetworzone.",
-    "gamingNote": "Sesję grania dodasz w poprzedniej wersji LifeXP albo odrzucisz tutaj.",
-    "otherNote": "Ten szkic otworzysz w poprzedniej wersji LifeXP.",
+    "gamingNote": "Tego szkicu ze starej wersji nie da się już dodać. Możesz go odrzucić.",
+    "otherNote": "Tego szkicu ze starej wersji nie da się już otworzyć. Możesz go odrzucić.",
     "invalid": "Tego szkicu nie da się zapisać. Możesz go odrzucić.",
     "failed": "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.",
     "pending_one": "Masz {{count}} szkic do zatwierdzenia",
@@ -797,9 +796,7 @@
     "event": "Wydarzenie",
     "chore": "Obowiązek",
     "expense": "Wydatek",
-    "note": "Notatka",
-    "comingIn": "Tutaj od etapu {{stage}}",
-    "openV1": "Dodaj w poprzedniej wersji"
+    "note": "Notatka"
   },
   "auth": {
     "boot": "Uruchamianie LifeXP…",
@@ -874,11 +871,6 @@
       "language": "Język",
       "submit": "Utwórz konto"
     }
-  },
-  "comingSoon": {
-    "overline": "W budowie",
-    "body": "Ten ekran jest na razie tylko w poprzedniej wersji LifeXP.",
-    "openV1": "Otwórz poprzednią wersję"
   },
   "ui": {
     "loading": "Wczytywanie…",
@@ -1025,7 +1017,7 @@
       "pl": "Polski",
       "en": "English"
     },
-    "languageEverywhere": "Język zapisuje się na koncie, więc obowiązuje też na innych urządzeniach i w poprzedniej wersji.",
+    "languageEverywhere": "Język zapisuje się na koncie, więc obowiązuje też na innych urządzeniach.",
     "profile": "Profil",
     "accountMode": "Tryb konta",
     "accountModeHint": "Zmienisz go w każdej chwili. Przejście na solo zrywa połączenie z rodzicem.",
@@ -1069,8 +1061,6 @@
     "activityPoints": "Punkty",
     "perHour": "pkt/h",
     "activityPointsHint": "Za godzinę; krótsza aktywność daje proporcjonalnie mniej.",
-    "activityIcon": "Ikona",
-    "activityIconHint": "Widać ją w poprzedniej wersji LifeXP.",
     "activityColor": "Kolor",
     "activityNeedName": "Wpisz nazwę.",
     "activityNeedPoints": "Wpisz liczbę punktów większą od zera.",
@@ -1082,21 +1072,6 @@
     "activityDeleteNamed": "Usuń: {{name}}",
     "delete": "Usuń",
     "pointsPerHour": "{{points}} pkt/h",
-    "activityIconNames": {
-      "book": "Książka",
-      "code": "Kod",
-      "run": "Bieganie",
-      "school": "Szkoła",
-      "book2": "Książki",
-      "music": "Muzyka",
-      "palette": "Paleta",
-      "language": "Języki",
-      "bike": "Rower",
-      "dumbbell": "Hantle",
-      "pencil": "Ołówek",
-      "brain": "Mózg"
-    },
-    "activityIconOther": "Obecna ikona",
     "activityColorNames": {
       "violet": "Fiolet",
       "green": "Zieleń",
@@ -1146,7 +1121,7 @@
     "daysOff_other": "{{count}} dni się nie zgadza",
     "checkOk": "Zgadza się",
     "daysTitle": "Dni, które się nie zgadzają",
-    "daysNote": "Dni do zmiany na czas lokalny liczone według UTC, jak w poprzedniej wersji; potem według czasu na urządzeniu.",
+    "daysNote": "Dni do zmiany na czas lokalny liczone według UTC; potem według czasu na urządzeniu.",
     "dayMeta": "Aktywności {{expected}} · zapis dnia {{actual}}",
     "daysShown": "Widać {{shown}} najnowszych z {{all}}.",
     "balanceTitle": "Skąd saldo z historii",
@@ -2287,7 +2262,7 @@
       },
       "layout": {
         "title": "Wszystko pod ręką",
-        "body": "Na telefonie najważniejsze ekrany są na dolnym pasku, a reszta w menu. Gdy wyjdzie nowa wersja, u góry pojawi się „Odśwież”. Poprzednia wersja zostaje jeszcze przez jakiś czas w menu."
+        "body": "Na telefonie najważniejsze ekrany są na dolnym pasku, a reszta w menu. Gdy wyjdzie nowa wersja, u góry pojawi się „Odśwież”."
       }
     }
   },
@@ -2428,7 +2403,7 @@
     "switchFailed": "Nie udało się przełączyć konta. Spróbuj ponownie.",
     "pin": "PIN",
     "hasPin": "z PIN-em",
-    "pinNote": "Cztery cyfry, o które LifeXP zapyta przy przełączaniu na to konto i przy otwieraniu aplikacji na tym urządzeniu. PIN nie szyfruje danych i nie działa w poprzedniej wersji LifeXP.",
+    "pinNote": "Cztery cyfry, o które LifeXP zapyta przy przełączaniu na to konto i przy otwieraniu aplikacji na tym urządzeniu. PIN nie szyfruje danych.",
     "pinChoose": "Wybierz PIN",
     "pinNew": "Nowy PIN",
     "pinAgain": "Powtórz PIN",

@@ -2,7 +2,7 @@
 // Done of stage 2: the numbers on v2's Today equal v1's dashboard on the same
 // account, and v2 writes nothing.
 const { Timestamp } = require('firebase-admin/firestore');
-const { createUser, db, serveCdnFromNpm, signInToApp, todayUtcKey } = require('../support/emulator');
+const { createUser, db, todayUtcKey } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -106,18 +106,6 @@ test('Today shows v1 dashboard numbers from the account, and writes nothing', as
   expect(await snapshotAccount(account.uid)).toEqual(before);
 });
 
-test('v1 dashboard shows the same numbers on the same account (the streak aside)', async ({ page, context }) => {
-  const account = await seededAccount();
-  await serveCdnFromNpm(context);
-  await signInToApp(page, account);
-  await expect(page.locator('#dash-pts-num')).toHaveText('1234');
-  await expect(page.locator('#dash-level')).toHaveText('Poziom 2');
-  // Deliberately different (GOLDEN G3): v1's freeze is spent after the render that used it.
-  await expect(page.locator('#dash-streak-num')).toHaveText('3');
-  await expect(page.locator('#dash-today-pts')).toHaveText('95');
-  await expect(page.locator('#dash-gaming-today')).toHaveText('45m');
-});
-
 test('a fresh account: no streak yet, no activities, no balance card', async ({ page, account }) => {
   await openSignedIn(page, account, '#/today');
   await expect(page.getByTestId('streak')).toHaveText('Zdobądź dziś punkty, żeby zacząć serię');
@@ -195,19 +183,6 @@ test('chores today: the chosen list marked when done today, and what is left to 
 
   await page.waitForTimeout(500);
   expect(await snapshotAccount(account.uid)).toEqual(before);
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 shows the same amount to pay out', async ({ page, context }) => {
-    const account = await choresAccount();
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="chores"]');
-    await expect(page.locator('#chore-outstanding-pts')).toHaveText('45');
-    await expect(page.locator('#chore-outstanding')).toHaveText('20,25 zł');
-  });
 });
 
 // q-ui-2 (docs/v2/QUALITY.md D1-D3): today's tasks are on Today,

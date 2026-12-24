@@ -51,3 +51,13 @@ test("the /v2/ manifest keeps the installed app's identity (start_url) and widen
   expect(new URL(String(legacy.start_url), base).pathname).toBe('/lifexp-app/v2/');
   expect(new URL(String(legacy.scope), base).pathname).toBe('/lifexp-app/');
 });
+
+test('v1/ (closed in rel-4): the shell in place, its games address opens the games', () => {
+  const html = copy('v1/app.html');
+  expect(html).toContain('<meta name="lifexp-app-root" content="../">');
+  expect(html).toContain('src="../assets/index-A.js"');
+  expect(html).toContain('<link rel="manifest" href="./manifest.json">');
+  expect(html).not.toContain('replaceState');
+  expect(copy('v1/fps.html')).toContain('"#/games"');
+  expect(copy('fps.html')).toContain('"#/games"');
+});

@@ -552,35 +552,6 @@
   text-transform: uppercase;
 }
 
-/* The previous version (v1), just above the account (the bottom of the menu). */
-.nav__classic {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-  margin-top: auto;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.nav__classic:hover,
-.nav__classic:active {
-  background: var(--color-surface-raised);
-}
-
-.nav__classic .nav__icon {
-  color: var(--color-text-secondary);
-}
-
-.nav__classic + .nav__account {
-  margin-top: 0;
-}
-
 /* Who is signed in, at the bottom of the menu. */
 .nav__account {
   margin-top: auto;
@@ -693,44 +664,6 @@ a.nav__sign-out {
   font-weight: var(--font-weight-bold);
   letter-spacing: -0.01em;
   animation: ui-fade-in var(--duration-slow) var(--ease-standard);
-}
-
-/* ── The "coming soon" stand-in (framed by ui Page's .ui-page) ───────────── */
-
-.coming-soon {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  max-width: 560px;
-  padding: var(--space-6);
-  border: var(--card-border-width) solid var(--color-border);
-  border-radius: var(--card-radius);
-  background: var(--color-surface);
-}
-
-.coming-soon__overline {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.coming-soon__title {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
-}
-
-.coming-soon__body {
-  color: var(--color-text-secondary);
-}
-
-.coming-soon__link {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  font-weight: var(--font-weight-semibold);
 }
 
 /* ── #/parent for an e-mail without a LifeXP account of its own (stage 6-2) ── */

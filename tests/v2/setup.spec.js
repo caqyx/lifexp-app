@@ -3,7 +3,7 @@
 // v1 then starts without asking again; going solo from Settings unlinks the parent
 // exactly as v1 setAccountMode() does, after asking.
 const { FieldValue } = require('firebase-admin/firestore');
-const { createUser, db, openApp, serveCdnFromNpm } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, appUrl, openSignedIn, signIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -93,25 +93,4 @@ test('going solo with a parent linked asks first, then unlinks the parent as v1 
   await page.getByRole('radio', { name: 'Nadzorowane' }).check();
   await expect.poll(async () => (await profileOf(account.uid)).accountMode).toBe('supervised');
   await expect(dialog).toBeHidden();
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 starts without asking again after the first run in v2', async ({ page, context }) => {
-    const account = await newAccount('setup-v2-to-v1');
-    await signInToSetup(page, account);
-    await page.getByRole('radio', { name: /Solo/ }).check();
-    await page.getByRole('button', { name: 'Kontynuuj' }).click();
-    await page.getByRole('switch', { name: 'Gry' }).uncheck();
-    await page.getByRole('button', { name: 'Zapisz i zacznij' }).click();
-    await expect.poll(async () => (await profileOf(account.uid)).onboardingDone).toBe(true);
-
-    await serveCdnFromNpm(context);
-    await openApp(page);
-    await expect(page.locator('#account-mode-modal')).not.toHaveClass(/open/);
-    await expect(page.locator('#onboarding-modal')).not.toHaveClass(/open/);
-    await expect(page.locator('.sidebar .nav-item[data-page="chores"]')).toBeVisible();
-    await expect(page.locator('.sidebar .nav-item[data-page="games"]')).toHaveCount(0);
-  });
 });

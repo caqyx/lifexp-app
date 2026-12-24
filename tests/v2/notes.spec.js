@@ -2,7 +2,7 @@
 // that writes. Parity (PLAN.md 8.3): the same note written in v1 and in v2 is the
 // same document once ids and timestamps are set aside, and each version shows what
 // the other one saved.
-const { createUser, db, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { db } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -62,48 +62,6 @@ test('a note written in v2 has v1\'s shape, gets its own address and shows as Ma
   await expect(rows.first()).toContainText(TITLE);
   await expect(rows.first()).toContainText('Na sobotę: mleko chleb');
   await expect(page.getByText('1 z 30 aktywnych')).toBeVisible();
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity: v1 writes the same note document as v2', async ({ page, context }) => {
-    const account = await createUser({ tag: 'notes-v1' });
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="notes"]');
-    await page.click('#notes-fab');
-    await page.fill('#note-title', TITLE);
-    await page.fill('#note-content', CONTENT);
-    await page.click(`#note-icon-picker button[data-icon="${CART}"]`);
-    await page.click(`#note-color-picker button[data-color="${GREEN}"]`);
-    await page.click('#note-editor button[onclick="saveNote()"]');
-    await expect(page.locator('#notes-list .note-item')).toHaveCount(1);
-
-    const { data } = await onlyNote(account.uid);
-    expect(comparable(data)).toEqual({ title: TITLE, content: CONTENT, icon: CART, color: GREEN, archived: false });
-  });
-
-  test('v1 lists and opens a note that v2 wrote', async ({ page, context }) => {
-    const account = await createUser({ tag: 'notes-v2-to-v1' });
-    await openSignedIn(page, account, '#/notes');
-    await writeNoteInV2(page);
-    await expect(page.getByText('Notatka zapisana.')).toBeVisible();
-    await onlyNote(account.uid);
-    // v1 and v2 share the session: sign out, so v1's login form shows.
-    await page.getByRole('button', { name: 'Wyloguj' }).click();
-    await expect(page.getByRole('heading', { name: 'Zaloguj się' })).toBeVisible();
-
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="notes"]');
-    const row = page.locator('#notes-list .note-item');
-    await expect(row).toHaveCount(1);
-    await expect(row.locator('.ni-title')).toHaveText(TITLE);
-    await row.click();
-    await expect(page.locator('#note-title')).toHaveValue(TITLE);
-    await expect(page.locator('#note-content')).toHaveValue(CONTENT);
-  });
 });
 
 test('editing: the icon stays unless changed; archive, undo, restore and delete', async ({ page, account }) => {

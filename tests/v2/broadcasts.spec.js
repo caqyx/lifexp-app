@@ -4,7 +4,7 @@
 // remember shown messages under the same key.
 const { Timestamp } = require('firebase-admin/firestore');
 const { adminAccount } = require('../support/admin');
-const { createUser, db, openApp, PROJECT_ID, serveCdnFromNpm } = require('../support/emulator');
+const { createUser, db, PROJECT_ID } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -160,23 +160,4 @@ test('someone who is not the admin reads the updates; the rules refuse their wri
   } finally {
     await ref.delete();
   }
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('a message shown in v2 is not shown again in v1', async ({ page, context }) => {
-    const account = await createUser({ tag: 'broadcast-v2-v1' });
-    const text = own('Raz');
-    await ignoreEarlierBroadcasts(page);
-    await db.collection('broadcasts').add({ text, durationSec: 1, createdAt: Timestamp.now() });
-    await openSignedIn(page, account, '#/today');
-    const banner = page.getByRole('status').filter({ hasText: text });
-    await expect(banner).toBeVisible({ timeout: 20000 });
-    await expect(banner).toBeHidden({ timeout: 5000 });
-    await serveCdnFromNpm(context);
-    await openApp(page);
-    await page.waitForTimeout(1500);
-    await expect(page.locator('#broadcast-banner')).not.toHaveClass(/show/);
-  });
 });

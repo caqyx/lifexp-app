@@ -3,7 +3,7 @@
 // v2 leaves the same entry, day log, points and definitions; deleting one in either
 // takes back the same points; v1 shows an activity logged in v2.
 const { Timestamp } = require('firebase-admin/firestore');
-const { createUser, db, serveCdnFromNpm, signInToApp, todayUtcKey } = require('../support/emulator');
+const { createUser, db, todayUtcKey } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -144,68 +144,6 @@ test('G11: deleting from the history takes its points back', async ({ page }) =>
   }).toEqual(afterDelete);
 });
 
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity G1.2: v1 writes the same entry, day and points', async ({ page, context }) => {
-    const account = await cappedAccount('activity-cap-v1');
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('#page-dashboard .action-row .btn-success');
-    await page.selectOption('#act-type', 'learning');
-    await page.fill('#act-minutes', '60');
-    await page.click('#page-log-activity button');
-    // v1 writes the entry, the day and the points one after another: wait for all three.
-    await expect
-      .poll(async () => {
-        const { defs, ...rest } = await activityState(account.uid);
-        return rest;
-      })
-      .toEqual({
-        points: { total: 140, earnedAllTime: 640, spentAllTime: 0 },
-        day: { pointsEarned: 150, gamingMinutes: 0 },
-        activities: [{ type: 'learning', duration: 60, points: 20, desc: '' }],
-      });
-    const state = await activityState(account.uid);
-    // v2 seeds the same definitions.
-    expect(Object.keys(state.defs).sort()).toEqual(['exercise', 'learning', 'project', 'reading', 'school']);
-    expect(state.defs.learning).toEqual({ name: 'Nauka (JS, Unity, C#)', points: 40, color: '#6c63ff', icon: 'ti-book', order: 0 });
-  });
-
-  test('parity G11: v1 deletes to the same state', async ({ page, context }) => {
-    const account = await deleteAccount('activity-delete-v1');
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('#recent-list .activity-del');
-    await page.click('#confirm-modal-ok');
-    await expect
-      .poll(async () => {
-        const { defs, ...rest } = await activityState(account.uid);
-        return rest;
-      })
-      .toEqual(afterDelete);
-  });
-
-  test('v1 shows an activity logged in v2', async ({ page, context }) => {
-    const account = await cappedAccount('activity-v2-to-v1', { earnedToday: 0 });
-    await openSignedIn(page, account, '#/today');
-    const sheet = await openForm(page);
-    await sheet.getByLabel('Aktywność', { exact: true }).selectOption({ label: LEARNING });
-    await sheet.getByRole('button', { name: '30 min' }).click();
-    await sheet.getByLabel('Opis (opcjonalnie)').fill('Z v2');
-    await save(sheet);
-    await expect.poll(async () => (await activityState(account.uid)).activities.length).toBe(1);
-    await page.getByRole('button', { name: 'Wyloguj' }).click();
-    await expect(page.getByRole('heading', { name: 'Zaloguj się' })).toBeVisible();
-
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await expect(page.locator('#recent-list')).toContainText('Nauka (JS, Unity, C#)');
-    await expect(page.locator('#recent-list')).toContainText('Z v2');
-    await expect(page.locator('#recent-list')).toContainText('+20 pkt');
-  });
-});
-
 // ── "Co teraz?" (v1 generator, stage 3e-3) ──
 
 /** Every roll picks the first entry: v1's first pool activity (35 pkt/h). */
@@ -229,21 +167,4 @@ test('"Co teraz?" opens the log sheet with a pick from v1\'s pool, saved as v1 s
   await expect.poll(async () => (await activityState(account.uid)).activities).toEqual([generated]);
   // The entry shows under its own name, as in v1.
   await expect(page.getByRole('list', { name: 'Ostatnie aktywności' })).toContainText('Czytanie książki edukacyjnej');
-});
-
-test.describe('v1 on a desktop: generator', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity: v1\'s "Co teraz?" logs the same entry', async ({ page, context }) => {
-    const account = await cappedAccount('generator-v1', { earnedToday: 0 });
-    await serveCdnFromNpm(context);
-    await rollFirst(page);
-    await signInToApp(page, account);
-    await page.click('#page-dashboard .action-row [onclick="showPage(\'generator\')"]');
-    await page.click('#page-generator .time-btn:has-text("30 min")');
-    await page.click('#gen-btn');
-    await page.click('#gen-do-btn');
-    await page.click('#page-log-activity button');
-    await expect.poll(async () => (await activityState(account.uid)).activities).toEqual([generated]);
-  });
 });
