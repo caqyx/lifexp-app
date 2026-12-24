@@ -240,7 +240,9 @@ test('the month, the limit, and the archive', async ({ page }) => {
   await expect(lists).toHaveCount(1);
   await expect(lists.first().getByRole('listitem')).toHaveCount(3);
 
-  await page.getByLabel('Okres').selectOption({ label: 'styczeń 2025' });
+  // Older than what Money opens with: the list of months brings it and shows the newest of them.
+  await page.getByLabel('Okres').selectOption({ label: 'Starsze miesiące…' });
+  await expect(page.getByLabel('Okres')).toHaveValue('2025-01');
   await expect(lists).toHaveCount(1);
   await expect(lists.first()).toContainText('−12,00 zł');
 });
@@ -633,4 +635,35 @@ test('repeated categories are removed in one go, keeping the one transactions us
   await expect
     .poll(async () => (await cats.get()).docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.id.localeCompare(b.id)))
     .toEqual(before);
+});
+
+test('Money opens with the last months; older ones come from the list of months (rel-3)', async ({ page }) => {
+  const account = await createUser({ tag: 'money-older', profile: { moneyIncomeAllTime: 30 } });
+  const user = db.doc(`users/${account.uid}`);
+  await user.collection('money').doc('balance').set({ current: 30 });
+  const day = (monthsAgo) => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - monthsAgo);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+  };
+  // This month, last month, half a year ago, and one after a break of years.
+  for (const [ago, note] of [[0, 'teraz'], [1, 'niedawno'], [6, 'pół roku'], [40, 'dawno']]) {
+    await user.collection('moneyTransactions').add({ type: 'income', amount: 10, category: 'inne', note, date: day(ago), source: 'manual', pointsCost: 0, createdAt: new Date() });
+  }
+  await openSignedIn(page, account, '#/money');
+  const months = page.getByLabel('Okres');
+  const values = () => months.locator('option').evaluateAll((list) => list.map((o) => o.value));
+  await expect.poll(values).toEqual(['', day(0).slice(0, 7), day(1).slice(0, 7), 'older']);
+  await months.selectOption('older');
+  await expect(months).toHaveValue(day(6).slice(0, 7));
+  await expect(page.locator('.money-tx')).toHaveCount(1);
+  await expect(page.locator('.money-tx')).toContainText('pół roku');
+  // The break of years is one step, and then there is nothing older.
+  await months.selectOption('older');
+  await expect(months).toHaveValue(day(40).slice(0, 7));
+  await expect(page.locator('.money-tx')).toContainText('dawno');
+  await expect.poll(values).toEqual(['', ...[0, 1, 6, 40].map((n) => day(n).slice(0, 7))]);
+  await months.selectOption('');
+  await expect(page.locator('.money-tx').first()).toContainText('teraz');
 });

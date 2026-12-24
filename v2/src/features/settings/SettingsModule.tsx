@@ -24,6 +24,8 @@ import { AccountSection } from './AccountSection';
 import { ActivitiesSection } from './ActivitiesSection';
 import { AppearanceSection } from './AppearanceSection';
 import { ConsistencySection } from './ConsistencySection';
+import { CrashReportsSection } from './CrashReportsSection';
+import { ExportSection } from './ExportSection';
 import { ModulesSection } from './ModulesSection';
 import { NotificationsSection } from './NotificationsSection';
 import { PointsSection } from './PointsSection';
@@ -39,7 +41,7 @@ const SECTIONS = {
   account: [AccountsSection, AccountSection],
   notifications: [NotificationsSection],
   points: [PointsSection, ActivitiesSection],
-  consistency: [ConsistencySection],
+  data: [ExportSection, CrashReportsSection, ConsistencySection],
 } as const satisfies Record<string, readonly Part[]>;
 
 type SectionId = keyof typeof SECTIONS;
@@ -49,6 +51,7 @@ const PARTS: Readonly<Record<string, { section: SectionId; part: number }>> = {
   style: { section: 'appearance', part: 1 },
   accounts: { section: 'account', part: 0 },
   activities: { section: 'points', part: 1 },
+  consistency: { section: 'data', part: 2 },
 };
 
 const isSection = (id: string): id is SectionId => Object.hasOwn(SECTIONS, id);
@@ -151,9 +154,9 @@ function Home({ profile }: { profile: Profile }) {
                     <ShieldCheck />
                   </IconTile>
                 }
-                title={t('settings.consistency')}
-                meta={t('settings.consistencyMeta')}
-                href="#/settings/consistency"
+                title={t('settings.data')}
+                meta={t('settings.dataMeta')}
+                href="#/settings/data"
               />
             </List>
           </Card>

@@ -16,6 +16,7 @@ const ready: Profile = {
   pendingParentEmail: null,
   autoReport: false,
   parentAlerts: true,
+  crashReports: true,
   modulesChosen: true,
   enabledModules: ['chores'],
   disabledModules: null,

@@ -6,10 +6,12 @@ import type { Activity, ActivityDef, DayLog } from '@/domain/activity';
 import type { ChoreDef, ChoreEntry } from '@/domain/chores';
 import type { MoneyTx } from '@/domain/money';
 import { localDayKey } from '@/lib/dates';
+import { watchStreakDays } from './dayLogs';
 import { SCREEN_GRACE_MS, sharedWatch } from './shared';
 
 /** undefined = still loading. */
 export interface TodaySources {
+  /** The last weeks and as far back as the streak goes (stores/dayLogs), not every day. */
   days: ReadonlyMap<string, DayLog> | undefined;
   recent: readonly Activity[] | undefined;
   /** What can be logged, in v1's order. */
@@ -68,7 +70,7 @@ function start(uid: string): () => void {
     .then(([repo, activities]) => {
       if (stopped) return;
       stops.push(
-        repo.watchDayLogs(uid, (days) => set({ days }), fail),
+        watchStreakDays((from, onChange) => repo.watchDayLogs(uid, from, onChange, fail), (days) => set({ days })),
         repo.watchRecentActivities(uid, RECENT_COUNT, (recent) => set({ recent }), fail),
         activities.watchActivityDefs(
           uid,

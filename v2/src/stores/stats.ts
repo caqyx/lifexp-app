@@ -36,7 +36,8 @@ function startStats(uid: string): () => void {
     .then((repo) => {
       if (stopped) return;
       stops.push(
-        repo.watchDayLogs(uid, (days) => set({ days }), fail),
+        // All of them: the longest streak and the days with points are counted from the beginning.
+        repo.watchDayLogs(uid, null, (days) => set({ days }), fail),
         repo.watchRecentActivities(uid, TOP_SAMPLE, (latest) => set({ latest }), fail),
         repo.watchActivityDefNames(uid, (activityNames) => set({ activityNames }), fail),
       );

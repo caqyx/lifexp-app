@@ -80,7 +80,7 @@ Czytnik 72 / 25 (+28 kB CSS). Firebase 395 / 117 kB. Precache Service Workera 18
 ## Budżety i testy
 
 - `v2/tools/bundle-budget.ts` — wtyczka Vite: `npm run build` pada, gdy JS startu (chunk wejścia + jego statyczne
-  importy) > **240 KiB** albo CSS startu > **58 KiB**, albo gdy Firebase, `en.json`, marked/DOMPurify lub
+  importy) > **200 KiB** (240 do rel-2) albo CSS startu > **58 KiB**, albo gdy Firebase, `en.json`, marked/DOMPurify lub
   pdf.js/JSZip trafią do startu. Teraz: JS 220 KiB, CSS 49 KiB (stan sprzed q-perf by go przekroczył). Podnoszenie budżetu = świadoma decyzja z wpisem tutaj.
 - `v2/tools/bundle-budget.test.ts`, `v2/src/stores/shared.test.ts` — testy jednostkowe.
 - `tests/v2/perf.spec.js` (e2e, Pixel 7): nasłuchy Firestore na Dziś (9 — od q-ui-2 z zadaniami; 11 z Kalendarzem), druga wizyta na
@@ -167,12 +167,23 @@ Co trzyma koszt w miejscu, choć szkła jest więcej:
 - Wstrzymywanie soczewki na czas przewijania sprawdzone i odrzucone: przewijanie z soczewką i z samym rozmyciem jest
   takie samo (0 długich klatek), a podmiana filtra w ruchu mrugałaby.
 
+## Polski słownik w częściach (rel-2, 2026-12-24)
+
+`pl.json` zostaje jednym plikiem (typy, testy, tłumaczenie), ale w buildzie każdy jego klucz pierwszego poziomu to osobny
+moduł. `tools/dictionary-parts.ts` dopisuje import części do każdego pliku, który nazywa jej klucz (`'money.saved'`), więc
+teksty przychodzą razem z ekranem, który ich używa, i niczego nie trzeba wpisywać na listę.
+
+| | Przed | Po |
+|---|---|---|
+| JS startu (surowe, z nowym ekranem awarii) | 241,9 KiB | 185,0 KiB |
+
+Budżet JS startu: 240 → 200 KiB, żeby zysk został. Angielski nadal jest jednym plikiem (80 kB, tylko dla używających go).
+
 ## Co zostaje (świadomie nie ruszone)
 
 - Firebase (Auth + Firestore) to 395 kB surowo / 117 kB gzip — największy plik startu; przypięty do 10.12.x i
   już ładowany leniwie. Na wolnym 4G to on wyznacza czas do pierwszego ekranu.
-- i18next (~43 kB) i polski słownik (~68 kB) w wejściu: wymiana biblioteki albo dzielenie słownika na moduły to
-  osobna, większa zmiana.
+- i18next (~43 kB) w wejściu: wymiana biblioteki to osobna, większa zmiana.
 - Otwarcie arkusza: koszt to głównie natywne `showModal()`/`close()` (styl całego dokumentu, `inert`), ~25 ms przy 4×.
 - Ex-us (138 kB surowo, ładowany przy pierwszym użyciu) i czytnik (opt-in) bez zmian; przewijanie list ze 150
   pozycjami jest płynne (p95 16,8 ms, 0 klatek > 33 ms) — wirtualizacja niepotrzebna.

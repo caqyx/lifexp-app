@@ -772,3 +772,10 @@ a.nav__sign-out {
 .parent-alone__sign-out:hover {
   background: var(--color-accent-soft);
 }
+
+.crash__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}

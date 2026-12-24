@@ -72,3 +72,8 @@ export function saveAccountMode(uid: string, profile: Profile, mode: AccountMode
 export function finishModuleSurvey(uid: string, on: readonly OptionalModule[]): Promise<void> {
   return updateSettings(uid, { ...surveyModules(on), onboardingDone: true });
 }
+
+/** Anonymous crash reports (rel-1), for every device of the account. */
+export function saveCrashReports(uid: string, on: boolean): Promise<void> {
+  return updateSettings(uid, { crashReports: on });
+}

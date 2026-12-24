@@ -90,3 +90,22 @@ export function streakOf(
   const streak = calculateStreak(active, todayKey, freezeAvailable, frozenDay(active, freezeLastUsed));
   return { active, freezeAvailable, streak };
 }
+
+/** Days of logs Today starts with; a longer streak brings more (stores/dayLogs). */
+export const STREAK_WINDOW_DAYS = 60;
+
+/** Gaps a streak may go over at most: a freeze used before, a new one, and a day of difference between clocks. */
+const BRIDGES_AT_MOST = 3;
+
+/**
+ * Whether the streak may go on past `from`, the oldest day loaded: then the days before
+ * it count too and have to be read. It would rather say yes once too often than cut a
+ * streak short.
+ */
+export function streakReaches(active: ReadonlySet<string>, today: string, from: string): boolean {
+  let bridges = 0;
+  for (let cursor = today; cursor >= from; cursor = addDays(cursor, -1)) {
+    if (!active.has(cursor) && ++bridges > BRIDGES_AT_MOST) return false;
+  }
+  return true;
+}

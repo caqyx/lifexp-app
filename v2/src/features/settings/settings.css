@@ -365,3 +365,14 @@
   display: flex;
   gap: var(--space-1);
 }
+
+/* ── Download my data (rel-1) ── */
+
+.settings-export {
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.settings-export .settings-defs__text {
+  flex: 1;
+}

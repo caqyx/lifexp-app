@@ -35,6 +35,7 @@ const ROUTES = [
   'settings/activities',
   'settings/points',
   'settings/account',
+  'settings/data',
   'parent',
 ];
 

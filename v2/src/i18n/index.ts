@@ -3,7 +3,7 @@
 // as v2 screens need them, reusing the wording of v1's i18n-resources.js.
 import { signal } from '@preact/signals';
 import i18next from 'i18next';
-import pl from './pl.json';
+import { polish } from './polish';
 
 export const LANGUAGES = ['pl', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -19,7 +19,7 @@ export function pickLanguage(stored: string | null): Language {
 export const language = signal<Language>('pl');
 
 /**
- * Polish is in the entry chunk (it is also the fallback for a missing key); English is
+ * Polish comes with the code that says it (./polish; also the fallback for a missing key); English is
  * its own chunk, fetched only by someone who uses it (docs/v2/PERF.md), so the start
  * does not download and parse a dictionary nobody reads.
  */
@@ -45,7 +45,7 @@ export function initI18n(lng: Language): Promise<void> {
   void i18next.init({
     lng: 'pl',
     fallbackLng: 'pl',
-    resources: { pl: { translation: pl } },
+    resources: { pl: { translation: polish } },
     // Preact escapes text itself.
     interpolation: { escapeValue: false },
     // Resources are bundled: initialise synchronously, before the first render.

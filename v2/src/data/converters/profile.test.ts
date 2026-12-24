@@ -47,6 +47,7 @@ describe('profile converter', () => {
       pendingParentEmail: null,
       autoReport: true,
       parentAlerts: true,
+      crashReports: true,
       modulesChosen: true,
       enabledModules: ['chores', 'money'],
       disabledModules: null,
@@ -113,6 +114,7 @@ describe('profile converter', () => {
         pendingParentEmail: '',
         autoReport: 'yes',
         parentAlerts: 'no',
+        crashReports: 'no',
       }),
     ).toEqual({
       name: DEFAULT_NAME,
@@ -126,6 +128,7 @@ describe('profile converter', () => {
       autoReport: false,
       // Only an explicit false turns alerts off; anything else (missing, junk) is on.
       parentAlerts: true,
+      crashReports: true,
       modulesChosen: true,
       enabledModules: ['chores'],
       disabledModules: null,

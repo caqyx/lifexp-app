@@ -83,6 +83,8 @@ export interface SettingsFields {
   disabledModules?: string[];
   /** v2 only: opt-in modules turned on (domain/modules). */
   optInModules?: string[];
+  /** v2 only: anonymous crash reports. */
+  crashReports?: boolean;
   /** v1 saveOnboarding() sets it with the survey. */
   onboardingDone?: boolean;
   accountMode?: AccountMode;

@@ -10,6 +10,7 @@ import { session } from '@/stores/session';
 import { AppShell } from './AppShell';
 import { BootScreen } from './BootScreen';
 import { ComingSoonPage } from './ComingSoonPage';
+import { CrashBoundary } from './CrashBoundary';
 import { sessionGate, type Gate } from './gates';
 import { LazyView } from './LazyView';
 import { ToastHost } from '@/ui/components/ToastHost';
@@ -188,7 +189,9 @@ export function App() {
   if (isBareRoute(route) && route.feature.view) {
     return (
       <div class="bare-screen">
-        <LazyView load={route.feature.view} props={{ path, params: route.params, navigate }} fallback={<BootScreen />} />
+        <CrashBoundary path={path}>
+          <LazyView load={route.feature.view} props={{ path, params: route.params, navigate }} fallback={<BootScreen />} />
+        </CrashBoundary>
         <ToastHost />
       </div>
     );
@@ -205,11 +208,13 @@ export function App() {
       onSignOut={signOut}
       onSwitch={switchTo}
     >
-      {route.feature.view ? (
-        <LazyView load={route.feature.view} props={{ path, params: route.params, navigate }} />
-      ) : (
-        <ComingSoonPage feature={route.feature} />
-      )}
+      <CrashBoundary path={path}>
+        {route.feature.view ? (
+          <LazyView load={route.feature.view} props={{ path, params: route.params, navigate }} />
+        ) : (
+          <ComingSoonPage feature={route.feature} />
+        )}
+      </CrashBoundary>
       <BroadcastBanner />
       <DraftsReview
         uid={gate.user.uid}

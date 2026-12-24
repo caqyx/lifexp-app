@@ -89,3 +89,17 @@ test.describe('v1 on a desktop', () => {
     await expect.poll(async () => (await profileOf(account.uid)).achievements).toEqual(['first_activity', 'pts_1000']);
   });
 });
+
+test('a streak longer than what Today loads at first is counted whole (rel-3)', async ({ page }) => {
+  const account = await createUser({ tag: 'long-streak', profile: { points: { total: 900, earnedAllTime: 900, spentAllTime: 0 }, achievements: ['first_activity', 'streak_7', 'streak_30'] } });
+  const batch = db.batch();
+  for (let i = 0; i < 90; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    batch.set(db.doc(`users/${account.uid}/dailyLog/${key}`), { pointsEarned: 10, gamingMinutes: 0 });
+  }
+  await batch.commit();
+  await openSignedIn(page, account);
+  await expect(page.getByText('90 dni z rzędu')).toBeVisible();
+});

@@ -1,6 +1,6 @@
 // Zgłoszenia i aktualizacje (v1's bug hub; docs/v2/PLAN.md 9, stage 4): the bug
 // reports, the admin's messages to everyone (admin only) and the history of updates,
-// three views of one screen.
+// three views of one screen (and the crash reports, admin only).
 import { useEffect } from 'preact/hooks';
 import { t } from '@/i18n';
 import type { RouteProps } from '@/lib/route-match';
@@ -10,6 +10,7 @@ import { Page, Stack } from '@/ui/components/Layout';
 import { ViewPanel, ViewSwitch } from '@/ui/components/ViewSwitch';
 import { AdminReportsView } from './AdminReportsView';
 import { BroadcastsView } from './BroadcastsView';
+import { CrashesView } from './CrashesView';
 import { ReportsView } from './ReportsView';
 import { UpdatesView } from './UpdatesView';
 import './reports.css';
@@ -21,11 +22,12 @@ export default function ReportsModule({ path }: RouteProps) {
   }, [uid]);
   const isAdmin = admin.value.uid === uid && admin.value.isAdmin === true;
 
-  const view = path === '/reports/updates' ? 'updates' : path === '/reports/broadcasts' && isAdmin ? 'broadcasts' : 'reports';
+  const view = path === '/reports/updates' ? 'updates' : path === '/reports/broadcasts' && isAdmin ? 'broadcasts' : path === '/reports/crashes' && isAdmin ? 'crashes' : 'reports';
   const links = [
     { href: '#/reports', label: t('reports.viewReports'), current: view === 'reports' },
     ...(isAdmin ? [{ href: '#/reports/broadcasts', label: t('reports.viewBroadcasts'), current: view === 'broadcasts' }] : []),
     { href: '#/reports/updates', label: t('reports.viewUpdates'), current: view === 'updates' },
+    ...(isAdmin ? [{ href: '#/reports/crashes', label: t('reports.viewCrashes'), current: view === 'crashes' }] : []),
   ];
 
   return (
@@ -37,6 +39,8 @@ export default function ReportsModule({ path }: RouteProps) {
             <UpdatesView isAdmin={isAdmin} />
           ) : view === 'broadcasts' ? (
             <BroadcastsView />
+          ) : view === 'crashes' ? (
+            <CrashesView />
           ) : isAdmin ? (
             <AdminReportsView />
           ) : (

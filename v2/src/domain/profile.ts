@@ -68,6 +68,8 @@ export interface Profile {
   rewards: Rewards;
   /** ISO time of the day's bug report (v1 lastBugReportAt); null = never. */
   lastBugReportAt: string | null;
+  /** Anonymous crash reports may be sent (v2 crashReports; on unless turned off). */
+  crashReports: boolean;
   /** v1 notifHours: hours (Warsaw clock) for push reminders, in the order added; [] = none. */
   notifHours: readonly number[];
   /** M4: which day new dailyLog entries go under ('utc' until the migration, as v1). */

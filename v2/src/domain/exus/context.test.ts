@@ -47,6 +47,7 @@ const profile = (over: Partial<Profile> = {}): Profile => ({
   pendingParentEmail: PARENT,
   autoReport: true,
   parentAlerts: true,
+  crashReports: true,
   modulesChosen: true,
   enabledModules: null,
   disabledModules: null,

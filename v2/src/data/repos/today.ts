@@ -1,6 +1,6 @@
 // Live reads for the Today screen (docs/v2/PLAN.md 9, stage 2a). One listener per
 // source; each returns its unsubscribe. Nothing here writes.
-import { collection, doc, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, documentId, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
 import type { Activity, DayLog } from '@/domain/activity';
 import type { ChoreDef, ChoreEntry } from '@/domain/chores';
 import type { MoneyTx } from '@/domain/money';
@@ -13,10 +13,10 @@ import { db } from '../firebase';
 
 type OnError = (error: unknown) => void;
 
-/** users/{uid}/dailyLog: every day (v1 reads them all for the streak; one small doc per day). */
-export function watchDayLogs(uid: string, onChange: (days: Map<string, DayLog>) => void, onError: OnError) {
+/** users/{uid}/dailyLog from the day `from` on; null = every day (one small document per day, its id is the day). */
+export function watchDayLogs(uid: string, from: string | null, onChange: (days: Map<string, DayLog>) => void, onError: OnError) {
   return onSnapshot(
-    collection(db, 'users', uid, 'dailyLog'),
+    from === null ? collection(db, 'users', uid, 'dailyLog') : query(collection(db, 'users', uid, 'dailyLog'), where(documentId(), '>=', from)),
     (snap) => onChange(new Map(snap.docs.map((d) => [d.id, dayLogFromData(d.data())]))),
     onError,
   );

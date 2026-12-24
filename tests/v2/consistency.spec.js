@@ -76,7 +76,7 @@ test('an account whose counters match its history: every check matches, nothing 
   const account = await seedAccount('consistency-ok');
   const before = await snapshotAccount(account.uid);
   await openSignedIn(page, account, '#/settings');
-  await page.getByRole('link', { name: /Spójność danych/ }).click();
+  await page.getByRole('link', { name: /Dane i prywatność/ }).click();
   await expect(page.getByRole('heading', { name: 'Spójność danych' })).toBeVisible();
 
   const checks = await runCheck(page);
