@@ -2,7 +2,7 @@
 // spending limit behind the overview's alert, and the transaction categories — a new
 // one gets the next colour in turn, removing one leaves transactions as they are and
 // can be undone (D8; v1 asks first).
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   CATEGORY_NAME_MAX,
   duplicateCategories,
@@ -14,6 +14,7 @@ import {
 import { locale, t } from '@/i18n';
 import { formatMoney } from '@/lib/money';
 import { createCategory, deleteCategory, removeDuplicateCategories, saveMonthlyLimit } from '@/services/money';
+import { loadWholeMoney, money } from '@/stores/money';
 import { dismissToast, showToast, type ToastInput } from '@/ui/toast';
 import { Button } from '@/ui/components/Button';
 import { EmptyState, MotionList } from '@/ui/components/Display';
@@ -94,6 +95,11 @@ export function SettingsView({ uid, categories, txs, limit }: SettingsViewProps)
 
   const sorted = sortCategories(categories);
   const repeats = duplicateCategories(categories, txs).length;
+  // Which of two same names stays depends on every transaction, not only the recent ones.
+  useEffect(() => {
+    if (repeats > 0) loadWholeMoney();
+  }, [repeats > 0]);
+  const counted = money.value.from === null;
 
   return (
     <>
@@ -157,7 +163,7 @@ export function SettingsView({ uid, categories, txs, limit }: SettingsViewProps)
           <Card>
             <div class="money-repeats" data-testid="category-repeats">
               <p>{t('money.repeats', { count: repeats })}</p>
-              <Button variant="secondary" onClick={removeRepeats}>
+              <Button variant="secondary" busy={!counted} disabled={!counted} onClick={removeRepeats}>
                 {t('money.removeRepeats')}
               </Button>
             </div>

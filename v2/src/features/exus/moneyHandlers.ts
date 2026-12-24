@@ -33,7 +33,8 @@ import {
   saveMonthlyLimit,
   saveTransaction,
 } from '@/services/money';
-import { money, type MoneyState } from '@/stores/money';
+import { loadWholeMoney, money, type MoneyState } from '@/stores/money';
+import { waitFor } from './loaded';
 import type { CommandHandler, HandlerContext, HandlerResult } from './handlers';
 
 type Part = 'txs' | 'categories' | 'limit' | 'balance' | 'loans';
@@ -50,6 +51,15 @@ export function loadedMoney(...parts: Part[]): Promise<MoneyState> {
       else reject(new Error('money'));
     });
   });
+}
+
+/** All of them, however old: a deletion must not pick the wrong one because the right one was not loaded. */
+function everyTransaction(): Promise<readonly MoneyTx[]> {
+  loadWholeMoney();
+  return waitFor(
+    () => (money.value.from === null ? money.value.txs : undefined),
+    () => money.value.failed,
+  );
 }
 
 /** The listeners' data needs the account prepared (documents, starting categories, M2), as opening Money does. */
@@ -249,7 +259,7 @@ export const MONEY_HANDLERS = {
   },
 
   'delete-transaction': {
-    ready: async () => void (await loadedMoney('txs')),
+    ready: async () => void (await everyTransaction()),
     check: (args) => {
       const found = findTx(args, money.value.txs ?? [], locale());
       return 'reply' in found ? found.reply : null;
@@ -269,7 +279,7 @@ export const MONEY_HANDLERS = {
     run: async (args, ctx) => {
       let txs;
       try {
-        txs = (await loadedMoney('txs')).txs ?? [];
+        txs = await everyTransaction();
       } catch {
         return unreachable();
       }

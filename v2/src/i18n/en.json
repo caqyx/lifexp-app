@@ -453,6 +453,7 @@
     "transactions": "Transactions",
     "period": "Period",
     "last30": "Last 30 days",
+    "older": "Older months…",
     "noTx": "No transactions in this period.",
     "pointsTaken": "−{{points}} pts",
     "delete": "Delete",

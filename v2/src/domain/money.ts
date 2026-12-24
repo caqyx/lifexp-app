@@ -3,6 +3,8 @@
 // expense also costs LifeXP points, as the old shop did. Amounts here are grosze
 // (integers); the converters translate v1's złoty at the Firestore boundary.
 
+import { addMonths } from '@/lib/dates';
+
 /** v1 MONEY_LIMIT_DEFAULT (200 zł): the monthly spending limit until one is set. */
 export const MONEY_LIMIT_DEFAULT = 20000;
 /** v1 MONEY_CAT_COLORS: a new category takes the next one in turn. */
@@ -192,6 +194,17 @@ export function txsInMonth(txs: readonly MoneyTx[], monthKey: string): MoneyTx[]
 export function archiveMonths(txs: readonly MoneyTx[]): string[] {
   return [...new Set(txs.map((t) => t.date.slice(0, 7)).filter(Boolean))].sort().reverse();
 }
+
+/** Whole months Money opens with, besides the current one: enough for the last 30 days and the comparison. */
+const MONTHS_AT_START = 3;
+/** Months each tap on "older" adds. */
+const MONTHS_MORE = 12;
+
+/** The first day of the transactions loaded when Money opens. */
+export const historyStart = (today: string): string => `${addMonths(today.slice(0, 7), -MONTHS_AT_START)}-01`;
+
+/** The first day after loading more; `older` is the newest transaction not loaded yet, so a break of years is skipped at once. */
+export const olderStart = (older: string): string => `${addMonths(older.slice(0, 7), 1 - MONTHS_MORE)}-01`;
 
 export interface TxDay {
   date: string;

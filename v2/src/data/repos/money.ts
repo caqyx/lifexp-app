@@ -9,11 +9,13 @@ import {
   getDocsFromServer,
   increment,
   limit,
+  orderBy,
   onSnapshot,
   query,
   runTransaction,
   setDoc,
   deleteDoc,
+  where,
   writeBatch,
   type DocumentData,
 } from 'firebase/firestore';
@@ -48,8 +50,18 @@ const categoriesOf = (uid: string) => collection(db, 'users', uid, 'moneyCategor
 const userOf = (uid: string) => doc(db, 'users', uid);
 
 /** Every transaction (v1 loads them all; the screen picks what to show). */
-export function watchMoneyTxs(uid: string, onChange: (txs: MoneyTx[]) => void, onError: OnError) {
-  return onSnapshot(txsOf(uid), (snap) => onChange(snap.docs.map((d) => moneyTxFromData(d.id, d.data()))), onError);
+export function watchMoneyTxs(uid: string, from: string | null, onChange: (txs: MoneyTx[]) => void, onError: OnError) {
+  return onSnapshot(from === null ? txsOf(uid) : query(txsOf(uid), where('date', '>=', from)), (snap) => onChange(snap.docs.map((d) => moneyTxFromData(d.id, d.data()))), onError);
+}
+
+/** The day of the newest transaction before `from`; null = there is none. */
+export function watchOlderTxDay(uid: string, from: string, onChange: (day: string | null) => void, onError: OnError) {
+  return onSnapshot(
+    // From '' on, the entries without a day (they are in no list) do not count as older ones.
+    query(txsOf(uid), where('date', '<', from), where('date', '>', ''), orderBy('date', 'desc'), limit(1)),
+    (snap) => onChange(snap.docs[0] ? moneyTxFromData(snap.docs[0].id, snap.docs[0].data()).date || null : null),
+    onError,
+  );
 }
 
 /** The categories as the server has them now (an offline draft names its category). */

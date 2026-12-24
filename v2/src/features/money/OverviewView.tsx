@@ -34,16 +34,18 @@ import type { Navigate } from '@/lib/route-match';
 import { addDraft } from '@/offline/queue';
 import { removeTransaction, saveTransaction } from '@/services/money';
 import { heldAchievements } from '@/stores/achievements';
+import { loadOlderMoney, money as moneyState } from '@/stores/money';
 import { dismissToast, showToast, type ToastInput } from '@/ui/toast';
 import { Button } from '@/ui/components/Button';
 import { ConfirmDialog } from '@/ui/components/ConfirmDialog';
-import { EmptyState, MotionList, RollingValue } from '@/ui/components/Display';
+import { EmptyState, MotionList, RollingValue, Skeleton } from '@/ui/components/Display';
 import { Select } from '@/ui/components/Fields';
 import { Card, Section, Stack } from '@/ui/components/Layout';
 import { TxSheet } from './TxSheet';
 
-/** '' = the last 30 days, otherwise "YYYY-MM". */
+/** '' = the last 30 days, otherwise "YYYY-MM"; OLDER loads months not here yet. */
 type Period = string;
+const OLDER: Period = 'older';
 
 function TxRow({ tx, color, onDelete }: { tx: MoneyTx; color: string | undefined; onDelete: (tx: MoneyTx) => void }) {
   const lang = locale();
@@ -113,6 +115,9 @@ export function OverviewView({ uid, profile, txs, categories, limit, balance, pa
   const [period, setPeriod] = useState<Period>('');
   const [sheet, setSheet] = useState({ open: false, key: 0 });
   const [deleting, setDeleting] = useState<MoneyTx | null>(null);
+  /** "Older months" was chosen: the newest of them opens once they are here; the month that was the oldest till then. */
+  const [olderThan, setOlderThan] = useState<string | null>(null);
+  const { older, loadingOlder } = moneyState.value;
   const lastToast = useRef<number | null>(null);
 
   // #/money/new (the "+" sheet): the Money address, with the form open on top.
@@ -134,6 +139,21 @@ export function OverviewView({ uid, profile, txs, categories, limit, balance, pa
   const today = localDayKey(new Date());
   const sorted = sortTxs(txs);
   const months = archiveMonths(sorted);
+  useEffect(() => {
+    if (olderThan === null || loadingOlder) return;
+    const next = months.find((mk) => mk < olderThan);
+    if (next) setPeriod(next);
+    setOlderThan(null);
+  }, [olderThan, loadingOlder]);
+  const choosePeriod = (next: Period) => {
+    if (next !== OLDER) {
+      setPeriod(next);
+      return;
+    }
+    setOlderThan(months.at(-1) ?? '9999-99');
+    loadOlderMoney();
+  };
+  const waitingForOlder = olderThan !== null;
   const shownPeriod = months.includes(period) ? period : '';
   const shown = shownPeriod ? txsInMonth(sorted, shownPeriod) : recentTxs(sorted, addDays(today, -30));
   const colors = new Map(categories.map((c: MoneyCategory) => [c.name, c.color]));
@@ -253,14 +273,19 @@ export function OverviewView({ uid, profile, txs, categories, limit, balance, pa
           <Select<Period>
             label={t('money.period')}
             hideLabel
-            value={shownPeriod}
+            value={waitingForOlder ? OLDER : shownPeriod}
             options={[
               { value: '', label: t('money.last30') },
               ...months.map((mk) => ({ value: mk, label: formatMonthKey(mk, lang) })),
+              ...(older || waitingForOlder ? [{ value: OLDER, label: t('money.older') }] : []),
             ]}
-            onChange={setPeriod}
+            onChange={choosePeriod}
           />
-          {shown.length === 0 ? (
+          {waitingForOlder ? (
+            <Card>
+              <Skeleton lines={4} />
+            </Card>
+          ) : shown.length === 0 ? (
             <Card>
               <EmptyState title={t('money.noTx')} />
             </Card>
