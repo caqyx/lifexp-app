@@ -3,7 +3,7 @@
 // format): drafts made in v1 are confirmed in v2 (the stage's definition of done),
 // and confirming the same drafts in either app leaves the same account.
 const { Timestamp } = require('firebase-admin/firestore');
-const { createUser, db, serveCdnFromNpm, signInToApp, todayUtcKey } = require('../support/emulator');
+const { createUser, db, todayUtcKey } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -143,9 +143,9 @@ test('a gaming draft can only be discarded; one v2 cannot read stays for v1; Tod
   await openSignedIn(page, account, '#/today');
   const sheet = page.getByRole('dialog', { name: 'Szkice zrobione offline' });
   const items = sheet.getByRole('listitem');
-  await expect(items.nth(0)).toContainText('Sesję grania dodasz w poprzedniej wersji LifeXP');
+  await expect(items.nth(0)).toContainText('Tego szkicu ze starej wersji nie da się już dodać');
   await expect(items.nth(0).getByRole('button', { name: /Dodaj/ })).toHaveCount(0);
-  await expect(items.nth(1)).toContainText('Ten szkic otworzysz w poprzedniej wersji LifeXP');
+  await expect(items.nth(1)).toContainText('Tego szkicu ze starej wersji nie da się już otworzyć');
   await expect(items.nth(1).getByRole('button')).toHaveCount(0);
 
   await sheet.getByRole('button', { name: 'Odrzuć: Minecraft — 30 min' }).click();
@@ -236,45 +236,4 @@ test('offline in v2: an activity and an expense wait as v1 drafts, confirmed onc
     .poll(async () => (await db.doc(`users/${account.uid}`).get()).data().points)
     .toEqual({ total: 205, earnedAllTime: 330, spentAllTime: 125 });
   await expect(page.getByText(/Jesteś offline/)).toHaveCount(0);
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity: v1 confirms the same drafts to the same account', async ({ page, context }) => {
-    const account = await draftsAccount('drafts-v1');
-    await serveCdnFromNpm(context);
-    await seedQueue(page, v1Drafts());
-    await signInToApp(page, account);
-    const add = page.locator('#offline-review-list .btn-success');
-    await expect(add).toHaveCount(3);
-    for (let left = 3; left > 0; left -= 1) {
-      await add.first().click();
-      await expect(add).toHaveCount(left - 1);
-    }
-    await expect.poll(() => accountState(account.uid)).toEqual(confirmed);
-  });
-
-  test('a draft made in v1 with no connection is confirmed in v2', async ({ page, context }) => {
-    const account = await draftsAccount('drafts-v1-offline');
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await context.setOffline(true);
-    await page.click('#page-dashboard .action-row .btn-success');
-    await page.selectOption('#act-type', 'learning');
-    await page.fill('#act-minutes', '45');
-    await page.click('#page-log-activity button');
-    await expect.poll(async () => (await queueIn(page)).length).toBe(1);
-    expect((await db.collection(`users/${account.uid}/activities`).get()).size).toBe(0);
-
-    await context.setOffline(false);
-    await openSignedIn(page, account, '#/today');
-    const sheet = page.getByRole('dialog', { name: 'Szkice zrobione offline' });
-    await sheet.getByRole('button', { name: /^Dodaj: / }).click();
-    await expect(sheet.getByText('Wszystkie szkice przetworzone.')).toBeVisible();
-    await expect
-      .poll(async () => (await db.collection(`users/${account.uid}/activities`).get()).docs.map((d) => d.data().points))
-      .toEqual([30]);
-    expect((await db.doc(`users/${account.uid}`).get()).data().points).toMatchObject({ total: 330, earnedAllTime: 330 });
-  });
 });

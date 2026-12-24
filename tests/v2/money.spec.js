@@ -2,7 +2,7 @@
 // Parity (PLAN.md 8.3): the same transaction in v1 and v2 leaves the same balance,
 // points, income counter and documents; v1 lists what v2 saved; two tabs saving at
 // once still add up.
-const { createUser, db, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, openSignedIn, screenSettled } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -95,10 +95,10 @@ test('the settings forms keep each field and its button apart', async ({ page })
   const account = await moneyAccount('money-form-gap');
   await openSignedIn(page, account, '#/money/settings');
   await screenSettled(page);
+  // Both in one frame: the view may still be sliding in.
   const gap = async (field, button) => {
-    const f = await page.getByLabel(field, { exact: true }).boundingBox();
-    const b = await page.getByRole('button', { name: button }).boundingBox();
-    return b.y - (f.y + f.height);
+    const input = await page.getByLabel(field, { exact: true }).elementHandle();
+    return page.getByRole('button', { name: button }).evaluate((b, f) => b.getBoundingClientRect().top - f.getBoundingClientRect().bottom, input);
   };
   expect(await gap('Nowa kategoria', 'Dodaj kategorię')).toBeGreaterThanOrEqual(12);
   expect(await gap('Limit', 'Zapisz limit')).toBeGreaterThanOrEqual(12);
@@ -271,63 +271,6 @@ test('opening Money prepares a new account as v1 does: documents, categories, M2
   );
 });
 
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  async function openV1Money(page, context, account) {
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="money"]');
-    await expect(page.locator('#money-balance')).not.toHaveText('0,00 zł');
-  }
-
-  test('parity G5.1: v1 saves the same expense to the same state', async ({ page, context }) => {
-    const account = await moneyAccount('money-expense-v1');
-    await openV1Money(page, context, account);
-    await page.click('button[onclick="toggleMoneyTxForm()"]');
-    await page.fill('#mtx-amount', '5');
-    await page.selectOption('#mtx-category', 'jedzenie');
-    await page.fill('#mtx-note', 'obiad');
-    await page.click('#mtx-save-btn');
-    await expect.poll(() => txCount(account.uid)).toBe(1);
-    await expect.poll(async () => (await moneyState(account.uid)).points.total).toBe(70);
-    expect(await moneyState(account.uid)).toEqual(afterLunch());
-  });
-
-  test('parity G5.6: v1 saves the same income with a new category', async ({ page, context }) => {
-    const account = await moneyAccount('money-income-v1');
-    await openV1Money(page, context, account);
-    await page.click('button[onclick="toggleMoneyTxForm()"]');
-    await page.click('#money-type-seg .seg-btn[data-type="income"]');
-    await page.fill('#mtx-amount', '30');
-    await page.selectOption('#mtx-category', '__new__');
-    await page.fill('#mtx-newcat', 'Prezenty');
-    await page.fill('#mtx-note', 'od taty');
-    await page.click('#mtx-save-btn');
-    await expect.poll(async () => (await moneyState(account.uid)).moneyIncomeAllTime).toBe(30);
-    const state = await moneyState(account.uid);
-    expect(state.balance).toEqual({ current: 80 });
-    expect(state.points).toEqual({ total: 120, earnedAllTime: 300, spentAllTime: 10 });
-    expect(state.categories).toContainEqual({ name: 'Prezenty', color: '#ffd700', icon: '' });
-    expect(state.transactions).toEqual([
-      { type: 'income', amount: 30, category: 'Prezenty', note: 'od taty', date: utcToday(), source: 'manual', pointsCost: 0 },
-    ]);
-  });
-
-  test('v1 lists a transaction that v2 saved, with the balance it left', async ({ page, context }) => {
-    const account = await moneyAccount('money-v2-to-v1');
-    await openSignedIn(page, account, '#/money');
-    await addInV2(page, { amount: '5', category: 'jedzenie', note: 'obiad' });
-    await expect.poll(() => txCount(account.uid)).toBe(1);
-    await page.getByRole('button', { name: 'Wyloguj' }).click();
-    await expect(page.getByRole('heading', { name: 'Zaloguj się' })).toBeVisible();
-
-    await openV1Money(page, context, account);
-    await expect(page.locator('#money-balance')).toHaveText('45,00 zł');
-    await expect(page.locator('#money-tx-list')).toContainText('jedzenie · obiad');
-  });
-});
-
 // ── Loans (stage 3c-2; GOLDEN G6) ──
 
 const loansOf = (uid) => db.collection(`users/${uid}/moneyLoans`);
@@ -450,62 +393,6 @@ test('G6.5/G6.6: deleting undoes what is outstanding, and is refused below zero'
   expect((await loansState(account.uid)).loans.map((l) => l.person)).toEqual(['Tata']);
 });
 
-test.describe('v1 on a desktop: loans', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  async function openV1Money(page, context, account) {
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="money"]');
-    await expect(page.locator('#money-balance')).not.toHaveText('0,00 zł');
-  }
-
-  test('parity G6.1: v1 lends the same way', async ({ page, context }) => {
-    const account = await moneyAccount('loan-new-v1');
-    await openV1Money(page, context, account);
-    await page.click('button[onclick="toggleLoanForm()"]');
-    await page.fill('#loan-person', ' Ola ');
-    await page.fill('#loan-amount', '20');
-    await page.fill('#loan-note', 'na kino');
-    await page.click('button[onclick="saveLoan()"]');
-    await expect.poll(async () => (await loansState(account.uid)).loans.length).toBe(1);
-    await expect.poll(async () => (await loansState(account.uid)).balance).toEqual({ current: 30 });
-    expect(await loansState(account.uid)).toEqual(lentToOla());
-  });
-
-  test('parity G6.3: v1 caps and settles the same repayment', async ({ page, context }) => {
-    const account = await moneyAccount('loan-repay-v1');
-    const ref = await seedLoan(account.uid, { person: 'Ola', amount: 20, repaidAmount: 5, direction: 'lent' });
-    await openV1Money(page, context, account);
-    await page.click(`button[onclick="openLoanRepay('${ref.id}')"]`);
-    await page.fill('#loan-repay-amount', '25');
-    await page.click(`button[onclick="saveLoanRepay('${ref.id}')"]`);
-    await expect.poll(async () => (await loansState(account.uid)).balance).toEqual({ current: 65 });
-    expect((await loansState(account.uid)).loans).toEqual([
-      { person: 'Ola', amount: 20, repaidAmount: 20, direction: 'lent', note: '', date: utcToday(), completed: true },
-    ]);
-  });
-
-  test('v1 lists a loan that v2 added, with the balance it left', async ({ page, context }) => {
-    const account = await moneyAccount('loan-v2-to-v1');
-    await openSignedIn(page, account, '#/money/loans');
-    await page.getByRole('button', { name: 'Nowa pożyczka' }).click();
-    const sheet = page.getByRole('dialog', { name: 'Nowa pożyczka' });
-    await sheet.getByRole('radio', { name: 'Pożyczam od kogoś' }).check();
-    await sheet.getByLabel('Osoba').fill('Tata');
-    await sheet.getByLabel('Kwota').fill('12,5');
-    await sheet.getByRole('button', { name: 'Dodaj pożyczkę' }).click();
-    await expect.poll(async () => (await loansState(account.uid)).balance).toEqual({ current: 62.5 });
-    await page.getByRole('button', { name: 'Wyloguj' }).click();
-    await expect(page.getByRole('heading', { name: 'Zaloguj się' })).toBeVisible();
-
-    await openV1Money(page, context, account);
-    await expect(page.locator('#money-balance')).toHaveText('62,50 zł');
-    await expect(page.locator('#loans-list')).toContainText('Tata');
-    await expect(page.locator('#loans-list')).toContainText('12,50 zł');
-  });
-});
-
 // ── Categories and the limit (stage 3c-3; v1 Settings → Pieniądze) ──
 
 async function settingsState(uid) {
@@ -587,24 +474,6 @@ test('deleting a category leaves its transactions, and undo brings the same one 
 
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect.poll(async () => (await db.doc(`users/${account.uid}/moneyCategories/cat-games`).get()).data()).toEqual(before.data());
-});
-
-test.describe('v1 on a desktop: categories and the limit', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity: v1 settings save the same limit and category', async ({ page, context }) => {
-    const account = await moneyAccount('money-settings-v1');
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="settings"]');
-    await page.click('#settings-cat-money .settings-cat-label');
-    await expect(page.locator('#set-money-limit')).toHaveValue('200');
-    await page.fill('#set-money-limit', '150.5');
-    await page.click('button[onclick="saveMoneyLimit()"]');
-    await page.fill('#new-money-cat', '  Prezenty ');
-    await page.click('button[onclick="addMoneyCategory()"]');
-    await expect.poll(() => settingsState(account.uid)).toEqual(withPrezenty());
-  });
 });
 
 test('repeated categories are removed in one go, keeping the one transactions use, with undo', async ({ page }) => {

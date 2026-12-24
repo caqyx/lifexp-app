@@ -9,7 +9,6 @@ import { findParentChildren } from '@/stores/parent';
 import { session } from '@/stores/session';
 import { AppShell } from './AppShell';
 import { BootScreen } from './BootScreen';
-import { ComingSoonPage } from './ComingSoonPage';
 import { CrashBoundary } from './CrashBoundary';
 import { sessionGate, type Gate } from './gates';
 import { LazyView } from './LazyView';
@@ -186,7 +185,7 @@ export function App() {
   }
 
   // A full-screen route (the reader's reading view) has no menu or bars; it brings its own Back.
-  if (isBareRoute(route) && route.feature.view) {
+  if (isBareRoute(route)) {
     return (
       <div class="bare-screen">
         <CrashBoundary path={path}>
@@ -209,11 +208,7 @@ export function App() {
       onSwitch={switchTo}
     >
       <CrashBoundary path={path}>
-        {route.feature.view ? (
-          <LazyView load={route.feature.view} props={{ path, params: route.params, navigate }} />
-        ) : (
-          <ComingSoonPage feature={route.feature} />
-        )}
+        <LazyView load={route.feature.view} props={{ path, params: route.params, navigate }} />
       </CrashBoundary>
       <BroadcastBanner />
       <DraftsReview

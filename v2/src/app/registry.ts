@@ -69,7 +69,7 @@ export interface FeatureDef {
   /** The person can turn it off in Settings (domain/modules); absent = always there. */
   optional?: OptionalModule;
   /** The module's screen, loaded on first visit. Absent = "coming soon". */
-  view?: () => Promise<{ default: ComponentType<RouteProps> }>;
+  view: () => Promise<{ default: ComponentType<RouteProps> }>;
   /** Fetches the code the screen asks for as soon as it mounts (its stores' repositories); see preloadRoute. */
   preload?: () => void;
   /**

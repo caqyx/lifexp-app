@@ -6,13 +6,13 @@ async function simulateDeploy(context, id = 'next') {
 }
 
 /**
- * The site before the cutover (v1 at the root, its sw.js there) until `cutover()`:
- * tests/support/static-server.js serves the old layout while this cookie is set.
+ * The site while v1 was still there ('root': before the cutover, 'folder': under /v1/)
+ * until `cutover()`: tests/support/static-server.js serves that layout while this cookie is set.
  */
-async function oldSiteUntilCutover(context) {
-  await context.addCookies([{ name: 'lifexp-test-site', value: 'v1-root', domain: 'localhost', path: '/' }]);
+async function oldSiteUntilCutover(context, where) {
+  await context.addCookies([{ name: 'lifexp-test-site', value: where, domain: 'localhost', path: '/' }]);
   return {
-    /** The deploy of stage C3: from now on the site is the new one. */
+    /** The deploy: from now on the site is the new one. */
     cutover: () => context.clearCookies({ name: 'lifexp-test-site' }),
   };
 }

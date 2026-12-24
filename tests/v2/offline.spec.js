@@ -1,7 +1,7 @@
 // v2's Service Worker and manifest (docs/v2/PLAN.md 4.8, stage 1f): installed with
 // its own scope, v2 starts offline from the precache with the data Firestore
 // cached, and v1's Service Worker leaves v2's caches alone.
-const { createUser, db, serveCdnFromNpm } = require('../support/emulator');
+const { createUser } = require('../support/emulator');
 const { test, expect, appUrl, openSignedIn, waitForServiceWorker } = require('../support/v2');
 
 test.use({ serviceWorkers: 'allow', viewport: { width: 390, height: 844 } });
@@ -45,43 +45,6 @@ test('offline, v2 starts from the precache and shows Today from cached data', as
   await page.reload();
   await expect(page.locator('.topbar__title')).toHaveText('Dziś');
   await expect(page.getByTestId('points-total')).toHaveText('777');
-  await context.setOffline(false);
-});
-
-test("the fallback v1's worker (/v1/) and v2's at the root keep each other's caches", async ({ page, context, account }) => {
-  await openSignedIn(page, account, '#/today');
-  await waitForServiceWorker(page);
-
-  // Since the cutover v1 lives under /v1/ with its own worker (scope /v1/, caches
-  // `lifexp-v1-shell-*`). Registered here from a plain v1 file, because v1's pages
-  // redirect a signed-in person — and the session is shared with v2.
-  await serveCdnFromNpm(context);
-  const v1 = await context.newPage();
-  await v1.goto('/v1/manifest.json');
-  const v1State = await v1.evaluate(async () => {
-    const registration = await navigator.serviceWorker.register('/v1/sw.js');
-    const worker = registration.installing || registration.waiting || registration.active;
-    if (worker.state !== 'activated') {
-      await new Promise((resolve) => {
-        worker.addEventListener('statechange', () => worker.state === 'activated' && resolve());
-        setTimeout(resolve, 15000);
-      });
-    }
-    return worker.state;
-  });
-  expect(v1State).toBe('activated');
-
-  const names = await page.evaluate(() => caches.keys());
-  expect(names.some((n) => n.startsWith('lifexp-v2-precache'))).toBe(true);
-  expect(names.some((n) => n.startsWith('lifexp-v1-shell-'))).toBe(true);
-  // v2's worker deletes only the old root v1's `lifexp-shell-*`: a reload keeps the fallback's.
-  await page.reload();
-  await expect(page.locator('.topbar__title')).toHaveText('Dziś');
-  expect((await page.evaluate(() => caches.keys())).some((n) => n.startsWith('lifexp-v1-shell-'))).toBe(true);
-
-  await context.setOffline(true);
-  await page.goto(appUrl('#/today'));
-  await expect(page.locator('.topbar__title')).toHaveText('Dziś');
   await context.setOffline(false);
 });
 

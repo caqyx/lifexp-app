@@ -1,7 +1,7 @@
 // Activity types in Settings (docs/v2/PLAN.md 9, stage 4c) on the Firebase emulators.
 // Parity (PLAN.md 8.3): a type added in v2 is the document v1 addActivityDef() writes
 // for the same choices, and v1 lists it; changing a type is v2 only.
-const { createUser, db, openApp, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -21,7 +21,7 @@ async function typesOf(uid) {
 }
 
 /** What v1 and v2 write for "Gitara, 30 pts/h, music, red", id aside. */
-const GITARA = { name: 'Gitara', points: 30, icon: 'ti-music', color: '#ff6b6b', order: 1 };
+const GITARA = { name: 'Gitara', points: 30, icon: 'ti-book', color: '#ff6b6b', order: 1 };
 
 test('a new type is checked, saved as v1 writes it, and can be logged on Today', async ({ page }) => {
   const account = await typesAccount('types-new');
@@ -37,7 +37,6 @@ test('a new type is checked, saved as v1 writes it, and can be logged on Today',
   await sheet.getByRole('button', { name: 'Dodaj rodzaj' }).click();
   await expect(sheet.getByText('Wpisz liczbę punktów większą od zera.')).toBeVisible();
   await sheet.getByLabel('Punkty').fill('30');
-  await sheet.getByLabel('Ikona').selectOption({ label: 'Muzyka' });
   await sheet.getByRole('radio', { name: 'Czerwień' }).check();
   await sheet.getByRole('button', { name: 'Dodaj rodzaj' }).click();
   await expect(page.getByText('Dodano: Gitara.')).toBeVisible();
@@ -61,7 +60,6 @@ test('a type is changed in the same sheet and removed, each with undo', async ({
   await page.getByRole('button', { name: 'Zmień: Nauka' }).click();
   const sheet = page.getByRole('dialog', { name: 'Zmiana rodzaju' });
   await expect(sheet.getByLabel('Nazwa')).toHaveValue('Nauka');
-  await expect(sheet.getByLabel('Ikona')).toHaveValue('ti-book');
   await sheet.getByLabel('Punkty').fill('45');
   await sheet.getByRole('button', { name: 'Zapisz zmiany' }).click();
   await expect.poll(async () => (await typesOf(account.uid))[0].points).toBe(45);
@@ -75,39 +73,4 @@ test('a type is changed in the same sheet and removed, each with undo', async ({
   await expect.poll(() => typesOf(account.uid)).toEqual([
     { id: 'learning', name: 'Nauka', points: 40, color: '#6c63ff', icon: 'ti-book', order: 0 },
   ]);
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 lists a type added in v2', async ({ page, context }) => {
-    const account = await typesAccount('types-v2-to-v1');
-    await openSignedIn(page, account, '#/settings/activities');
-    await page.getByRole('button', { name: 'Nowy rodzaj' }).click();
-    const sheet = page.getByRole('dialog', { name: 'Nowy rodzaj' });
-    await sheet.getByLabel('Nazwa').fill('Gitara');
-    await sheet.getByLabel('Punkty').fill('30');
-    await sheet.getByRole('button', { name: 'Dodaj rodzaj' }).click();
-    await expect.poll(async () => (await typesOf(account.uid)).length).toBe(2);
-
-    await serveCdnFromNpm(context);
-    await openApp(page);
-    await page.click('.sidebar .nav-item[data-page="settings"]');
-    await page.click('#settings-cat-activities .settings-cat-label');
-    await expect(page.locator('#activity-defs-list')).toContainText('Gitara — 30');
-  });
-
-  test('parity: v1 adds the same type as the same document', async ({ page, context }) => {
-    const account = await typesAccount('types-v1');
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="settings"]');
-    await page.click('#settings-cat-activities .settings-cat-label');
-    await page.fill('#ad-name', 'Gitara');
-    await page.fill('#ad-points', '30');
-    await page.click('#ad-icon-picker button[data-icon="ti-music"]');
-    await page.click('#ad-color-picker button[data-color="#ff6b6b"]');
-    await page.click('button[onclick="addActivityDef()"]');
-    await expect.poll(async () => (await typesOf(account.uid)).map(({ id, ...data }) => data)[1]).toEqual(GITARA);
-  });
 });

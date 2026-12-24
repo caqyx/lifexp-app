@@ -1,7 +1,7 @@
 // Chores (docs/v2/PLAN.md 9, stage 3b; GOLDEN G8) on the Firebase emulators.
 // Parity (PLAN.md 8.3): logging the same chore in v1 and v2 writes the same entry,
 // and v1's calendar shows what v2 logged; paying out and the list of chores likewise.
-const { createUser, db, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -80,37 +80,6 @@ test('logging a chore in v2 writes v1\'s entry and shows it in the calendar', as
   await expect(day).toHaveCount(1);
   await expect(day.first()).toContainText('Opróżnienie zmywarki');
   await expect(page.getByTestId('unpaid-points')).toHaveText('15 pkt');
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity: v1 writes the same entry for the same chore', async ({ page, context }) => {
-    const account = await choresAccount('chores-v1');
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="chores"]');
-    await page.click('#chore-fab');
-    await page.click('#chore-sheet-list .sheet-chore[onclick*="dishwasher"]');
-    expect(await entries(account.uid, 1)).toEqual([dishwasherToday()]);
-  });
-
-  test('v1 shows an entry that v2 logged', async ({ page, context }) => {
-    const account = await choresAccount('chores-v2-to-v1');
-    await openSignedIn(page, account, '#/chores');
-    await logInV2(page, 'Odkurzanie schodów');
-    await entries(account.uid, 1);
-    await page.getByRole('button', { name: 'Wyloguj' }).click();
-    await expect(page.getByRole('heading', { name: 'Zaloguj się' })).toBeVisible();
-
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="chores"]');
-    const day = page.locator('#chore-cal .cal-cell.has');
-    await expect(day).toHaveCount(1);
-    await expect(day).toContainText(String(Number(localDay(0).slice(8))));
-    await expect(day.locator('.cal-pts')).toHaveText('5');
-  });
 });
 
 test('G8.2/G8.3: the same chore again today asks about yesterday (same month only)', async ({ page }) => {
@@ -278,23 +247,6 @@ test('a payout cut off by a lost connection changes nothing, and goes through af
   expect(await payoutState(account.uid)).toEqual(paidState());
 });
 
-test.describe('v1 on a desktop: payout', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity: v1 pays out the same account to the same state (achievements aside)', async ({ page, context }) => {
-    const account = await payoutAccount('payout-v1');
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="chores"]');
-    await expect(page.locator('#chore-outstanding')).toHaveText('18,00 zł');
-    await page.click('#chore-settle-btn');
-    await page.click('#confirm-modal-ok');
-    await expect.poll(async () => (await payoutState(account.uid)).transactions.length).toBe(1);
-    await expect.poll(async () => (await payoutState(account.uid)).moneyIncomeAllTime).toBe(18);
-    expect(await payoutState(account.uid)).toEqual(paidState());
-  });
-});
-
 // ── The list of chores (stage 3b-3; v1 Settings → "Zarządzaj obowiązkami") ──
 
 /** Every definition of the account, as written, sorted by id. */
@@ -405,59 +357,6 @@ test('an account without a single chore gets v1\'s list when Chores opens', asyn
   await openSignedIn(page, account, '#/chores/defs');
   await expect(page.getByRole('list', { name: 'Lista obowiązków' }).getByRole('listitem')).toHaveCount(8);
   await expect.poll(async () => (await defsState(account.uid)).length).toBe(8);
-});
-
-test.describe('v1 on a desktop: the list of chores', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity: v1 adds the same definition for the same form', async ({ page, context }) => {
-    const account = await choresAccount('defs-v1');
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="settings"]');
-    await page.click('#settings-cat-chores .settings-cat-label');
-    await page.fill('#cd-name', '  Podlanie kwiatów ');
-    await page.fill('#cd-desc', 'salon i kuchnia');
-    await page.fill('#cd-points', '12');
-    await page.click('#cd-emoji-picker button[data-emoji="🪴"]');
-    await page.check('#cd-onetime');
-    await page.click('button[onclick="addChoreDef()"]');
-    expect(await addedDef(account.uid)).toEqual(flowers);
-  });
-
-  test('parity: v1 seeds the same list v2 does', async ({ page, context }) => {
-    const inV2 = await createUser({ tag: 'defs-seed-v2b' });
-    await openSignedIn(page, inV2, '#/chores');
-    await expect.poll(async () => (await defsState(inV2.uid)).length).toBe(8);
-    await page.getByRole('button', { name: 'Wyloguj' }).click();
-    await expect(page.getByRole('heading', { name: 'Zaloguj się' })).toBeVisible();
-
-    const inV1 = await createUser({ tag: 'defs-seed-v1' });
-    await serveCdnFromNpm(context);
-    await signInToApp(page, inV1);
-    await page.click('.sidebar .nav-item[data-page="chores"]');
-    await expect.poll(async () => (await defsState(inV1.uid)).length).toBe(8);
-    expect(await defsState(inV2.uid)).toEqual(await defsState(inV1.uid));
-  });
-
-  test('v1 lists a chore that v2 added', async ({ page, context }) => {
-    const account = await choresAccount('defs-v2-to-v1');
-    await openSignedIn(page, account, '#/chores/defs');
-    await page.getByRole('button', { name: 'Nowy obowiązek' }).click();
-    const sheet = page.getByRole('dialog', { name: 'Nowy obowiązek' });
-    await sheet.getByLabel('Nazwa').fill('Podlanie kwiatów');
-    await sheet.getByLabel('Punkty').fill('12');
-    await sheet.getByRole('button', { name: 'Dodaj obowiązek' }).click();
-    await addedDef(account.uid);
-    await page.getByRole('button', { name: 'Wyloguj' }).click();
-    await expect(page.getByRole('heading', { name: 'Zaloguj się' })).toBeVisible();
-
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="chores"]');
-    await page.click('#chore-fab');
-    await expect(page.locator('#chore-sheet-list')).toContainText('Podlanie kwiatów');
-  });
 });
 
 // ── Today's card (owner's requests 2026-10-02): 3–4 drawn a day or a chosen list,

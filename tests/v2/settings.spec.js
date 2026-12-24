@@ -1,7 +1,7 @@
 // Settings (docs/v2/PLAN.md 9, stage 4) on the Firebase emulators. Parity (PLAN.md
 // 8.3): the name, the daily limit and both rates saved in v2 leave the same profile
 // fields (SAVED) as saving the same values in v1's Settings, and v1 shows them.
-const { createUser, db, openApp, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, appUrl, openSignedIn, screenSettled } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -14,7 +14,6 @@ async function settingsOf(uid) {
   return Object.fromEntries(FIELDS.filter((f) => f in data).map((f) => [f, data[f]]));
 }
 
-/** What the parity tests save, in v1 and in v2 alike. */
 const SAVED = {
   name: 'Aleksandra',
   lang: 'pl',
@@ -137,64 +136,4 @@ test('one section per subject: account, points and appearance; the old addresses
     expect(part.y).toBeGreaterThanOrEqual(bar.y + bar.height);
     expect(part.y).toBeLessThan(300);
   }
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 Settings shows what v2 saved', async ({ page, context }) => {
-    const account = await settingsAccount('settings-v2-to-v1');
-    await openSignedIn(page, account, '#/settings/account');
-    await page.getByLabel('Imię').fill('Aleksandra');
-    await page.getByRole('button', { name: 'Zapisz' }).click();
-    await page.getByRole('link', { name: '‹ Ustawienia' }).click();
-    await page.getByRole('link', { name: /Punkty i aktywności/ }).click();
-    await page.getByLabel('Limit na dzień').fill('200');
-    await page.getByRole('button', { name: 'Zapisz limit' }).click();
-    const general = page.locator('section', { has: page.getByRole('heading', { name: 'Kurs punktów' }) });
-    await general.getByLabel('Złotych').fill('2,50');
-    await general.getByLabel('Za punktów').fill('20');
-    await general.getByRole('button', { name: 'Zapisz kurs' }).click();
-    const chores = page.locator('section', { has: page.getByRole('heading', { name: 'Kurs obowiązków' }) });
-    await chores.getByLabel('Złotych').fill('0,50');
-    await chores.getByRole('button', { name: 'Zapisz kurs' }).click();
-    await expect.poll(() => settingsOf(account.uid)).toEqual(SAVED);
-
-    await serveCdnFromNpm(context);
-    await openApp(page);
-    await page.click('.sidebar .nav-item[data-page="settings"]');
-    await expect(page.locator('#set-name')).toHaveValue('Aleksandra');
-    await expect(page.locator('#set-daily-limit')).toHaveValue('200');
-    await expect(page.locator('#econ-general-zl')).toHaveValue('2.5');
-    await expect(page.locator('#econ-general-pts')).toHaveValue('20');
-    await expect(page.locator('#econ-chore-zl')).toHaveValue('0.5');
-    await expect(page.locator('#econ-chore-pts')).toHaveValue('1');
-  });
-
-  test('parity: the same values saved in v1 Settings leave the same fields', async ({ page, context }) => {
-    const account = await settingsAccount('settings-v1');
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await page.click('.sidebar .nav-item[data-page="settings"]');
-    await page.click('#settings-cat-account .settings-cat-label');
-    await page.fill('#set-name', 'Aleksandra');
-    await page.click('#settings-cat-dashboard .settings-cat-label');
-    await page.fill('#set-daily-limit', '200');
-    await page.click('#settings-cat-dashboard button[onclick="saveSettings()"]');
-    // After each save v1 reads the profile again (loadProfile) and fills EVERY settings field
-    // from it, then shows its toast. Typing the next fields before that refill lands loses
-    // them to the old stored values (0,45 zł instead of 0,50). The toast comes only after the
-    // refill, so it is the signal that the form is settled; the saved document alone is not.
-    await expect(page.locator('#toast')).toHaveText('Zapisano ustawienia.');
-    await page.click('#settings-cat-expenses .settings-cat-label');
-    await page.fill('#econ-general-zl', '2.5');
-    await page.fill('#econ-general-pts', '20');
-    await page.click('button[onclick="saveEconomyGeneral()"]');
-    await expect(page.locator('#toast')).toHaveText('Zapisano ekonomię ogólną.');
-    await page.click('#settings-cat-chores .settings-cat-label');
-    await page.fill('#econ-chore-zl', '0.5');
-    await page.fill('#econ-chore-pts', '1');
-    await page.click('button[onclick="saveEconomyChores()"]');
-    await expect.poll(() => settingsOf(account.uid)).toEqual(SAVED);
-  });
 });

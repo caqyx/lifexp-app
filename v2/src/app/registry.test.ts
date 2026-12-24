@@ -140,7 +140,7 @@ describe('the screens of /idz', () => {
   test('every screen of the menu that can be reached has a name, except the ones that are not there yet', () => {
     const named = new Set(SCREENS.map((s) => s.id));
     // "Rodzic" is in a parent's menu only; /idz leads to the screens everyone has.
-    const missing = FEATURES.filter((f) => f.nav !== null && f.view && !f.audience && !named.has(f.id as never)).map((f) => f.id);
+    const missing = FEATURES.filter((f) => f.nav !== null && !f.audience && !named.has(f.id as never)).map((f) => f.id);
     expect(missing).toEqual([]);
   });
 });

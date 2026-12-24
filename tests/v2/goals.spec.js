@@ -1,7 +1,7 @@
 // Goals (docs/v2/PLAN.md 9, stage 3d; GOLDEN G7) on the Firebase emulators.
 // Parity (PLAN.md 8.3): a new goal, a deposit and a delete in v1 and v2 leave the same
 // goals array (ids aside) and the same Money balance; v1 shows a goal made in v2.
-const { createUser, db, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -123,54 +123,6 @@ test('G7.6: a reached goal is celebrated once, by a write, not on every visit', 
   await expect(page.getByRole('list', { name: 'Cele' })).toBeVisible();
   await page.waitForTimeout(500);
   await expect(page.getByText('Cel osiągnięty: Sto punktów')).toHaveCount(0);
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  async function openV1(page, context, account) {
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await expect(page.locator('#goal-card')).toBeVisible();
-  }
-
-  test('parity G7.1: v1 writes the same new goal', async ({ page, context }) => {
-    const account = await goalsAccount('goals-new-v1');
-    await openV1(page, context, account);
-    await page.click('#goal-card [onclick="openGoalForm()"]');
-    await page.click('#goal-card [onclick="pickGoalType(\'money\')"]');
-    await page.fill('#goal-name-input', '  Rower ');
-    await page.fill('#goal-amount-input', '150.5');
-    await page.click('#goal-card [onclick="saveGoal()"]');
-    await expect.poll(async () => (await goalsState(account.uid)).goals).toEqual([rower]);
-  });
-
-  test('parity G7.2/G7.3: v1 deposits and deletes to the same state', async ({ page, context }) => {
-    const account = await goalsAccount('goals-money-v1', [{ id: 'g1', ...rower }]);
-    await openV1(page, context, account);
-    await page.fill('#goal-deposit-g1', '20.25');
-    await page.click('#goal-card [onclick="depositGoal(\'g1\')"]');
-    await expect
-      .poll(() => goalsState(account.uid))
-      .toEqual({ goals: [{ ...rower, saved: 20.25 }], balance: { current: 29.75 } });
-
-    await page.click('#goal-card [onclick="removeGoal(\'g1\')"]');
-    await page.click('#confirm-modal-ok');
-    await expect.poll(() => goalsState(account.uid)).toEqual({ goals: [], balance: { current: 50 } });
-  });
-
-  test('v1 shows a goal made in v2', async ({ page, context }) => {
-    const account = await goalsAccount('goals-v2-to-v1');
-    await openSignedIn(page, account, '#/goals');
-    await newGoalInV2(page, { name: 'Rower', amount: '150,5' });
-    await expect.poll(async () => (await goalsState(account.uid)).goals.length).toBe(1);
-    await page.getByRole('button', { name: 'Wyloguj' }).click();
-    await expect(page.getByRole('heading', { name: 'Zaloguj się' })).toBeVisible();
-
-    await openV1(page, context, account);
-    await expect(page.locator('#goal-card')).toContainText('Rower');
-    await expect(page.locator('#goal-card')).toContainText('150,50 zł');
-  });
 });
 
 // ── Today (stage 3d-2; PLAN.md 7.6: goals and what is missing) ──

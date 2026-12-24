@@ -1,7 +1,7 @@
 // The streak freeze and the badges (docs/v2/PLAN.md 9, stage 3e-2; GOLDEN G3, G4) on
 // the Firebase emulators. v1 writes both while rendering its dashboard; v2 records
 // them through services, once, and keeps the gap a freeze covered bridged.
-const { createUser, db, serveCdnFromNpm, signInToApp } = require('../support/emulator');
+const { createUser, db } = require('../support/emulator');
 const { test, expect, openSignedIn } = require('../support/v2');
 
 test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -77,17 +77,6 @@ test('G4: new badges are recorded once, announced, and shown in Statistics', asy
   await page.waitForTimeout(500);
   await expect(page.getByText(/Nowe osiągnięcie/)).toHaveCount(0);
   expect((await profileOf(account.uid)).achievements).toEqual(['first_activity', 'pts_1000']);
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('parity G4: v1 adds the same badges for the same account', async ({ page, context }) => {
-    const account = await createUser({ tag: 'badges-v1', profile: { points: { total: 1200, earnedAllTime: 1200, spentAllTime: 0 } } });
-    await serveCdnFromNpm(context);
-    await signInToApp(page, account);
-    await expect.poll(async () => (await profileOf(account.uid)).achievements).toEqual(['first_activity', 'pts_1000']);
-  });
 });
 
 test('a streak longer than what Today loads at first is counted whole (rel-3)', async ({ page }) => {

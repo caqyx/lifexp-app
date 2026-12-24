@@ -3,7 +3,7 @@
 // writes, the 6-digit e-mail code, the first-run questions, and v1 opening the
 // account v2 created. EmailJS is answered by the test; Google's popup is the Auth
 // emulator's own (tests/support/fake-google.js).
-const { auth, db, openApp, serveCdnFromNpm } = require('../support/emulator');
+const { auth, db } = require('../support/emulator');
 const { fakeGoogleApis, signInWithEmulatedGoogle } = require('../support/fake-google');
 const { test, expect, appUrl, signIn } = require('../support/v2');
 
@@ -183,28 +183,4 @@ test('Google through the Auth emulator: the first sign-in creates a confirmed pr
   await answerFirstRun(page);
   const uid = await uidOf(email);
   expect(await profileOf(uid)).toMatchObject({ name: 'Ola Google', email, parentEmail: '', emailVerified: true, lang: 'pl' });
-});
-
-test.describe('v1 reads what v2 created', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 starts on the account v2 signed up, verified and set up, without asking anything', async ({ page, context }) => {
-    const sent = await fakeEmailJs(page);
-    const email = newEmail('signup-v1');
-    await page.goto(appUrl('#/signup'));
-    await fillSignUp(page, { name: 'Ola z v2', email });
-    await expect(heading(page, 'Potwierdź adres e-mail')).toBeVisible({ timeout: 15000 });
-    // The code goes out as the screen opens; wait for it before reading it.
-    await expect.poll(() => sent.length).toBe(1);
-    await page.getByLabel('Kod z e-maila').fill(sent[0].template_params.code);
-    await page.getByRole('button', { name: 'Potwierdź' }).click();
-    await answerFirstRun(page);
-
-    await serveCdnFromNpm(context);
-    await openApp(page);
-    await expect(page).toHaveURL(/app\.html/);
-    await expect(page.locator('#user-name')).toHaveText('Ola z v2');
-    await expect(page.locator('#account-mode-modal')).not.toHaveClass(/open/);
-    await expect(page.locator('#onboarding-modal')).not.toHaveClass(/open/);
-  });
 });

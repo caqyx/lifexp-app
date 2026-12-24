@@ -1,57 +1,43 @@
 # LifeXP — wskazówki dla asystentów AI
 
-LifeXP to PWA do zdobywania punktów za produktywność i obowiązki. Od cutoveru (PLAN.md 9.1, C3) v2 jest główną
-wersją w katalogu głównym strony, a v1 zostaje pod `/v1/` jako zapasowa, na tych samych danych. Pełny plan
-i decyzje: `docs/v2/PLAN.md` (stan: sekcja 9.1).
+LifeXP to PWA do zdobywania punktów za produktywność i obowiązki. „v2” to jedyna wersja: poprzednia (v1) została
+zamknięta 2026-12-24 (PLAN.md 9.1, rel-4), jej kod jest w historii Gita, a zachowania, które v2 po niej przejęło, opisuje
+`docs/v2/GOLDEN.md`. Pełny plan i decyzje: `docs/v2/PLAN.md` (stan: sekcja 9.1).
 
 ## Mapa repo
 
 | Ścieżka | Co to |
 |---|---|
 | `v2/` | **v2 — produkcja**, w katalogu głównym strony (`/`, jej `sw.js` i `manifest.json`). Vite + TypeScript strict + Preact |
-| `v1/` | **v1 — wersja zapasowa** pod `/v1/` (własny `sw.js`, scope `/v1/`). Vanilla ES modules, Firebase SDK 10.12.0 z CDN, bez build stepu |
-| `site/` | `fps.html` → `v1/fps.html` i `v2/sw.js` (wycofuje stary SW spod `/v2/`). Stare adresy `app.html`, `verify.html`, `parent.html` i `/v2/` to kopie powłoki v2 z builda (`v2/tools/shell-copies.ts`), bez przekierowań |
+| `site/` | `v1/sw.js` i `v2/sw.js`: wycofują stare Service Workery. Stare adresy (`app.html`, `verify.html`, `parent.html`, `fps.html`, `/v1/`, `/v2/`) to kopie powłoki v2 z builda (`v2/tools/shell-copies.ts`), bez przekierowań |
 | `functions/` | Nowy backend (Cloud Functions, codebase `lifexp-v2`) |
-| `tests/` | Playwright: v1 pod `/v1/` (`app`, `fps-gameplay`), v1 na emulatorach Firebase (`emulator`), v2 na emulatorach (`v2`). Serwer testowy (`tests/support/static-server.js`) układa pliki jak strona na Pages |
+| `tests/` | Playwright: v2 na emulatorach (`v2`), skrypty z `scripts/` (`scripts`, `emulator`). Serwer testowy (`tests/support/static-server.js`) układa pliki jak strona na Pages; zamknięte v1 gra `tests/fixtures/old-v1` |
 | `scripts/` | Skrypty Node: składanie strony, inwentaryzacja danych, stare skrypty push/raportu |
 | `docs/v2/` | Plan, benchmark UI (`RESEARCH.md`), zachowania v1 (`GOLDEN.md`), dane (`INVENTORY.md`), backup |
 
 ## Komendy
 
 ```bash
-npm test                      # testy v1 (Playwright, bez sieci)
-npm run test:emulator         # v1 na emulatorach Auth + Firestore (wymaga Javy 21)
+npm test                      # testy skryptów (bez przeglądarki i emulatorów)
 npm run check --prefix v2     # v2: typecheck + lint architektury + testy jednostkowe
 npm run build --prefix v2     # v2: build do v2/dist
 npm run gen:exus-schema --prefix v2  # po zmianie rejestru albo kontekstu Ex-us: schema.gen.json i fixture kontekstu w functions/ (check v2 pilnuje aktualności)
 npm run test:v2               # v2: build + testy w przeglądarce na emulatorach (logowanie, powłoka; Java 21)
                               #   (też emulator Functions: exusTurn z fałszywym modelem, tests/v2/exus-ai.spec.js)
-node scripts/build-site.js    # składa stronę Pages (v2/dist w /, site/, v1 w /v1/) w _site i sprawdza pliki
+node scripts/build-site.js    # składa stronę Pages (v2/dist i site/) w _site i sprawdza pliki
 ```
 
-Deploy: workflow „Deploy” na każdy push do `main` (v2 w katalogu głównym, v1 bez zmian pod `/v1/`).
+Deploy: workflow „Deploy” na każdy push do `main` (v2 w katalogu głównym).
 
 ## Zasady nienaruszalne
 
-- **Dane są wspólne dla v1 i v2** (projekt Firebase `faiobaj4`). Schemat tylko addytywny: nowe pola
-  i kolekcje wolno dodawać; zmiana nazwy, typu albo usunięcie pola — nie. v1 musi czytać wszystko, co zapisze v2.
+- **Dane produkcyjne pochodzą także z v1** (projekt Firebase `faiobaj4`). Schemat tylko addytywny: nowe pola
+  i kolekcje wolno dodawać; zmiana nazwy, typu albo usunięcie pola — nie. Konwertery muszą czytać stare kształty.
 - **Repo jest publiczne.** Żadnych wartości danych, id dokumentów, e-maili, tokenów ani fragmentów sekretów
   w kodzie, logach Actions, artefaktach i dokumentacji.
 - Funkcje wdrażaj wyłącznie jako `firebase deploy --only functions:lifexp-v2`. Goły deploy funkcji skasowałby
-  stare funkcje, na których działa v1.
+  stare funkcje z czasów v1, a ich kodu nie mamy.
 - Nie wyłączaj, nie pomijaj i nie oznaczaj jako „skip” testów, żeby CI przeszło.
-
-## v1 (`v1/`, pod `/v1/`)
-
-- Zmiana pliku z listy `STATIC`/`HTML` w `v1/sw.js` → podbij `CACHE` (`lifexp-v1-shell-*`), inaczej telefony dostaną
-  stary plik. v1 kasuje tylko swoje `lifexp-v1-shell-*`; `lifexp-shell-*` (v1 sprzed cutoveru) kasuje SW v2.
-- Nowy `sw.js` nie przejmuje stron sam (bez `skipWaiting` w `install`): strony pokazują pasek „Dostępna nowa wersja
-  LifeXP — Odśwież” (`update-banner.js`), a SW przejmuje dopiero na wiadomość `SKIP_WAITING` po dotknięciu.
-- `scripts/build-site.js` kopiuje cały `v1/` i sprawdza, że v1 ma każdy plik, którego używa (lista SW, src/href, importy).
-- Testy są hermetyczne (`tests/support/hermetic.js`): żadnego ruchu poza localhost.
-- „FPS gameplay” (~8 min, `.github/workflows/fps.yml`) CI uruchamia tylko przy zmianie `v1/fps.html`, jego specu,
-  `playwright.config.js` albo zależności; ręcznie z zakładki Actions. Szybkie testy `fps.html` są w jobie „App”.
-- `?emulator=1` na localhost podłącza v1 do emulatorów (`firebase-config.js`); na produkcji jest nieaktywne.
 
 ## v2 (`v2/`)
 
@@ -73,18 +59,18 @@ ui (design system) i i18n nie znają domeny ani danych
 - Ikony tylko obok tekstu, nigdy zamiast niego (D9): `lucide-preact`, w `ui` przez `IconTile` albo jako `svg` z
   `aria-hidden`. Telefon: dolny pasek + drawer (D10). Motywy: LifeXP ciemny/jasny (jasny = styl referencyjny
   właściciela), iOS, Gold (PLAN.md 4.9).
-- Firebase SDK w v2 przypięty do 10.12.x, dopóki działa v1. Jedna aplikacja Firebase (`data/firebase.ts`), ładowana
-  leniwie; ta sama sesja logowania co v1. `?emulator=1` na localhost działa jak w v1 (`lib/emulator.ts`).
+- Jedna aplikacja Firebase (`data/firebase.ts`), ładowana leniwie. `?emulator=1` na localhost podłącza emulatory
+  (`lib/emulator.ts`); na produkcji jest nieaktywne.
 - Testy przeglądarkowe v2 logują się na emulatorach (`tests/support/v2.js`: fixture `account`, `openSignedIn`).
   Service Worker jest w nich zablokowany, poza `tests/v2/offline.spec.js`.
 - Service Worker v2: `src/sw.ts` (Workbox, scope = katalog główny strony, cache `lifexp-v2-*`), rejestracja w
   `app/pwa.ts`, manifest `manifest.json` w `vite.config.ts` (ten sam adres i `start_url` co manifest v1, więc
-  zainstalowane PWA v1 przechodzą na v2). Nawigacje pod `/v1/` zostawia innym; kasuje `lifexp-shell-*`.
+  zainstalowane PWA v1 przechodzą na v2). Kasuje stare cache v1.
 - Start nie czeka na sieć (PERF.md „Słaby internet”): nawigację podaje zainstalowana powłoka, dane pokazuje pamięć
   Firestore. Nie dodawaj przed pierwszym ekranem niczego, co czeka na serwer. Ekran potrzebny od razu offline wpisz
   w `v2/tools/start-files.ts`; pozostałe trafiają do `lifexp-v2-screens` (`src/swFill.ts`).
 - Zainstalowana aplikacja nie może wychodzić poza swój zakres (pasek przeglądarki u góry): stare adresy podają
-  powłokę na miejscu (`tools/shell-copies.ts`), nigdy przekierowanie. Adresy w kodzie (sw.js, gry, v1, build-check)
+  powłokę na miejscu (`tools/shell-copies.ts`), nigdy przekierowanie. Adresy w kodzie (sw.js, gry, build-check)
   przez `lib/app-root.ts`, nie względem strony.
 - Push w v2: Ustawienia → Powiadomienia (`data/messaging.ts`): token FCM na SW strony, zapis w `fcmTokens` jak v1.
 - Dni `dailyLog` (M4, PLAN.md 5.4): `dayKey(date, profile.dayKeyMode)` dla nowych wpisów, `entryDayKey` dla istniejących
@@ -122,7 +108,7 @@ ui (design system) i i18n nie znają domeny ani danych
   (np. Pixel 7), zrzuty ekranu w motywach, po deployu strona produkcyjna bez logowania. Etapy idą jeden po drugim bez
   czekania. Zatrzymaj się i czekaj na właściciela tylko wtedy, gdy czegoś nie da się sprawdzić samemu (prawdziwe konto
   i dane produkcyjne, prawdziwy telefon, wysyłka e-maili, powiadomienia push): powiedz wtedy dokładnie, co sprawdzić.
-- Przed PR: `npm run check --prefix v2` (i `npm test`, gdy ruszasz v1).
+- Przed PR: `npm run check --prefix v2` (i `npm test`, gdy ruszasz `scripts/`).
 - Małe PR-y: jeden element etapu, moduł albo serwis na PR. Opis PR i komentarze w kodzie po polsku albo
   angielsku, tak jak w otaczającym kodzie.
 - Commity i opisy PR od AI kończą się linią `Co-Authored-By: Claude …`. **Bez linku do sesji Claude**

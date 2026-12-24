@@ -1,7 +1,7 @@
 // Service Worker of v2 (docs/v2/PLAN.md 4.8, stage 1f). Since the cutover (C3) it is the
 // site's sw.js with scope /lifexp-app/: it replaces v1's worker in installed apps (the
-// same registration), deletes v1's old `lifexp-shell-*` caches, and leaves /v1/ (the
-// fallback v1, with its own worker and longer scope) and the retired /v2/ alone.
+// same registration), deletes v1's old caches, and answers the old addresses
+// (/v1/, /v2/, app.html…) with their own copies of the shell (tools/shell-copies.ts).
 //
 // - Precache: index.html and what the app needs to open (tools/start-files.ts), installed
 //   as one set, so every start gets one consistent build (v1's bug B1 cannot happen).
@@ -117,12 +117,9 @@ registerRoute(
   }),
 );
 
-/** v1 under /v1/ is another app: its pages are never answered with v2's shell. */
-const OTHER_APPS = () => [new URL('v1/', self.registration.scope).pathname];
-
 // Registered before the precache route, so an old address gets its own copy of the shell.
 registerRoute(
-  ({ request, url }) => request.mode === 'navigate' && !OTHER_APPS().some((prefix) => url.pathname.startsWith(prefix)),
+  ({ request }) => request.mode === 'navigate',
   ({ request }) => shellFirst(request),
 );
 
@@ -174,7 +171,7 @@ self.addEventListener('install', (event) => {
 // or at once when the page already runs this build. The first install has nobody to
 // wait for and takes over straight away.
 // v1's app-shell caches from before the cutover (its sw.js was this registration's script).
-// The fallback v1 under /v1/ names its caches `lifexp-v1-shell-*`, so they stay.
+// v1 as it was under /v1/ until rel-4 named its own `lifexp-v1-shell-*`.
 self.addEventListener('activate', (event) => {
   event.waitUntil(precache.activate(event));
   event.waitUntil(
@@ -186,7 +183,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('lifexp-shell-')).map((key) => caches.delete(key)))),
+      .then((keys) => Promise.all(keys.filter((key) => /^lifexp-(?:v1-)?shell-/.test(key)).map((key) => caches.delete(key)))),
   );
 });
 

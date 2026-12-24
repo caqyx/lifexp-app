@@ -24,17 +24,10 @@ module.exports = defineConfig({
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
   projects: [
-    { name: 'app', testIgnore: [/fps-gameplay\.spec\.js/, /[\\/]emulator[\\/]/, /[\\/]v2[\\/]/] },
-    // The FPS scene renders through software WebGL in headless Chromium at a few
-    // fps, and its tests wait in FRAMES (see the spec header), so wall-clock time
-    // depends on the machine: locally the heaviest take ~28 s, a CI runner is
-    // slower. Hence one worker (parallel copies starve each other of CPU) and a
-    // longer per-test timeout. CI runs this project in its own job.
-    { name: 'fps-gameplay', testMatch: /fps-gameplay\.spec\.js/, workers: 1, timeout: 120000 },
-    // Real v1 app against the Firebase emulators. Needs them running, so it is
-    // started through `npm run test:emulator` (firebase emulators:exec), not `npm test`.
-    // Service workers are blocked: sw.js caching is not what these tests check.
-    { name: 'emulator', testMatch: /[\\/]emulator[\\/].*\.spec\.js/, use: { serviceWorkers: 'block' } },
+    // scripts/ alone: no browser, no emulators (npm test).
+    { name: 'scripts', testIgnore: [/[\\/]emulator[\\/]/, /[\\/]v2[\\/]/] },
+    // scripts/inventory.js against the Firestore emulator; runs with v2's tests.
+    { name: 'emulator', testMatch: /[\\/]emulator[\\/].*\.spec\.js/ },
     // v2, built (v2/dist) and signed in on the Firebase emulators: run it through
     // `npm run test:v2`, which builds v2 and starts them.
     { name: 'v2', testMatch: /[\\/]v2[\\/].*\.spec\.js/ },

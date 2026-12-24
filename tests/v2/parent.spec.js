@@ -1,7 +1,7 @@
 // The parent's view #/parent (docs/v2/PLAN.md 9.1, row 6-2) on the emulators, with the
 // production firestore.rules: a parent is the e-mail a child entered as parentEmail.
 const { Timestamp } = require('firebase-admin/firestore');
-const { auth, createUser, db, serveCdnFromNpm, todayUtcKey } = require('../support/emulator');
+const { auth, createUser, db, todayUtcKey } = require('../support/emulator');
 const { test, expect, appUrl, openSignedIn, screenSettled, signIn } = require('../support/v2');
 
 test.use({ viewport: { width: 360, height: 740 }, serviceWorkers: 'block' });
@@ -228,19 +228,4 @@ test('a parent with an unverified e-mail and password account verifies it with F
 
   await page.getByRole('button', { name: 'Sprawdź ponownie' }).click();
   await expect(page.getByText('Punkty: Ala')).toBeVisible();
-});
-
-test.describe('v1 on a desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
-
-  test('v1 parent.html shows the same points total', async ({ page, context }) => {
-    const parent = await createUser({ tag: 'parent-v1' });
-    await seedChild(parent.email);
-    await serveCdnFromNpm(context);
-    await page.goto('/v1/parent.html?emulator=1');
-    await page.fill('#login-email', parent.email);
-    await page.fill('#login-password', parent.password);
-    await page.getByRole('button', { name: 'Zaloguj się' }).click();
-    await expect(page.locator('.balance-pts')).toHaveText('120 punktów');
-  });
 });
