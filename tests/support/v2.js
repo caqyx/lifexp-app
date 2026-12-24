@@ -69,8 +69,9 @@ async function openSignedIn(page, account, hash = '#/today') {
 async function screenSettled(page) {
   // The screen's rise-in and what arrives with it (staggered cards and rows); a
   // looping placeholder (Skeleton) never finishes, so it is not waited for.
+  // A full-screen route has a main of its own, without the shell.
   await page
-    .locator('.shell__main')
+    .getByRole('main')
     .evaluate((main) =>
       Promise.all(
         main

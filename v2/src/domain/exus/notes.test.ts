@@ -4,7 +4,7 @@ import { searchNotes } from './notes';
 
 let n = 0;
 const note = (title: string, content = '', over: Partial<Note> = {}): Note => ({
-  id: `n${(n += 1)}`,
+  id: `n${(n += 1)}`, kind: 'text', 
   title,
   content,
   icon: '',

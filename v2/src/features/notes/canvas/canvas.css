@@ -1,0 +1,417 @@
+/* Mind map and whiteboard (nb-1): the plane under everything, the bar on top, tools at the
+   side on a computer and under the thumb on a phone. */
+
+.canvas-page {
+  position: fixed;
+  top: var(--canvas-top, 0);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  height: var(--canvas-height, 100dvh);
+  background: var(--color-bg);
+}
+
+.canvas-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: calc(var(--space-1) + env(safe-area-inset-top)) max(var(--space-3), env(safe-area-inset-right)) var(--space-1)
+    max(var(--space-1), env(safe-area-inset-left));
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.canvas-top__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvas-top__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+.canvas-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.canvas-stage__plane {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.canvas-stage__plane[data-cursor='grab'] {
+  cursor: grab;
+}
+
+.canvas-stage__plane[data-cursor='grabbing'] {
+  cursor: grabbing;
+}
+
+.canvas-stage__plane[data-cursor='crosshair'] {
+  cursor: crosshair;
+}
+
+.canvas-stage__plane[data-cursor='text'] {
+  cursor: text;
+}
+
+.canvas-stage__plane[data-cursor='move'] {
+  cursor: move;
+}
+
+.canvas-stage__plane[data-cursor='pointer'] {
+  cursor: pointer;
+}
+
+.canvas-stage__plane[data-cursor='nwse-resize'] {
+  cursor: nwse-resize;
+}
+
+/* ── Buttons: a sign and its name ── */
+
+.canvas-tool,
+.canvas-width {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.canvas-tool svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) {
+  .canvas-tool:hover:not(:disabled),
+  .canvas-width:hover {
+    background: var(--color-surface-raised);
+  }
+}
+
+.canvas-tool:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.canvas-tool[aria-pressed='true'],
+.canvas-width[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface));
+  color: var(--color-accent-text);
+}
+
+.canvas-tool--danger {
+  color: var(--color-negative);
+}
+
+.canvas-tool:focus-visible,
+.canvas-width:focus-visible,
+.canvas-colours__one:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* ── Panels over the plane ── */
+
+.canvas-tools,
+.canvas-options,
+.canvas-corner {
+  position: absolute;
+  display: flex;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+}
+
+.canvas-options {
+  top: var(--space-3);
+  left: 50%;
+  align-items: center;
+  max-width: calc(100% - 2 * var(--space-3));
+  overflow-x: auto;
+  scrollbar-width: none;
+  transform: translateX(-50%);
+  animation: canvas-options-in var(--duration-enter) var(--ease-out);
+}
+
+@keyframes canvas-options-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+
+.canvas-corner {
+  right: max(var(--space-3), env(safe-area-inset-right));
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  align-items: center;
+}
+
+.canvas-corner__scale {
+  min-width: 48px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+/* Minus and plus around the percentage need no caption. */
+.canvas-corner__scale + .canvas-tool .canvas-tool__label,
+.canvas-tool:has(+ .canvas-corner__scale) .canvas-tool__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.canvas-corner__scale + .canvas-tool,
+.canvas-tool:has(+ .canvas-corner__scale) {
+  position: relative;
+  justify-content: center;
+  padding: 0;
+}
+
+.canvas-tools {
+  top: 50%;
+  left: max(var(--space-3), env(safe-area-inset-left));
+  flex-direction: column;
+  max-height: calc(100% - 2 * var(--space-3));
+  overflow-y: auto;
+  scrollbar-width: none;
+  transform: translateY(-50%);
+}
+
+.canvas-colours {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.canvas-colours__one {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+}
+
+.canvas-colours__dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--dot, var(--color-text));
+  box-shadow: 0 0 0 1px var(--color-border);
+  transition: box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.canvas-colours__one[aria-pressed='true'] .canvas-colours__dot {
+  box-shadow:
+    0 0 0 3px var(--color-surface),
+    0 0 0 5px var(--color-text);
+}
+
+.canvas-colours__one[data-colour='violet'] {
+  --dot: var(--palette-violet);
+}
+
+.canvas-colours__one[data-colour='teal'] {
+  --dot: var(--palette-teal);
+}
+
+.canvas-colours__one[data-colour='green'] {
+  --dot: var(--palette-green);
+}
+
+.canvas-colours__one[data-colour='yellow'] {
+  --dot: var(--palette-amber);
+}
+
+.canvas-colours__one[data-colour='orange'] {
+  --dot: var(--palette-orange);
+}
+
+.canvas-colours__one[data-colour='red'] {
+  --dot: var(--palette-red);
+}
+
+.canvas-colours__one[data-colour='pink'] {
+  --dot: var(--palette-pink);
+}
+
+.canvas-width__dot {
+  width: 18px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: currentcolor;
+}
+
+.canvas-width:nth-last-of-type(1) .canvas-width__dot {
+  height: 10px;
+}
+
+.canvas-width:nth-last-of-type(2) .canvas-width__dot {
+  height: 6px;
+}
+
+/* ── Typing: over the item, in its place and size ── */
+
+.canvas-text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--text-w, 0);
+  height: var(--text-h, 0);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-color);
+  caret-color: currentcolor;
+  font-size: var(--text-size, 16px);
+  font-weight: var(--text-weight, 500);
+  line-height: 1.3;
+  overflow: hidden;
+  resize: none;
+  visibility: hidden;
+  transform: translate(var(--text-x, 0), var(--text-y, 0)) scale(var(--text-scale, 1));
+  transform-origin: 0 0;
+}
+
+.canvas-text[data-open='true'] {
+  visibility: visible;
+}
+
+.canvas-text[data-align='center'] {
+  text-align: center;
+}
+
+/* ── An empty whiteboard, and one on its way ── */
+
+.canvas-start,
+.canvas-wait {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(420px, calc(100% - 2 * var(--space-4)));
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  transform: translate(-50%, -50%);
+  animation: ui-fade-in var(--duration-enter) var(--ease-out);
+}
+
+.canvas-start__title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.canvas-start__lead {
+  margin: var(--space-1) 0 var(--space-4);
+  color: var(--color-text-secondary);
+}
+
+.canvas-start__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ── A narrow screen: the tools under the thumb, in one row that scrolls ── */
+
+@media (max-width: 839px) {
+  .canvas-top {
+    gap: var(--space-2);
+    padding-right: max(var(--space-1), env(safe-area-inset-right));
+  }
+
+  .canvas-top .notes-badge {
+    display: none;
+  }
+
+  .canvas-tools {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    flex-direction: row;
+    padding: var(--space-1) max(var(--space-2), env(safe-area-inset-right)) calc(var(--space-1) + env(safe-area-inset-bottom))
+      max(var(--space-2), env(safe-area-inset-left));
+    border-width: 1px 0 0;
+    border-radius: 0;
+    overflow-x: auto;
+    transform: none;
+  }
+
+  .canvas-tools .canvas-tool,
+  .canvas-top .canvas-tool {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 64px;
+    min-height: 52px;
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-xs);
+  }
+
+  .canvas-tools .canvas-tool {
+    flex-grow: 1;
+  }
+
+  .canvas-corner {
+    right: var(--space-2);
+    bottom: calc(52px + 2 * var(--space-1) + var(--space-2) + env(safe-area-inset-bottom));
+  }
+
+  /* Two fingers zoom. */
+  .canvas-corner__scale,
+  .canvas-corner__scale + .canvas-tool,
+  .canvas-tool:has(+ .canvas-corner__scale) {
+    display: none;
+  }
+
+  .canvas-options {
+    top: var(--space-2);
+    max-width: calc(100% - 2 * var(--space-2));
+  }
+}

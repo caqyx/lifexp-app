@@ -3,22 +3,19 @@
 // its own address — so Back returns to wherever the person came from.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  NOTE_COLORS,
-  NOTE_ICONS,
   NOTE_TITLE_MAX,
   NOTES_MAX,
   canAddNote,
-  isNoteIcon,
   type Note,
   type NoteDraft,
-  type NoteIcon,
+  type NoteKind,
   type NoteProblem,
 } from '@/domain/notes';
 import { locale, t } from '@/i18n';
 import { formatLongDate } from '@/lib/dates';
 import { applyMarkdownFormat, type MarkdownFormat } from '@/lib/markdown-edit';
 import type { Navigate } from '@/lib/route-match';
-import { archiveNote, createNote, deleteNote, updateNote, type NoteRejection } from '@/services/notes';
+import { archiveNote, changeNoteKind, createCanvasNote, createNote, deleteNote, updateNote, type NoteRejection } from '@/services/notes';
 import { dismissToast, showToast, type ToastInput } from '@/ui/toast';
 import { Button } from '@/ui/components/Button';
 import { ButtonLink } from '@/ui/components/ButtonLink';
@@ -28,26 +25,13 @@ import { SegmentedControl, TextAreaField, TextField } from '@/ui/components/Fiel
 import { Card } from '@/ui/components/Layout';
 import { Markdown } from '@/ui/components/Markdown';
 import { afterModalHistory } from '@/ui/components/useModal';
-import { NoteBadge, noteIconOf } from './NoteBadge';
+import { KindPicker, KindWarning } from './KindPicker';
+import { NoteBadge } from './NoteBadge';
+import { ColorPicker, IconPicker } from './NoteLook';
+import { noteHref } from './address';
 
 const NEW = 'new';
 const FORMATS: readonly MarkdownFormat[] = ['bold', 'italic', 'heading', 'bullets', 'numbers'];
-
-type NoteColor = (typeof NOTE_COLORS)[number];
-type ColorKey = NoteColor extends `#${infer Hex}` ? Hex : never;
-
-const isNoteColor = (color: string): color is NoteColor => (NOTE_COLORS as readonly string[]).includes(color);
-
-/** The preset's name; a colour v1 allowed that is not a preset shows as its code. */
-function colorName(color: string): string {
-  return isNoteColor(color) ? t(`notes.colors.${color.slice(1) as ColorKey}`) : color;
-}
-
-type IconKey = NoteIcon extends `ti-${infer Name}` ? Name : never;
-
-function iconName(icon: string): string {
-  return isNoteIcon(icon) ? t(`notes.icons.${icon.slice(3) as IconKey}`) : t('notes.defaultIcon');
-}
 
 function problemText(problem: NoteRejection): string {
   switch (problem.kind) {
@@ -58,73 +42,6 @@ function problemText(problem: NoteRejection): string {
     case 'limit':
       return t('notes.maxNotes', { max: problem.max });
   }
-}
-
-function ColorPicker({ value, onChange }: { value: string; onChange: (color: string) => void }) {
-  const options = ['', ...NOTE_COLORS];
-  return (
-    <fieldset class="notes-colors">
-      <legend class="ui-field__label">
-        {t('notes.color')}: <span class="notes-colors__current">{value ? colorName(value) : t('notes.noColor')}</span>
-      </legend>
-      <div class="notes-colors__options">
-        {options.map((color) => (
-          <label key={color || 'none'} class="notes-colors__option">
-            <input
-              class="notes-colors__input"
-              type="radio"
-              name="note-color"
-              value={color}
-              checked={color === value}
-              onChange={() => onChange(color)}
-            />
-            <span
-              class={color ? 'notes-colors__swatch' : 'notes-colors__swatch notes-colors__swatch--none'}
-              style={{ '--note-color': color || 'transparent' }}
-              aria-hidden="true"
-            />
-            <span class="visually-hidden">{color ? colorName(color) : t('notes.noColor')}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-/** v1's icon grid as radios: the chosen name in the legend, each icon named for screen readers. */
-function IconPicker({ value, color, onChange }: { value: string; color: string; onChange: (icon: string) => void }) {
-  return (
-    <fieldset class="notes-icons">
-      <legend class="ui-field__label">
-        {t('notes.icon')}: <span class="notes-icons__current">{iconName(value)}</span>
-      </legend>
-      <div class="notes-icons__options">
-        {NOTE_ICONS.map((icon) => {
-          const Icon = noteIconOf(icon);
-          return (
-            <label key={icon} class="notes-icons__option">
-              <input
-                class="notes-icons__input"
-                type="radio"
-                name="note-icon"
-                value={icon}
-                checked={icon === value}
-                onChange={() => onChange(icon)}
-              />
-              <span
-                class={color ? 'notes-icons__tile' : 'notes-icons__tile notes-icons__tile--plain'}
-                style={{ '--note-color': color || 'var(--color-text-secondary)' }}
-                aria-hidden="true"
-              >
-                <Icon />
-              </span>
-              <span class="visually-hidden">{iconName(icon)}</span>
-            </label>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
 }
 
 interface NoteEditorProps {
@@ -144,20 +61,22 @@ export function NoteEditor({ uid, id, notes, navigate }: NoteEditorProps) {
     icon: note?.icon ?? '',
     color: note?.color ?? '',
   }));
-  const [mode, setMode] = useState<'edit' | 'preview'>(isNew ? 'edit' : 'preview');
+  const [mode, setMode] = useState<'edit' | 'preview'>(note?.content ? 'preview' : 'edit');
   const [problem, setProblem] = useState<NoteProblem | null>(null);
   const [confirming, setConfirming] = useState(false);
+  /** The kind asked for while there is text to lose. */
+  const [switching, setSwitching] = useState<NoteKind | null>(null);
   const [leaving, setLeaving] = useState(false);
   /** A note just created here: move to its address once the listener has it (at once, even offline). */
   const [createdId, setCreatedId] = useState<string | null>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const lastToast = useRef<number | null>(null);
 
-  const created = createdId !== null && notes.some((n) => n.id === createdId);
+  const created = notes.find((n) => n.id === createdId);
   useEffect(() => {
     // The new note replaces #/notes/new, so Back goes where it did before.
-    if (createdId && created) navigate(`/notes/${encodeURIComponent(createdId)}`, { replace: true });
-  }, [createdId, created]);
+    return created ? afterModalHistory(() => navigate(noteHref(created), { replace: true })) : undefined;
+  }, [created?.id]);
 
   // After deleting: to the list in place of this note, once the dialog's history entry is gone.
   useEffect(() => (leaving ? afterModalHistory(() => navigate('/notes', { replace: true })) : undefined), [leaving]);
@@ -225,6 +144,27 @@ export function NoteEditor({ uid, id, notes, navigate }: NoteEditorProps) {
     if (isNew) setCreatedId(result.id);
   };
 
+  // The note becomes a mind map or a whiteboard. What it is called and how it looks stay;
+  // the text does not, so with any text the question comes first.
+  const switchTo = (kind: NoteKind) => {
+    setSwitching(null);
+    if (kind === 'text') return;
+    const title = draft.title.trim() || note?.title || t(`notes.kinds.${kind}`);
+    const look = { ...draft, title, content: '' };
+    if (note) {
+      if (title !== note.title || draft.icon !== note.icon || draft.color !== note.color) {
+        const kept = updateNote(uid, id, look);
+        if (kept.ok) kept.saved.catch(reportFailure);
+      }
+      changeNoteKind(uid, { id, title }, kind).catch(reportFailure);
+      return;
+    }
+    const result = createCanvasNote(uid, look, kind, notes);
+    if (!result.ok) return notify({ message: problemText(result.problem), tone: 'negative' });
+    result.saved.catch(reportFailure);
+    setCreatedId(result.id);
+  };
+
   const toggleArchive = () => {
     if (!note) return;
     const archived = !note.archived;
@@ -286,6 +226,11 @@ export function NoteEditor({ uid, id, notes, navigate }: NoteEditorProps) {
             save();
           }}
         >
+          <KindPicker
+            value="text"
+            onChange={(kind) => (draft.content.trim() || note?.content.trim() ? setSwitching(kind) : switchTo(kind))}
+          />
+
           <TextField
             label={t('notes.titleLabel')}
             value={draft.title}
@@ -367,6 +312,8 @@ export function NoteEditor({ uid, id, notes, navigate }: NoteEditorProps) {
           </Button>
         </div>
       )}
+
+      <KindWarning from="text" to={switching} onConfirm={() => switching && switchTo(switching)} onCancel={() => setSwitching(null)} />
 
       <ConfirmDialog
         open={confirming}

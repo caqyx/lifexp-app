@@ -5,16 +5,20 @@
 // Results are returned at once, with `saved` settling when the server has the
 // write: offline it stays pending (Firestore queues it and the list already shows
 // it), so screens move on without waiting and only report a rejected `saved`.
-import { addNote, editNote, newNoteId, removeNote, setNoteArchived } from '@/data/repos/notes';
+import { addCanvasNote, addNote, editNote, newNoteId, removeNote, setNoteArchived, setNoteKind } from '@/data/repos/notes';
 import {
   canAddNote,
   normalizedDraft,
   noteProblem,
   NOTES_MAX,
+  type CanvasKind,
   type Note,
   type NoteDraft,
+  type NoteKind,
   type NoteProblem,
 } from '@/domain/notes';
+
+import { IDEA_TEXT_MAX, ideaJson, newRoot, ROOT_ID } from '@/domain/mindmap';
 
 export type NoteRejection = NoteProblem | { kind: 'limit'; max: number };
 
@@ -33,6 +37,26 @@ export function updateNote(uid: string, id: string, draft: NoteDraft): NoteSaveR
   const problem = noteProblem(draft);
   if (problem) return { ok: false, problem };
   return { ok: true, id, saved: editNote(uid, id, normalizedDraft(draft)) };
+}
+
+/** What a kind starts with: a mind map has its root, named like the note. */
+function firstItems(kind: NoteKind, title: string): Map<string, string> {
+  return new Map(kind === 'mindmap' ? [[ROOT_ID, ideaJson(newRoot(title.slice(0, IDEA_TEXT_MAX)))]] : []);
+}
+
+/** A mind map or whiteboard straight from the "new note" form (nb-1). */
+export function createCanvasNote(uid: string, draft: NoteDraft, kind: CanvasKind, notes: readonly Note[], now = new Date()): NoteSaveResult {
+  if (!canAddNote(notes)) return { ok: false, problem: { kind: 'limit', max: NOTES_MAX } };
+  const problem = noteProblem({ ...draft, content: '' });
+  if (problem) return { ok: false, problem };
+  const id = newNoteId(uid);
+  const clean = normalizedDraft(draft);
+  return { ok: true, id, saved: addCanvasNote(uid, id, clean, kind, firstItems(kind, clean.title), now) };
+}
+
+/** The note becomes another kind and loses what was in it: the screen has asked first. */
+export function changeNoteKind(uid: string, note: Pick<Note, 'id' | 'title'>, kind: NoteKind): Promise<void> {
+  return setNoteKind(uid, note.id, kind, firstItems(kind, note.title));
 }
 
 /** v1 noteMenuArchive(): one flag, the same action restores. */

@@ -329,7 +329,131 @@
     "notFound": "There is no such note. It may have been deleted.",
     "loadFailed": "Could not load the notes. Check your connection.",
     "createdOn": "Created {{date}}",
-    "inArchive": "Archived"
+    "inArchive": "Archived",
+    "kind": "Kind",
+    "kinds": {
+      "text": "Note",
+      "mindmap": "Mind map",
+      "board": "Whiteboard"
+    },
+    "kindAsk": {
+      "text": "Change to a note?",
+      "mindmap": "Change to a mind map?",
+      "board": "Change to a whiteboard?"
+    },
+    "kindLoses": {
+      "text": "All the text you typed will be deleted. This cannot be undone.",
+      "mindmap": "The whole mind map will be deleted. This cannot be undone.",
+      "board": "Everything on the whiteboard, images included, will be deleted. This cannot be undone."
+    },
+    "kindConfirm": "Delete and change"
+  },
+  "canvas": {
+    "about": {
+      "board": "Whiteboard “{{title}}”",
+      "mindmap": "Mind map “{{title}}”"
+    },
+    "picture": "Save image",
+    "details": "Details",
+    "tools": "Tools",
+    "view": "View",
+    "undo": "Undo",
+    "redo": "Redo",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "fit": "Show all",
+    "edit": "Edit",
+    "delete": "Delete",
+    "duplicate": "Duplicate",
+    "toFront": "To front",
+    "toTask": "To tasks",
+    "isTask": "In tasks",
+    "colour": "Colour",
+    "colours": {
+      "ink": "Text",
+      "violet": "Violet",
+      "teal": "Teal",
+      "green": "Green",
+      "yellow": "Yellow",
+      "orange": "Orange",
+      "red": "Red",
+      "pink": "Pink"
+    },
+    "tool": {
+      "select": "Select",
+      "hand": "Move",
+      "pen": "Pen",
+      "marker": "Highlighter",
+      "eraser": "Eraser",
+      "sticky": "Sticky note",
+      "text": "Text",
+      "shape": "Shape",
+      "arrow": "Arrow",
+      "image": "Image"
+    },
+    "widths": {
+      "thin": "Thin",
+      "medium": "Medium",
+      "thick": "Thick"
+    },
+    "shapes": {
+      "rect": "Rectangle",
+      "ellipse": "Ellipse",
+      "diamond": "Diamond"
+    },
+    "items": "Items",
+    "item": {
+      "sticky": "Sticky note",
+      "text": "Text",
+      "shape": "Shape",
+      "image": "Image"
+    },
+    "typeText": "Text",
+    "startTitle": "Where to start?",
+    "startLead": "Take an empty whiteboard or a ready layout. You can change everything later.",
+    "startEmpty": "Empty whiteboard",
+    "templates": {
+      "prosCons": "Pros and cons",
+      "week": "Week plan",
+      "brainstorm": "Brainstorm",
+      "stages": "Work stages"
+    },
+    "template": {
+      "pros": "Pros",
+      "cons": "Cons",
+      "todo": "To do",
+      "doing": "In progress",
+      "done": "Done",
+      "topic": "Topic",
+      "days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ]
+    },
+    "map": {
+      "child": "Idea under it",
+      "sibling": "Next idea",
+      "tidy": "Tidy up",
+      "type": "Idea text",
+      "empty": "New idea",
+      "limit": "This map already has {{max}} ideas. Delete one to add another."
+    },
+    "full": "There is no more room in this note. Delete something to add new things.",
+    "imageLimit": "A whiteboard holds {{max}} images.",
+    "imageFailed": "This image could not be added.",
+    "nothingToSave": "The whiteboard is empty.",
+    "pictureSaved": "Image saved.",
+    "pictureFailed": "The image could not be saved.",
+    "taskMade": "Task added for today.",
+    "taskSee": "See it",
+    "taskFailed": "The task could not be added.",
+    "taskLimit": "You have reached the limit of open tasks. Finish or delete one.",
+    "taskTooLong": "This text is too long for a task."
   },
   "tasks": {
     "count": "{{count}} of {{max}} tasks",

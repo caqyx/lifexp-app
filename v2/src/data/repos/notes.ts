@@ -1,10 +1,11 @@
 // users/{uid}/notes (docs/v2/PLAN.md 9, stage 3a). Writes resolve when the server
 // has them; offline, Firestore keeps them queued and the listener already shows
 // them, so callers do not wait for the promise to update the screen.
-import { collection, deleteDoc, doc, onSnapshot, orderBy, query, setDoc, updateDoc } from 'firebase/firestore';
-import type { Note, NoteDraft } from '@/domain/notes';
+import { collection, doc, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import type { CanvasKind, Note, NoteDraft, NoteKind } from '@/domain/notes';
 import { newNoteData, noteEditData, noteFromData } from '../converters/notes';
 import { db } from '../firebase';
+import { canvasData, canvasOf, removeImagesOf } from './canvas';
 
 type OnError = (error: unknown) => void;
 
@@ -36,6 +37,28 @@ export function setNoteArchived(uid: string, id: string, archived: boolean): Pro
   return updateDoc(doc(notesOf(uid), id), { archived });
 }
 
-export function removeNote(uid: string, id: string): Promise<void> {
-  return deleteDoc(doc(notesOf(uid), id));
+/** A new mind map or whiteboard: the note and its canvas together. */
+export function addCanvasNote(uid: string, id: string, draft: NoteDraft, kind: CanvasKind, items: ReadonlyMap<string, string>, now: Date): Promise<void> {
+  const batch = writeBatch(db);
+  batch.set(doc(notesOf(uid), id), newNoteData({ ...draft, content: '' }, now, kind));
+  batch.set(canvasOf(uid, id), canvasData(items));
+  return batch.commit();
+}
+
+/** The note becomes another kind, empty but for `items`; its look stays. */
+export async function setNoteKind(uid: string, id: string, kind: NoteKind, items: ReadonlyMap<string, string>): Promise<void> {
+  const batch = writeBatch(db);
+  batch.update(doc(notesOf(uid), id), { kind, content: '' });
+  if (kind === 'text') batch.delete(canvasOf(uid, id));
+  else batch.set(canvasOf(uid, id), canvasData(items));
+  const saved = batch.commit();
+  await Promise.all([saved, removeImagesOf(uid, id)]);
+}
+
+export async function removeNote(uid: string, id: string): Promise<void> {
+  const batch = writeBatch(db);
+  batch.delete(doc(notesOf(uid), id));
+  batch.delete(canvasOf(uid, id));
+  const saved = batch.commit();
+  await Promise.all([saved, removeImagesOf(uid, id)]);
 }

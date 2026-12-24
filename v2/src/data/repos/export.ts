@@ -1,5 +1,5 @@
 // The whole account, read once from the server for "Pobierz moje dane" (rel-1). Reads only.
-import { collection, doc, DocumentReference, getDocFromServer, getDocsFromServer, Timestamp } from 'firebase/firestore';
+import { Bytes, collection, doc, DocumentReference, getDocFromServer, getDocsFromServer, Timestamp } from 'firebase/firestore';
 import type { Activity } from '@/domain/activity';
 import type { MoneyTx } from '@/domain/money';
 import type { Note } from '@/domain/notes';
@@ -24,6 +24,8 @@ const COLLECTIONS = [
   'moneyCategories',
   'moneyLoans',
   'moneyTransactions',
+  'noteCanvas',
+  'noteImages',
   'notes',
   'plannerTasks',
   'purchases',
@@ -36,6 +38,7 @@ const all = (uid: string, name: (typeof COLLECTIONS)[number]) => getDocsFromServ
 function plain(value: unknown): unknown {
   if (value instanceof Timestamp) return value.toDate().toISOString();
   if (value instanceof DocumentReference) return value.path;
+  if (value instanceof Bytes) return value.toBase64();
   if (Array.isArray(value)) return value.map(plain);
   if (typeof value === 'object' && value !== null) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, plain(v)]));
   return value;

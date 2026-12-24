@@ -9,6 +9,7 @@ import { EmptyState, List, ListRow } from '@/ui/components/Display';
 import { SegmentedControl } from '@/ui/components/Fields';
 import { Card } from '@/ui/components/Layout';
 import { NoteBadge } from './NoteBadge';
+import { noteHref } from './address';
 
 type View = 'active' | 'archived';
 
@@ -46,12 +47,12 @@ export function NotesList({ notes }: { notes: readonly Note[] }) {
             {shown.map((note) => (
               <ListRow
                 key={note.id}
-                leading={<NoteBadge icon={note.icon} color={note.color} />}
+                leading={<NoteBadge icon={note.icon} color={note.color} kind={note.kind} />}
                 title={note.title}
-                meta={noteExcerpt(note.content) || undefined}
+                meta={note.kind === 'text' ? noteExcerpt(note.content) || undefined : t(`notes.kinds.${note.kind}`)}
                 value={note.createdAt ? formatShortDate(note.createdAt, lang) : undefined}
                 valueKind="meta"
-                href={`#/notes/${encodeURIComponent(note.id)}`}
+                href={`#${noteHref(note)}`}
               />
             ))}
           </List>

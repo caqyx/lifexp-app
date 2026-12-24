@@ -24,6 +24,8 @@ const ROUTES = [
   'money/settings',
   'notes',
   'notes/new',
+  'notes/tablica/open',
+  'notes/mapa/open',
   'reader',
   'stats',
   'stats/history',
@@ -61,6 +63,13 @@ async function seed(uid) {
     repeat: 'none', weekdays: [], repeatUntil: '', marks: {}, createdAt: new Date().toISOString(),
   });
   await user.collection('notes').add({ title: 'Pomysły', content: 'treść', icon: 'ti-bulb', color: '#ff6b6b', createdAt: new Date().toISOString(), archived: false });
+  for (const [id, kind, items] of [
+    ['tablica', 'board', { a: { type: 'sticky', x: 0, y: 0, w: 180, h: 180, text: 'Farba', color: 'yellow', z: 1 } }],
+    ['mapa', 'mindmap', { root: { parent: null, text: 'Wakacje', order: 0 }, a: { parent: 'root', text: 'Góry', order: 1 } }],
+  ]) {
+    await user.collection('notes').doc(id).set({ title: `Notatka ${id}`, kind, content: '', icon: '', color: '', createdAt: new Date().toISOString(), archived: false });
+    await user.collection('noteCanvas').doc(id).set({ items: Object.fromEntries(Object.entries(items).map(([key, item]) => [key, JSON.stringify(item)])) });
+  }
   await user.collection('money').doc('balance').set({ current: 50 });
 }
 
@@ -130,9 +139,10 @@ test('every module screen: one h1, main, heading order, named controls, 44 px ta
     await page.evaluate((r) => {
       location.hash = `#/${r}`;
     }, route);
-    await expect(page.locator('.shell__main')).toBeVisible();
+    // A full-screen route has its own main, without the shell.
+    await expect(page.locator(route.endsWith('/open') ? '.canvas-stage' : '.shell__main')).toBeVisible();
     // Data in place, the screen settled: no loading placeholder left in the content.
-    await expect(page.locator('.shell__main .ui-skeleton')).toHaveCount(0, { timeout: 15000 });
+    await expect(page.locator('main .ui-skeleton')).toHaveCount(0, { timeout: 15000 });
     await screenSettled(page);
     for (const problem of await screenProblems(page)) found.push(`#/${route}: ${problem}`);
   }
