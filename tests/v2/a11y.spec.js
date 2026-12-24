@@ -139,9 +139,10 @@ test('every module screen: one h1, main, heading order, named controls, 44 px ta
     await page.evaluate((r) => {
       location.hash = `#/${r}`;
     }, route);
-    await expect(page.locator('.shell__main')).toBeVisible();
+    // A full-screen route has its own main, without the shell.
+    await expect(page.locator(route.endsWith('/open') ? '.canvas-stage' : '.shell__main')).toBeVisible();
     // Data in place, the screen settled: no loading placeholder left in the content.
-    await expect(page.locator('.shell__main .ui-skeleton')).toHaveCount(0, { timeout: 15000 });
+    await expect(page.locator('main .ui-skeleton')).toHaveCount(0, { timeout: 15000 });
     await screenSettled(page);
     for (const problem of await screenProblems(page)) found.push(`#/${route}: ${problem}`);
   }

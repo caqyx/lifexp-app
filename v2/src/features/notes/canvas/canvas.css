@@ -224,7 +224,7 @@
 .canvas-colours__one {
   display: grid;
   place-items: center;
-  width: 40px;
+  width: var(--touch-target);
   height: var(--touch-target);
   padding: 0;
   border: 0;
@@ -311,15 +311,13 @@
   line-height: 1.3;
   overflow: hidden;
   resize: none;
-  opacity: 0;
-  pointer-events: none;
+  visibility: hidden;
   transform: translate(var(--text-x, 0), var(--text-y, 0)) scale(var(--text-scale, 1));
   transform-origin: 0 0;
 }
 
 .canvas-text[data-open='true'] {
-  opacity: 1;
-  pointer-events: auto;
+  visibility: visible;
 }
 
 .canvas-text[data-align='center'] {
