@@ -4,6 +4,7 @@
 // (PLAN.md 5.1).
 import type { DocumentData } from 'firebase/firestore';
 import { CHORES_CARD_DEFAULT, type ChoresCardSettings } from '@/domain/chores';
+import { parentVerifiedAt } from '@/domain/parent-email';
 import type { Profile } from '@/domain/profile';
 import { DEFAULT_PROFILE_NAME } from '@/domain/signup';
 import { celebrationOf, heroStyleOf, todayCardsOf, walletStyleOf, type Rewards } from '@/domain/rewards';
@@ -27,7 +28,7 @@ export function profileFromData(data: DocumentData): Profile {
     accountModeChosen: data.accountMode !== undefined,
     accountMode: data.accountMode === 'solo' || data.accountMode === 'supervised' ? data.accountMode : null,
     parentEmail: typeof data.parentEmail === 'string' ? data.parentEmail : '',
-    parentEmailVerifiedAt: nonEmptyString(data.parentEmailVerifiedAt),
+    parentEmailVerifiedAt: parentVerifiedAt(data),
     pendingParentEmail: nonEmptyString(data.pendingParentEmail),
     autoReport: data.autoReport === true,
     // New in v2 (6-3b): missing means on.

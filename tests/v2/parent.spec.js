@@ -1,5 +1,6 @@
 // The parent's view #/parent (docs/v2/PLAN.md 9.1, row 6-2) on the emulators, with the
-// production firestore.rules: a parent is the e-mail a child entered as parentEmail.
+// production firestore.rules: a parent is the e-mail
+// the server confirmed with a code (verifiedParentEmail, sec-1).
 const { Timestamp } = require('firebase-admin/firestore');
 const { auth, createUser, db, todayUtcKey } = require('../support/emulator');
 const { test, expect, appUrl, openSignedIn, screenSettled, signIn } = require('../support/v2');
@@ -15,6 +16,7 @@ async function seedChild(parentEmail, { name = 'Ala', total = 120 } = {}) {
     profile: {
       name,
       parentEmail,
+      verifiedParentEmail: parentEmail.toLowerCase(),
       parentEmailVerifiedAt: new Date().toISOString(),
       points: { total, earnedAllTime: 620, spentAllTime: 50 },
       // 1 zł = 5 pkt and 1 zł = 2 pkt of chores: v1's parent.html ignores both (B10).
@@ -61,7 +63,7 @@ test('a parent sees each child with the numbers of the shared domain, and nothin
   const ala = await seedChild(parent.email);
   const bartek = await createUser({
     tag: 'child2',
-    profile: { name: 'Bartek', parentEmail: parent.email, points: { total: 7, earnedAllTime: 7, spentAllTime: 0 } },
+    profile: { name: 'Bartek', parentEmail: parent.email, verifiedParentEmail: parent.email.toLowerCase(), points: { total: 7, earnedAllTime: 7, spentAllTime: 0 } },
   });
   const before = [await snapshotAccount(parent.uid), await snapshotAccount(ala.uid), await snapshotAccount(bartek.uid)];
 
@@ -115,7 +117,7 @@ test('a parent sees each child with the numbers of the shared domain, and nothin
 
 test('every empty list on #/parent looks the same, "Brak wypłat." included', async ({ page }) => {
   const parent = await createUser({ tag: 'parent-empty' });
-  await createUser({ tag: 'child-empty', profile: { name: 'Bartek', parentEmail: parent.email } });
+  await createUser({ tag: 'child-empty', profile: { name: 'Bartek', parentEmail: parent.email, verifiedParentEmail: parent.email.toLowerCase() } });
   await openSignedIn(page, parent, '#/parent');
   await expect(page.getByText('Brak wypłat.')).toBeVisible();
   await screenSettled(page);
@@ -176,14 +178,14 @@ async function idToken(request, email, password) {
   return (await res.json()).idToken;
 }
 
-/** The query v1's parent.html and v2 make, straight against the emulator's rules. */
+/** The query v2 makes, straight against the emulator's rules. */
 async function childrenQuery(request, token, email) {
   const res = await request.post(`${FIRESTORE}:runQuery`, {
     headers: { Authorization: `Bearer ${token}` },
     data: {
       structuredQuery: {
         from: [{ collectionId: 'users' }],
-        where: { fieldFilter: { field: { fieldPath: 'parentEmail' }, op: 'EQUAL', value: { stringValue: email } } },
+        where: { fieldFilter: { field: { fieldPath: 'verifiedParentEmail' }, op: 'EQUAL', value: { stringValue: email.toLowerCase() } } },
       },
     },
   });

@@ -11,6 +11,7 @@ import {
   looksLikeSpam,
   reportedToday,
   sortReports,
+  reportId,
   submitAllowance,
   type BugReport,
 } from './reports';
@@ -139,4 +140,10 @@ describe("the admin's side", () => {
     expect(keywordProblem('BŁĄD', ['błąd'])).toBe('exists');
     expect(keywordProblem('saldo', ['błąd'])).toBeNull();
   });
+});
+
+it("a report's id names the allowance it uses, as the rules spell the day", () => {
+  expect(reportId('u1', '2026-01-05', null)).toBe('u1_2026-1-5');
+  expect(reportId('u1', '2026-12-25', null)).toBe('u1_2026-12-25');
+  expect(reportId('u1', '2026-12-25', 'abc')).toBe('u1_bonus_abc');
 });

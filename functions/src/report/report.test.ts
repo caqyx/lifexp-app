@@ -26,6 +26,7 @@ function seed() {
       name: 'Ola',
       ...VERIFIED,
       parentEmail: 'mama@poczta.pl',
+      verifiedParentEmail: 'mama@poczta.pl',
       points: { total: 120, earnedAllTime: 620, spentAllTime: 50 },
       pointsRateGeneralZl: 1,
       pointsRateGeneralPts: 5,
@@ -47,10 +48,12 @@ function seed() {
     [`users/${ola}/moneyTransactions/t4`]: { type: 'expense', amount: 77, category: 'gry', date: '2026-09-30' },
     // Not eligible: the address was never verified (v1 would have sent anyway).
     'users/uid-unverified': { name: 'Bartek', autoReport: true, parentEmail: 'tata@poczta.pl' },
+    // Not eligible: the account says so itself, the server never confirmed the address.
+    'users/uid-self': { name: 'Igor', ...VERIFIED, parentEmail: 'ktos@poczta.pl' },
     // Not eligible: the report is off.
-    'users/uid-off': { name: 'Celina', autoReport: false, parentEmail: 'ciocia@poczta.pl', parentEmailVerifiedAt: '2026-10-01T10:00:00Z' },
+    'users/uid-off': { name: 'Celina', autoReport: false, parentEmail: 'ciocia@poczta.pl', verifiedParentEmail: 'ciocia@poczta.pl', parentEmailVerifiedAt: '2026-10-01T10:00:00Z' },
     // Eligible, but the mail fails.
-    'users/uid-fails': { name: 'Darek', ...VERIFIED, parentEmail: 'fail@poczta.pl' },
+    'users/uid-fails': { name: 'Darek', ...VERIFIED, parentEmail: 'fail@poczta.pl', verifiedParentEmail: 'fail@poczta.pl' },
   } as Record<string, Record<string, unknown>>;
 }
 
@@ -72,7 +75,7 @@ describe('weeklyParentReport', () => {
   it('sends only to accounts with the report on and a verified address; counts each outcome', async () => {
     const t = setup();
     const counts = await runWeeklyReports(t.deps);
-    assert.deepEqual(counts, { sent: 1, skipped: 1, alreadySent: 0, failed: 1 });
+    assert.deepEqual(counts, { sent: 1, skipped: 2, alreadySent: 0, failed: 1 });
     assert.deepEqual(t.sent.map((m) => [m.uid, m.params.to_email]), [['uid-ola', 'mama@poczta.pl']]);
   });
 
@@ -145,7 +148,7 @@ describe('weeklyParentReport', () => {
     await runWeeklyReports(t.deps);
     assert.equal(t.store.docs.get('users/uid-ola')?.lastReportSent, '2026-10-25');
     const again = await runWeeklyReports(t.deps);
-    assert.deepEqual(again, { sent: 0, skipped: 1, alreadySent: 1, failed: 1 });
+    assert.deepEqual(again, { sent: 0, skipped: 2, alreadySent: 1, failed: 1 });
     assert.equal(t.sent.length, 1);
     const nextWeek = await runWeeklyReports({ ...t.deps, now: () => new Date('2026-11-01T08:00:00Z') });
     assert.equal(nextWeek.sent, 1);
@@ -191,6 +194,7 @@ describe('sendMyReportNow', () => {
     const t = setup();
     await rejects(call(t, null), 'unauthenticated');
     await rejects(call(t, 'uid-unverified'), 'failed-precondition', 'noRecipient');
+    await rejects(call(t, 'uid-self'), 'failed-precondition', 'noRecipient');
     await rejects(call(t, 'uid-off'), 'failed-precondition', 'noRecipient');
   });
 

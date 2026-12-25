@@ -32,7 +32,7 @@ const CODE_PROBLEM = {
   locked: 'settings.parentCodeLocked',
 } as const satisfies Record<VerifyProblem, string>;
 
-function AddressForm({ uid, profile, initial, onCancel }: { uid: string; profile: Profile; initial: string; onCancel?: () => void }) {
+function AddressForm({ profile, initial, onCancel }: { profile: Profile; initial: string; onCancel?: () => void }) {
   const [email, setEmail] = useState(initial);
   const [problem, setProblem] = useState<SendProblem | null>(null);
   const [busy, setBusy] = useState(false);
@@ -40,7 +40,7 @@ function AddressForm({ uid, profile, initial, onCancel }: { uid: string; profile
 
   const send = async () => {
     setBusy(true);
-    const result = await sendParentCode(uid, profile.name, email, profile.lang ?? 'pl').catch((): SendProblem => 'sendFailed');
+    const result = await sendParentCode(email, profile.lang ?? 'pl').catch((): SendProblem => 'sendFailed');
     setBusy(false);
     setProblem(result);
     if (!result) saved(t('settings.parentCodeSent'));
@@ -89,7 +89,7 @@ function CodeForm({ uid, email, lang }: { uid: string; email: string; lang: stri
 
   const confirm = async () => {
     setBusy(true);
-    const result = await verifyParentCode(uid, code, lang).catch(() => 'failed' as const);
+    const result = await verifyParentCode(code, lang).catch(() => 'failed' as const);
     setBusy(false);
     setProblem(result);
     if (!result) saved(t('settings.parentVerified'));
@@ -165,7 +165,6 @@ export function ParentSection({ uid, profile }: { uid: string; profile: Profile 
             <Stack gap="sm">
               {state.kind === 'unverified' && <p class="settings-warning">{t('settings.parentReverify')}</p>}
               <AddressForm
-                uid={uid}
                 profile={profile}
                 initial={state.kind === 'unverified' ? state.email : ''}
                 onCancel={state.kind === 'verified' ? () => setChanging(false) : undefined}

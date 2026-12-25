@@ -6,6 +6,7 @@ import type { DayLog } from '../v2/domain/activity';
 import type { Goal } from '../v2/domain/goals';
 import { MONEY_LIMIT_DEFAULT, type MoneyTx } from '../v2/domain/money';
 import type { ParentProfile, Purchase } from '../v2/domain/parent';
+import { parentVerifiedAt } from '../v2/domain/parent-email';
 import type { Profile } from '../v2/domain/profile';
 import { groszeFromZloty } from '../v2/lib/money';
 
@@ -54,7 +55,7 @@ export function reportProfile(data: DocumentData): ReportProfile {
     goals: goalsOf(data.goals),
     autoReport: data.autoReport === true,
     parentEmail: str(data.parentEmail),
-    parentEmailVerifiedAt: typeof data.parentEmailVerifiedAt === 'string' && data.parentEmailVerifiedAt !== '' ? data.parentEmailVerifiedAt : null,
+    parentEmailVerifiedAt: parentVerifiedAt(data),
     lastReportSent: dayKey(data.lastReportSent),
   };
 }
