@@ -39,7 +39,7 @@ export default function MapEditor({ uid, note, navigate, onDetails, onEmpty }: E
   draftNow.current = draft;
   const drag = useRef<Drag | null>(null);
   const lastTap = useRef({ id: '', time: 0 });
-  const makeTask = useMakeTask(uid, navigate);
+  const { make: makeTask, isTask } = useMakeTask(uid, navigate);
 
   const map = (): MindMap => {
     const d = draftNow.current;
@@ -97,9 +97,11 @@ export default function MapEditor({ uid, note, navigate, onDetails, onEmpty }: E
       if (!doc.ready) return;
       enterView(ctx, view);
       const now = map();
-      drawMap(ctx, palette, now, lifted(positions(place(now)), now), t('canvas.map.empty'), { selected, target: drag.current?.target ?? null, editing: text.editing });
+      drawMap(ctx, palette, now, lifted(positions(place(now)), now), t('canvas.map.empty'), isTask, { selected, target: drag.current?.target ?? null, editing: text.editing });
     },
     down({ at }) {
+      // Nothing can be changed before it is known what is there.
+      if (!doc.ready) return 'pan';
       text.finish();
       const id = ideaAt(at);
       if (!id) return 'pan';
@@ -250,6 +252,7 @@ export default function MapEditor({ uid, note, navigate, onDetails, onEmpty }: E
   }, [doc.ready, stage.stage]);
 
   useKeys({ stage, undo: doc.undo, redo: doc.redo, fit }, (_, combo) => {
+    if (!doc.ready) return false;
     const way = ({ arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down' } as const)[combo];
     if (way) {
       const next = neighbour(place(map()), selected, way);
@@ -269,7 +272,7 @@ export default function MapEditor({ uid, note, navigate, onDetails, onEmpty }: E
     const placed = place(now);
     const palette = stage.palette();
     try {
-      if (await savePicture(note.title, union(placed.values())!, palette, (ctx) => drawMap(ctx, palette, now, placed, '', null))) showToast({ message: t('canvas.pictureSaved'), tone: 'positive' });
+      if (await savePicture(note.title, union(placed.values())!, palette, (ctx) => drawMap(ctx, palette, now, placed, '', isTask, null))) showToast({ message: t('canvas.pictureSaved'), tone: 'positive' });
     } catch {
       showToast({ message: t('canvas.pictureFailed'), tone: 'negative' });
     }
@@ -323,7 +326,7 @@ export default function MapEditor({ uid, note, navigate, onDetails, onEmpty }: E
           <ToolButton icon={CornerDownRight} label={t('canvas.map.child')} shortcut="Tab" disabled={!doc.ready} onClick={() => add('child')} />
           <ToolButton icon={ListPlus} label={t('canvas.map.sibling')} shortcut="Enter" disabled={!doc.ready || isRoot} onClick={() => add('sibling')} />
           <ToolButton icon={Pencil} label={t('canvas.edit')} shortcut="F2" disabled={!doc.ready} onClick={() => write(selected)} />
-          <ToolButton icon={ListChecks} label={t(idea?.task ? 'canvas.isTask' : 'canvas.toTask')} disabled={!saved || !idea?.text || !!idea.task} onClick={toTask} />
+          <ToolButton icon={ListChecks} label={t(isTask(idea) ? 'canvas.isTask' : 'canvas.toTask')} disabled={!saved || !idea?.text || isTask(idea)} onClick={toTask} />
           <ToolButton icon={Trash2} label={t('canvas.delete')} shortcut="Delete" danger disabled={!saved || isRoot} onClick={remove} />
           <ToolButton icon={Sparkles} label={t('canvas.map.tidy')} disabled={![...items.values()].some((i) => i.at)} onClick={() => doc.commit(tidyUp(map()))} />
         </>

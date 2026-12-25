@@ -129,7 +129,10 @@ export interface BoardPictures {
   image: (id: string) => ImageBitmap | null | undefined;
 }
 
-export function drawBoardItem(ctx: Ctx, palette: Palette, board: Board, item: BoardItem, pictures: BoardPictures, hideText = false): void {
+/** Which items carry the mark of a task. */
+export type IsTask = (item: { task?: string }) => boolean;
+
+export function drawBoardItem(ctx: Ctx, palette: Palette, board: Board, item: BoardItem, pictures: BoardPictures, isTask: IsTask, hideText = false): void {
   switch (item.type) {
     case 'stroke':
       return drawStroke(ctx, palette, item, decodePoints(item.points), item);
@@ -178,11 +181,11 @@ export function drawBoardItem(ctx: Ctx, palette: Palette, board: Board, item: Bo
       drawLines(ctx, textBlock(item.text, font, item.size, item.w), item.x, item.y, item.size);
     }
   }
-  if (item.task) drawTaskMark(ctx, palette, { x: item.x + item.w, y: item.y });
+  if (isTask(item)) drawTaskMark(ctx, palette, { x: item.x + item.w, y: item.y });
 }
 
-export function drawBoard(ctx: Ctx, palette: Palette, board: Board, pictures: BoardPictures, seen: Rect | null, bounds: (item: BoardItem) => Rect, hidden: string | null = null): void {
-  for (const [id, item] of inOrder(board)) if (!seen || intersects(bounds(item), seen)) drawBoardItem(ctx, palette, board, item, pictures, id === hidden);
+export function drawBoard(ctx: Ctx, palette: Palette, board: Board, pictures: BoardPictures, seen: Rect | null, bounds: (item: BoardItem) => Rect, isTask: IsTask, hidden: string | null = null): void {
+  for (const [id, item] of inOrder(board)) if (!seen || intersects(bounds(item), seen)) drawBoardItem(ctx, palette, board, item, pictures, isTask, id === hidden);
 }
 
 // ── The mind map ──
@@ -210,7 +213,7 @@ export interface MapMarks {
   editing: string | null;
 }
 
-export function drawMap(ctx: Ctx, palette: Palette, map: MindMap, placed: ReadonlyMap<string, Placed>, empty: string, marks: MapMarks | null): void {
+export function drawMap(ctx: Ctx, palette: Palette, map: MindMap, placed: ReadonlyMap<string, Placed>, empty: string, isTask: IsTask, marks: MapMarks | null): void {
   ctx.lineCap = 'round';
   // The branches first, thinner with every level.
   for (const [id, idea] of map) {
@@ -252,6 +255,6 @@ export function drawMap(ctx: Ctx, palette: Palette, map: MindMap, placed: Readon
       ctx.fillStyle = idea.text ? palette.text : palette.muted;
       drawLines(ctx, block, box.x + box.w / 2, box.y + (box.h - block.lines.length * size * LINE_HEIGHT) / 2, size, 'center');
     }
-    if (idea.task) drawTaskMark(ctx, palette, { x: box.x + box.w, y: box.y });
+    if (isTask(idea)) drawTaskMark(ctx, palette, { x: box.x + box.w, y: box.y });
   }
 }
