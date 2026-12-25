@@ -13,6 +13,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { formatDayKey, zonedDayKey } from '../v2/lib/dates';
 import { GAMING_ALERT_MINUTES, alertRecipient, gamingCrossed, type ParentAlertKind } from '../v2/domain/parent';
+import { parentVerifiedAt } from '../v2/domain/parent-email';
 import { groszeFromZloty } from '../v2/lib/money';
 import type { AlertMailer } from '../parent/mailer';
 import { ALERT_LOG, TIME_ZONE } from './config';
@@ -34,7 +35,7 @@ function recipientOf(data: Record<string, unknown> | undefined): { to: string; n
   const to = alertRecipient({
     accountMode: data.accountMode === 'solo' ? 'solo' : data.accountMode === 'supervised' ? 'supervised' : null,
     parentEmail: typeof data.parentEmail === 'string' ? data.parentEmail : '',
-    parentEmailVerifiedAt: typeof data.parentEmailVerifiedAt === 'string' && data.parentEmailVerifiedAt ? data.parentEmailVerifiedAt : null,
+    parentEmailVerifiedAt: parentVerifiedAt(data),
     parentAlerts: data.parentAlerts !== false,
   });
   const name = typeof data.name === 'string' && data.name.trim() ? data.name : 'Użytkownik';

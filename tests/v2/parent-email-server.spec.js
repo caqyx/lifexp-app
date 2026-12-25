@@ -41,6 +41,8 @@ test('the code comes from the server, only its hash is kept, and the right code 
   const browserMail = await noBrowserEmailJs(page);
   await openSignedIn(page, account, '#/settings/account');
 
+  await sendCode(page, 'mama@poczta');
+  await expect(page.getByText('Wpisz poprawny adres e-mail.')).toBeVisible();
   await sendCode(page, ' mama@poczta.pl ');
   await expect(page.getByText('Kod poszedł na mama@poczta.pl. Jest ważny 10 minut.')).toBeVisible();
   const mail = await mailOf(account.uid);
@@ -60,6 +62,7 @@ test('the code comes from the server, only its hash is kept, and the right code 
   await expect(page.getByText('Potwierdzony adres: mama@poczta.pl')).toBeVisible();
   const verified = await profileOf(account.uid);
   expect(verified.parentEmail).toBe('mama@poczta.pl');
+  expect(verified.verifiedParentEmail).toBe('mama@poczta.pl');
   expect(typeof verified.parentEmailVerifiedAt).toBe('string');
   for (const gone of ['pendingParentEmail', 'parentEmailCode', 'parentEmailCodeExpiry']) expect(verified).not.toHaveProperty(gone);
   expect(await codeDocOf(account.uid)).toBeUndefined();
@@ -85,6 +88,17 @@ test('five wrong codes end the code: the address has to be sent again', async ({
   expect(profile).not.toHaveProperty('pendingParentEmail');
   expect(profile.parentEmail).toBe('');
   expect((await codeDocOf(account.uid)).hash).toBeUndefined();
+});
+
+test('an expired code is refused', async ({ page }) => {
+  const account = await supervised('server-expired');
+  await openSignedIn(page, account, '#/settings/account');
+  await sendCode(page, 'mama@poczta.pl');
+  await expect(page.getByLabel('Kod z e-maila')).toBeVisible();
+  await db.doc(`parentEmailCodes/${account.uid}`).update({ expiresAt: Date.now() - 1000 });
+  await confirm(page, (await mailOf(account.uid)).code);
+  await expect(page.getByText('Kod wygasł. Anuluj i wyślij nowy.')).toBeVisible();
+  expect(await profileOf(account.uid)).not.toHaveProperty('verifiedParentEmail');
 });
 
 test('a send the mailer refuses leaves no pending address and says so', async ({ page }) => {

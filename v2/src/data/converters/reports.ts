@@ -30,7 +30,7 @@ export function bugReportFromData(id: string, data: DocumentData): BugReport {
   };
 }
 
-/** A new report as v1 submitBugReport() writes it. */
+/** A new report as v1 submitBugReport() writes it (the rules allow these fields only). */
 export function newBugReportData(input: {
   reporterUid: string;
   reporterName: string;
@@ -38,8 +38,10 @@ export function newBugReportData(input: {
   area: string;
   description: string;
   status: 'new' | 'spam';
+  /** New in v2 (sec-1): the accepted report whose extra report this one uses. */
+  bonusReportId?: string | null;
   now: Date;
 }): DocumentData {
-  const { reporterUid, reporterName, title, area, description, status, now } = input;
-  return { reporterUid, reporterName, title, area, description, status, messages: [], createdAt: now };
+  const { reporterUid, reporterName, title, area, description, status, bonusReportId, now } = input;
+  return { reporterUid, reporterName, title, area, description, status, messages: [], createdAt: now, ...(bonusReportId ? { bonusOf: bonusReportId } : {}) };
 }

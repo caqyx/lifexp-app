@@ -1,6 +1,5 @@
-// The 6-digit codes through EmailJS, as v1 sends them: the account's own address
-// (verify.html) and the parent's (settings.js) go through the same service and
-// template. The ids and public key are v1's, already public in v1's code: an EmailJS
+// The 6-digit code to a new account's own address through EmailJS, as v1 verify.html sends
+// it. The parent's code is the server's (data/functions.ts). The ids and public key are v1's, already public in v1's code: an EmailJS
 // public key only lets this site send through that one template.
 const SEND_URL = 'https://api.emailjs.com/api/v1.0/email/send';
 const SERVICE_ID = 'service_417sg11';
@@ -20,11 +19,6 @@ async function sendCodeEmail(to: string, userName: string, code: string): Promis
     }),
   });
   if (!res.ok) throw new Error(`EmailJS ${res.status}`);
-}
-
-/** The parent's address on a supervised account (v1 settings.js). */
-export function sendParentCodeEmail(to: string, userName: string, code: string): Promise<void> {
-  return sendCodeEmail(to, userName, code);
 }
 
 /** The account's own address after sign-up (v1 verify.html sendCode). */

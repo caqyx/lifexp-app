@@ -14,7 +14,8 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import type { BugMessage, BugReport, BugStatus } from '@/domain/reports';
+import { reportId, type BugMessage, type BugReport, type BugStatus } from '@/domain/reports';
+import { utcDayKey } from '@/lib/dates';
 import { bugReportFromData, newBugReportData } from '../converters/reports';
 import { db } from '../firebase';
 
@@ -58,7 +59,8 @@ export interface SubmitReportInput {
  */
 export function submitReport(input: SubmitReportInput): Promise<void> {
   const batch = writeBatch(db);
-  batch.set(doc(reports()), newBugReportData({ ...input, reporterUid: input.uid }));
+  const id = reportId(input.uid, utcDayKey(input.now), input.bonusReportId);
+  batch.set(doc(reports(), id), newBugReportData({ ...input, reporterUid: input.uid }));
   if (input.bonusReportId) batch.update(doc(reports(), input.bonusReportId), { bonusUsed: true });
   else batch.update(doc(db, 'users', input.uid), { lastBugReportAt: input.now.toISOString() });
   return batch.commit();

@@ -66,6 +66,7 @@ test('going solo with a parent linked asks first, then unlinks the parent as v1 
     profile: {
       accountMode: 'supervised',
       parentEmail: 'rodzic@example.com',
+      verifiedParentEmail: 'rodzic@example.com',
       parentEmailVerifiedAt: new Date().toISOString(),
       autoReport: true,
     },
@@ -87,7 +88,7 @@ test('going solo with a parent linked asks first, then unlinks the parent as v1 
   await dialog.getByRole('button', { name: 'Przełącz na solo' }).click();
   await expect(page.getByText('Tryb konta zaktualizowany.')).toBeVisible();
   await expect.poll(() => profileOf(account.uid)).toMatchObject({ accountMode: 'solo', parentEmail: '', autoReport: false });
-  expect(await profileOf(account.uid)).not.toHaveProperty('parentEmailVerifiedAt');
+  for (const gone of ['parentEmailVerifiedAt', 'verifiedParentEmail']) expect(await profileOf(account.uid)).not.toHaveProperty(gone);
 
   // Without a parent there is nothing to unlink, so nothing is asked.
   await page.getByRole('radio', { name: 'Nadzorowane' }).check();

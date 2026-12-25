@@ -102,6 +102,14 @@ export function submitAllowance(lastBugReportAt: string | null, todayUtc: string
   return bonus ? { ok: true, useBonus: bonus } : { ok: false };
 }
 
+/**
+ * A report's id says which allowance it uses, so the rules can hold it to one a day (UTC,
+ * `todayUtc` = "YYYY-MM-DD") or one per bonus. No leading zeros: the rules cannot write them.
+ */
+export function reportId(uid: string, todayUtc: string, bonusOf: string | null): string {
+  return bonusOf === null ? `${uid}_${todayUtc.split('-').map(Number).join('-')}` : `${uid}_bonus_${bonusOf}`;
+}
+
 /** v1 bugIsUnread(): the last message is from the other side and came after what this device saw. */
 export function isUnread(report: BugReport, seenAt: string | undefined, viewerIsAdmin: boolean): boolean {
   const last = report.messages[report.messages.length - 1];

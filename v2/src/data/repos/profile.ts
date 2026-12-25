@@ -2,9 +2,8 @@
 // writes the streak and the badges need (stage 3e), each a transaction on the
 // server's profile so two tabs record a freeze or a badge once, and the plain
 // settings fields (stage 4), written as v1 settings.js writes them.
-import { deleteField, doc, getDocFromServer, onSnapshot, runTransaction, updateDoc } from 'firebase/firestore';
+import { deleteField, doc, onSnapshot, runTransaction, updateDoc } from 'firebase/firestore';
 import type { NewProfileData } from '@/domain/signup';
-import type { StoredCode } from '@/domain/parent-email';
 import type { AccountMode, Language, Profile } from '@/domain/profile';
 import type { Rewards } from '@/domain/rewards';
 import { isFreezeAvailable } from '@/domain/streak';
@@ -98,7 +97,7 @@ export function updateSettings(uid: string, fields: SettingsFields): Promise<voi
 /**
  * v1 setAccountMode() going solo with a parent linked: solo means solo, so the
  * parent's e-mail, its verification and the weekly report go (the rules give the
- * parent access only through parentEmail). One update, as in v1.
+ * parent access only through verifiedParentEmail). One update, as in v1.
  */
 export function goSoloUnlinkingParent(uid: string): Promise<void> {
   return updateDoc(doc(db, 'users', uid), {
@@ -106,6 +105,7 @@ export function goSoloUnlinkingParent(uid: string): Promise<void> {
     autoReport: false,
     parentEmail: '',
     parentEmailVerifiedAt: deleteField(),
+    verifiedParentEmail: deleteField(),
     pendingParentEmail: deleteField(),
     parentEmailCode: deleteField(),
     parentEmailCodeExpiry: deleteField(),
@@ -114,31 +114,7 @@ export function goSoloUnlinkingParent(uid: string): Promise<void> {
 
 // ── The parent's e-mail (v1 settings.js sendParentEmailVerification and after) ──
 
-/** The code and its address wait on the profile, as v1 keeps them (rules: owner only). */
-export function startParentEmailVerification(uid: string, email: string, code: string, expiry: number): Promise<void> {
-  return updateDoc(doc(db, 'users', uid), { pendingParentEmail: email, parentEmailCode: code, parentEmailCodeExpiry: expiry });
-}
-
-/** v1 reads the code from the server, not from what the screen last saw. */
-export async function readParentCode(uid: string): Promise<StoredCode> {
-  const data = (await getDocFromServer(doc(db, 'users', uid))).data() ?? {};
-  return {
-    pendingParentEmail: typeof data.pendingParentEmail === 'string' && data.pendingParentEmail ? data.pendingParentEmail : null,
-    parentEmailCode: typeof data.parentEmailCode === 'string' && data.parentEmailCode ? data.parentEmailCode : null,
-    parentEmailCodeExpiry: typeof data.parentEmailCodeExpiry === 'number' ? data.parentEmailCodeExpiry : null,
-  };
-}
-
-export function confirmParentEmail(uid: string, email: string, now: Date): Promise<void> {
-  return updateDoc(doc(db, 'users', uid), {
-    parentEmail: email,
-    parentEmailVerifiedAt: now.toISOString(),
-    pendingParentEmail: deleteField(),
-    parentEmailCode: deleteField(),
-    parentEmailCodeExpiry: deleteField(),
-  });
-}
-
+/** Takes back the address waiting for its code (and a code v1 left in the profile). */
 export function cancelParentEmailVerification(uid: string): Promise<void> {
   return updateDoc(doc(db, 'users', uid), {
     pendingParentEmail: deleteField(),
