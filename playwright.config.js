@@ -13,11 +13,15 @@ const pinnedChromium = process.env.PLAYWRIGHT_BROWSERS_PATH
   : null;
 const executablePath = pinnedChromium && fs.existsSync(pinnedChromium) ? pinnedChromium : undefined;
 
+const shard = process.env.PLAYWRIGHT_SHARD?.split('/').map(Number);
+
 module.exports = defineConfig({
   testDir: './tests',
   timeout: 30000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // "2/4": the second of four machines that share the tests (.github/workflows/test.yml).
+  shard: shard ? { current: shard[0], total: shard[1] } : null,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:4173',

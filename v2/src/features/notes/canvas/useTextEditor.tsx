@@ -117,7 +117,11 @@ export function useTextEditor(handle: StageHandle, family: () => string) {
         data-open={editing !== null}
         tabIndex={-1}
         rows={1}
-        onInput={place}
+        onInput={() => {
+          place();
+          // The item grows, and may move, as it is typed.
+          if (edit.current && area.current) show.current(edit.current.box(area.current.value));
+        }}
         onBlur={finish}
         onKeyDown={(e) => {
           e.stopPropagation();

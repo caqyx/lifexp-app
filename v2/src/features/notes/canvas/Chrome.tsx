@@ -115,7 +115,13 @@ export function Chrome({ note, kind, stage, history, onDetails, onPicture, onFit
           <ToolButton icon={Settings2} label={t('canvas.details')} onClick={onDetails} />
         </div>
       </header>
-      <main class="canvas-stage">
+      <main
+        class="canvas-stage"
+        // Browsers without `overflow: clip`: only the view moves the plane.
+        onScroll={(e) => {
+          if (e.target === e.currentTarget) e.currentTarget.scrollTo(0, 0);
+        }}
+      >
         <canvas ref={stage.ref} class="canvas-stage__plane" role="img" aria-label={t(`canvas.about.${kind}`, { title: note.title })} />
         {children}
         {options && <div class="canvas-options">{options}</div>}

@@ -98,7 +98,18 @@ export default function CanvasPage({ uid, note, navigate }: { uid: string; note:
   const [leaving, setLeaving] = useState(false);
   /** Until it is known, there may be something to lose. */
   const empty = useRef(false);
-  useEffect(() => (leaving ? afterModalHistory(() => navigate('/notes', { replace: true })) : undefined), [leaving]);
+  // First to the list, then the note goes: without its note this page would be gone before it left.
+  useEffect(
+    () =>
+      leaving
+        ? afterModalHistory(() => {
+            navigate('/notes', { replace: true });
+            deleteNote(uid, note.id).catch(() => showToast({ message: t('notes.saveFailed'), tone: 'negative' }));
+            showToast({ message: t('notes.deletedToast') });
+          })
+        : undefined,
+    [leaving],
+  );
 
   const closeThen = (then: () => void) => {
     setDetails((d) => ({ ...d, open: false }));
@@ -146,8 +157,6 @@ export default function CanvasPage({ uid, note, navigate }: { uid: string; note:
         danger
         onConfirm={() => {
           setAsking(null);
-          deleteNote(uid, note.id).catch(() => showToast({ message: t('notes.saveFailed'), tone: 'negative' }));
-          showToast({ message: t('notes.deletedToast') });
           setLeaving(true);
         }}
         onCancel={() => setAsking(null)}

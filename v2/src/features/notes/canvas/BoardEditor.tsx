@@ -82,7 +82,7 @@ export default function BoardEditor({ uid, note, navigate, onDetails, onEmpty }:
   const gesture = useRef<Gesture | null>(null);
   const lastTap = useRef<{ id: string | null; time: number }>({ id: null, time: 0 });
   const files = useRef<HTMLInputElement>(null);
-  const makeTask = useMakeTask(uid, navigate);
+  const { make: makeTask, isTask } = useMakeTask(uid, navigate);
 
   const live = [...selected].filter((id) => doc.items.has(id));
   const margin = (touch: boolean) => (touch ? 14 : 6) / (stage.stage?.view.peek().scale ?? 1);
@@ -105,7 +105,7 @@ export default function BoardEditor({ uid, note, navigate, onDetails, onEmpty }:
       enterView(ctx, view);
       const board = shown();
       const seen = { ...toWorld(view, { x: 0, y: 0 }), w: size.w / view.scale, h: size.h / view.scale };
-      drawBoard(ctx, palette, board, shelf, seen, (item) => boundsOf(board, item), text.editing);
+      drawBoard(ctx, palette, board, shelf, seen, (item) => boundsOf(board, item), isTask, text.editing);
       if (g?.kind === 'draw') {
         const [first] = g.points;
         if (first) drawStroke(ctx, palette, { color: colourOf(tool), width, highlighter: tool === 'marker' }, g.points, { x: 0, y: 0 });
@@ -145,6 +145,8 @@ export default function BoardEditor({ uid, note, navigate, onDetails, onEmpty }:
       }
     },
     down(press) {
+      // Nothing can be changed before it is known what is there.
+      if (!doc.ready) return 'pan';
       if (text.active()) {
         text.finish();
         // The tap that ends the typing does nothing else, unless it lands on something.
@@ -413,7 +415,7 @@ export default function BoardEditor({ uid, note, navigate, onDetails, onEmpty }:
 
   const addImages = async (list: Iterable<Blob>) => {
     const pictures = [...list].filter((f) => f.type.startsWith('image/'));
-    if (pictures.length === 0 || !stage.stage) return;
+    if (pictures.length === 0 || !stage.stage || !doc.ready) return;
     setTool('select');
     for (const [i, file] of pictures.entries()) {
       if ([...doc.now().values()].filter((item) => item.type === 'image').length >= BOARD_IMAGES_MAX) {
@@ -453,7 +455,7 @@ export default function BoardEditor({ uid, note, navigate, onDetails, onEmpty }:
     try {
       await Promise.all([...board.values()].flatMap((i) => (i.type === 'image' ? [shelf.load(i.image)] : [])));
       const palette = stage.palette();
-      if (await savePicture(note.title, bounds, palette, (ctx) => drawBoard(ctx, palette, board, shelf, null, (i) => boundsOf(board, i)))) showToast({ message: t('canvas.pictureSaved'), tone: 'positive' });
+      if (await savePicture(note.title, bounds, palette, (ctx) => drawBoard(ctx, palette, board, shelf, null, (i) => boundsOf(board, i), isTask))) showToast({ message: t('canvas.pictureSaved'), tone: 'positive' });
     } catch {
       showToast({ message: t('canvas.pictureFailed'), tone: 'negative' });
     }
@@ -500,6 +502,7 @@ export default function BoardEditor({ uid, note, navigate, onDetails, onEmpty }:
   latestImages.current = addImages;
 
   useKeys({ stage, undo: doc.undo, redo: doc.redo, fit }, (_, combo) => {
+    if (!doc.ready) return false;
     const letter = TOOLS.find((one) => one.key.toLowerCase() === combo);
     if (letter) choose(letter.id);
     else if (combo === 'mod+a') setSelected(new Set(doc.now().keys()));
@@ -533,7 +536,7 @@ export default function BoardEditor({ uid, note, navigate, onDetails, onEmpty }:
         {!(only?.type === 'image') && <Colours value={only?.color ?? null} onChange={paint} />}
         {only && isTexted(only) && <ToolButton icon={Pencil} label={t('canvas.edit')} shortcut="Enter" onClick={() => write(live[0]!)} />}
         {only && isTexted(only) && only.text.trim() !== '' && (
-          <ToolButton icon={ListChecks} label={t(only.task ? 'canvas.isTask' : 'canvas.toTask')} disabled={!!only.task} onClick={toTask} />
+          <ToolButton icon={ListChecks} label={t(isTask(only) ? 'canvas.isTask' : 'canvas.toTask')} disabled={isTask(only)} onClick={toTask} />
         )}
         <ToolButton icon={BringToFront} label={t('canvas.toFront')} onClick={() => doc.commit(toFront(doc.now(), live))} />
         <ToolButton icon={Copy} label={t('canvas.duplicate')} shortcut="Ctrl+D" onClick={duplicate} />

@@ -42,7 +42,9 @@
   position: relative;
   flex: 1;
   min-height: 0;
+  /* `hidden` alone still lets the browser scroll it to the caret, and nothing would scroll it back. */
   overflow: hidden;
+  overflow: clip;
 }
 
 .canvas-stage__plane {

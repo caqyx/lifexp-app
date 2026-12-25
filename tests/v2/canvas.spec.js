@@ -32,6 +32,8 @@ async function open(page, account, kind, title = 'Plan') {
   await page.getByRole('radio', { name: kind }).click();
   await expect(page).toHaveURL(/#\/notes\/[^/]+\/open$/);
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  // Loaded: until then it takes no input.
+  await expect(page.locator('.canvas-wait')).toHaveCount(0);
   return idOf(page);
 }
 async function openBoard(page, account, title) {
@@ -253,6 +255,51 @@ test('mind map: Tab and Enter build it, dragging moves a branch, an idea becomes
 
   await page.reload();
   await expect(page.getByRole('button', { name: 'Mapa', exact: true })).toBeAttached();
+});
+
+test('mind map: a long line of ideas is typed in sight, and the plane stays under the pointer', async ({ page, account }) => {
+  await open(page, account, 'Mapa myśli', 'Wakacje');
+  const inSight = () =>
+    page.evaluate(() => {
+      const stage = document.querySelector('.canvas-stage');
+      const s = stage.getBoundingClientRect();
+      const p = document.querySelector('.canvas-stage__plane').getBoundingClientRect();
+      const text = document.querySelector('.canvas-text').getBoundingClientRect();
+      return {
+        scrolled: [stage.scrollLeft, stage.scrollTop, scrollX, scrollY],
+        plane: [p.left - s.left, p.top - s.top],
+        text: text.left >= s.left && text.right <= s.right && text.top >= s.top && text.bottom <= s.bottom,
+      };
+    });
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab');
+    await page.keyboard.type(`Kolejny dłuższy pomysł numer ${i}, a do tego jeszcze kilka słów`);
+    await expect.poll(inSight).toEqual({ scrolled: [0, 0, 0, 0], plane: [0, 0], text: true });
+  }
+});
+
+test('an idea is marked as a task only as long as the task is there', async ({ page, account }) => {
+  const id = await open(page, account, 'Mapa myśli', 'Wakacje');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Góry');
+  await page.keyboard.press('Escape');
+  const toTask = page.getByRole('toolbar').getByRole('button', { name: 'Do zadań' });
+  const inTasks = page.getByRole('toolbar').getByRole('button', { name: 'W zadaniach' });
+  await toTask.click();
+  await expect(inTasks).toBeDisabled();
+  const todos = async () => (await col(account.uid, 'todos').get()).docs;
+  await expect.poll(async () => (await todos()).length).toBe(1);
+  await (await todos())[0].ref.delete();
+  await expect(toTask).toBeEnabled();
+  // It can become a task again, and is still one after a reload.
+  await toTask.click();
+  await expect(inTasks).toBeDisabled();
+  await expect.poll(async () => (await todos()).length).toBe(1);
+  await expect.poll(async () => (await saved(account.uid, id)).find((i) => i.text === 'Góry').task).toBe((await todos())[0].id);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Góry' })).toBeAttached();
+  await page.keyboard.press('ArrowRight');
+  await expect(inTasks).toBeDisabled();
 });
 
 test.describe('on a phone', () => {
