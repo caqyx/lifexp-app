@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newParentCode, parentCodeProblem, parentEmailProblem, parentEmailState, PARENT_CODE_TTL_MS } from './parent-email';
+import { parentEmailProblem, parentEmailState, parentVerifiedAt } from './parent-email';
 
 describe('parentEmailState', () => {
   const none = { parentEmail: '', parentEmailVerifiedAt: null, pendingParentEmail: null };
@@ -23,19 +23,17 @@ describe('parentEmailProblem', () => {
   });
 });
 
-describe('the code', () => {
-  it('has six digits', () => {
-    expect(newParentCode(() => 0)).toBe('100000');
-    expect(newParentCode(() => 0.999999)).toBe('999999');
+describe('parentVerifiedAt', () => {
+  const at = '2026-12-25T10:00:00.000Z';
+  const confirmed = { parentEmail: 'Mama@poczta.pl', verifiedParentEmail: 'mama@poczta.pl', parentEmailVerifiedAt: at };
+  it('is the time the server confirmed the address in use', () => {
+    expect(parentVerifiedAt(confirmed)).toBe(at);
   });
-
-  const stored = { pendingParentEmail: 'mama@poczta.pl', parentEmailCode: '123456', parentEmailCodeExpiry: 1_000 + PARENT_CODE_TTL_MS };
-
-  it('is checked as v1 checks it: something pending, not expired, the same digits', () => {
-    expect(parentCodeProblem('123456', { ...stored, parentEmailCode: null }, 1_000)).toBe('noPending');
-    expect(parentCodeProblem('123456', { ...stored, pendingParentEmail: null }, 1_000)).toBe('noPending');
-    expect(parentCodeProblem('123456', stored, 1_001 + PARENT_CODE_TTL_MS)).toBe('expired');
-    expect(parentCodeProblem('654321', stored, 1_000)).toBe('invalid');
-    expect(parentCodeProblem(' 123456 ', stored, 1_000 + PARENT_CODE_TTL_MS)).toBeNull();
+  it('trusts nothing the account can write itself', () => {
+    expect(parentVerifiedAt({ parentEmail: 'mama@poczta.pl', parentEmailVerifiedAt: at })).toBeNull();
+    // Confirmed once, then changed by hand to another address.
+    expect(parentVerifiedAt({ ...confirmed, parentEmail: 'ktos@poczta.pl' })).toBeNull();
+    expect(parentVerifiedAt({ parentEmail: '', verifiedParentEmail: '', parentEmailVerifiedAt: at })).toBeNull();
+    expect(parentVerifiedAt({})).toBeNull();
   });
 });

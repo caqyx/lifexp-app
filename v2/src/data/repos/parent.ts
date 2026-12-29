@@ -21,11 +21,11 @@ export interface Child {
 }
 
 /**
- * v1 loadChildren(): the accounts whose parentEmail is exactly the signed-in e-mail.
- * The rule checks every returned document, so the query must filter on parentEmail.
+ * v1 loadChildren(): the accounts whose parent confirmed the signed-in e-mail with a code.
+ * The rule asks for the same field, so the query must filter on it.
  */
 export async function findChildren(email: string): Promise<Child[]> {
-  const snap = await getDocs(query(collection(db, 'users'), where('parentEmail', '==', email)));
+  const snap = await getDocs(query(collection(db, 'users'), where('verifiedParentEmail', '==', email.toLowerCase())));
   return snap.docs.map((d) => ({ uid: d.id, profile: profileFromData(d.data()) }));
 }
 

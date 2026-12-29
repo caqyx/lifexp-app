@@ -137,7 +137,7 @@ describe('verifyParentEmailCode', () => {
     await rejects(t.verify(CODE, null), 'unauthenticated');
   });
 
-  it('the right code writes exactly v1\'s fields and removes the code', async () => {
+  it('the right code writes v1\'s fields and the confirmed address, and removes the code', async () => {
     const t = setup();
     await t.send();
     t.tick(60_000);
@@ -146,6 +146,7 @@ describe('verifyParentEmailCode', () => {
       name: 'Ola',
       parentEmail: EMAIL,
       parentEmailVerifiedAt: new Date(T0 + 60_000).toISOString(),
+      verifiedParentEmail: EMAIL.toLowerCase(),
     });
     assert.equal(t.codeDoc(), undefined);
     await rejects(t.verify(), 'failed-precondition', 'noPending');

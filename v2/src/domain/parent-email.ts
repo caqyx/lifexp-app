@@ -1,18 +1,25 @@
-// The parent's e-mail on a supervised account (v1 settings.js, "na razie jak v1";
-// docs/v2/PLAN.md 9, stage 4): a 6-digit code goes to the address, and the address
-// counts once the code is typed back within 10 minutes. The weekly report goes only
-// to a verified address.
-
-/** v1: Date.now() + 10 * 60 * 1000. */
-export const PARENT_CODE_TTL_MS = 10 * 60 * 1000;
+// The parent's e-mail on a supervised account (docs/v2/PLAN.md 9.1, 6-4 and sec-1): the
+// server sends a 6-digit code to the address and checks it. Only an address confirmed
+// that way counts: for the parent's view, the weekly report and the alerts.
 
 export type ParentEmailState =
   | { kind: 'none' }
   /** A code was sent to this address and waits to be typed. */
   | { kind: 'pending'; email: string }
   | { kind: 'verified'; email: string }
-  /** Saved before v1 verified addresses: not trusted until verified again. */
+  /** Typed, but the server has not confirmed it with a code. */
   | { kind: 'unverified'; email: string };
+
+/**
+ * When the parent's address was confirmed, or null. `parentEmail` and `parentEmailVerifiedAt`
+ * are written by the account itself and prove nothing; `verifiedParentEmail` only by the
+ * server, after the code (firestore.rules, sec-1), and it has to be the address in use.
+ */
+export function parentVerifiedAt(data: Readonly<Record<string, unknown>>): string | null {
+  const { parentEmail, verifiedParentEmail, parentEmailVerifiedAt } = data;
+  if (typeof parentEmail !== 'string' || parentEmail === '' || parentEmail.toLowerCase() !== verifiedParentEmail) return null;
+  return typeof parentEmailVerifiedAt === 'string' && parentEmailVerifiedAt !== '' ? parentEmailVerifiedAt : null;
+}
 
 /** v1 updateParentEmailUI(), in its order: a pending code wins. */
 export function parentEmailState(profile: {
@@ -29,25 +36,4 @@ export function parentEmailState(profile: {
 /** v1 /\S+@\S+\.\S+/ on the trimmed address. */
 export function parentEmailProblem(email: string): 'invalid' | null {
   return /\S+@\S+\.\S+/.test(email.trim()) ? null : 'invalid';
-}
-
-/** v1: Math.floor(100000 + Math.random() * 900000), six digits. */
-export function newParentCode(random: () => number = Math.random): string {
-  return Math.floor(100000 + random() * 900000).toString();
-}
-
-export interface StoredCode {
-  pendingParentEmail: string | null;
-  parentEmailCode: string | null;
-  /** ms since epoch. */
-  parentEmailCodeExpiry: number | null;
-}
-
-export type CodeProblem = 'noPending' | 'expired' | 'invalid';
-
-/** v1 verifyParentEmailCode(), its checks in its order, on the server's copy of the code. */
-export function parentCodeProblem(input: string, stored: StoredCode, now: number): CodeProblem | null {
-  if (!stored.parentEmailCode || !stored.pendingParentEmail) return 'noPending';
-  if (stored.parentEmailCodeExpiry === null || now > stored.parentEmailCodeExpiry) return 'expired';
-  return input.trim() === stored.parentEmailCode ? null : 'invalid';
 }

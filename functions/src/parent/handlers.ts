@@ -209,10 +209,12 @@ export function createVerifyHandler(deps: ParentEmailDeps) {
         tx.update(codeRef, { attempts: used });
         return { ok: false, reason: 'wrongCode', attemptsLeft: MAX_ATTEMPTS - used };
       }
-      // v1 verifyParentEmailCode(), field for field.
+      // v1 verifyParentEmailCode(), and the field only the server writes.
       tx.update(userRef, {
         parentEmail: stored.email,
         parentEmailVerifiedAt: new Date(at).toISOString(),
+        // What the rules, the report and the alerts trust: no client can write it (sec-1).
+        verifiedParentEmail: stored.email.toLowerCase(),
         pendingParentEmail: FieldValue.delete(),
         parentEmailCode: FieldValue.delete(),
         parentEmailCodeExpiry: FieldValue.delete(),

@@ -1274,7 +1274,7 @@
     "parentVerified": "E-mail rodzica potwierdzony.",
     "parentVerifiedTo": "Potwierdzony adres: {{email}}",
     "parentChange": "Zmień adres",
-    "parentReverify": "Ten adres zapisano, zanim adresy potwierdzało się kodem. Potwierdź go, żeby raporty dalej przychodziły.",
+    "parentReverify": "Ten adres nie jest jeszcze potwierdzony kodem. Do tego czasu rodzic nie widzi Twojego konta, a raporty nie przychodzą.",
     "weeklyReport": "Raport tygodniowy",
     "weeklyReportTo": "Co tydzień na {{email}}.",
     "weeklyReportNoEmail": "Najpierw potwierdź e-mail rodzica, inaczej raport nie wyjdzie.",

@@ -22,17 +22,18 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
-    // Rodzic = zalogowany użytkownik, którego POTWIERDZONY email == parentEmail dziecka.
-    // Dla zapytań listujących (parent.html) reguła sprawdza każdy zwracany dokument,
-    // więc zapytanie MUSI mieć where('parentEmail','==', <email rodzica>).
+    // Rodzic = zalogowany użytkownik, którego POTWIERDZONY email == verifiedParentEmail dziecka.
+    // To pole wpisuje tylko funkcja verifyParentEmailCode, po kodzie z e-maila (sec-1). Samo
+    // parentEmail wpisuje konto dziecka, więc niczego nie dowodzi (literówka, cudzy adres).
+    // Zapytanie listujące MUSI mieć where('verifiedParentEmail','==', <email rodzica>).
     function isParentOfDoc() {
-      return hasVerifiedEmail() && resource.data.parentEmail == request.auth.token.email;
+      return hasVerifiedEmail() && resource.data.verifiedParentEmail == request.auth.token.email.lower();
     }
 
     // Dla podkolekcji: dociągamy dokument rodzica (users/{uid}) i porównujemy email.
     function isParentOf(uid) {
       return hasVerifiedEmail() &&
-        get(/databases/$(database)/documents/users/$(uid)).data.parentEmail == request.auth.token.email;
+        get(/databases/$(database)/documents/users/$(uid)).data.verifiedParentEmail == request.auth.token.email.lower();
     }
 
     // Admin systemu zgłoszeń błędów — jedyne konto, które widzi WSZYSTKIE bugReports
@@ -45,12 +46,16 @@ match /users/{uid} {
   allow read:   if isOwner(uid) || isParentOfDoc();
   // Przy tworzeniu konta owner nie może od razu wpisać sobie pola aiSettings
   // (np. advancedEnabled: true) — to pole pojawia się dopiero przez Cloud Function.
-  allow create: if isOwner(uid) && !('aiSettings' in request.resource.data);
+  // Tak samo verifiedParentEmail: tylko funkcja, po kodzie z e-maila rodzica.
+  allow create: if isOwner(uid) && !request.resource.data.keys().hasAny(['aiSettings', 'verifiedParentEmail']);
   // Zwykła edycja profilu (goals, xp, itd.) — owner może wszystko OPRÓCZ
   // ruszania aiSettings. To pole zmienia wyłącznie Cloud Function (Admin SDK),
   // który i tak pomija te reguły całkowicie.
   allow update: if isOwner(uid)
-    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['aiSettings']);
+    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['aiSettings'])
+    // Właściciel może rodzica tylko odłączyć (skasować pole), nigdy wpisać.
+    && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['verifiedParentEmail'])
+      || !('verifiedParentEmail' in request.resource.data));
   allow delete: if isOwner(uid);
 
       // Wszystkie podkolekcje (activities, dailyLog, gamingSessions, purchases,
@@ -81,25 +86,68 @@ match /users/{uid} {
     // widzieć zgłoszenia wszystkich kont jedną kolekcją. Zgłaszający widzi tylko
     // swoje własne; tylko admin widzi wszystkie i może zmieniać status/kasować.
     match /bugReports/{id} {
-      // bonusGranted/bonusUsed nie mogą być ustawiane przy tworzeniu (tylko admin
-      // przyznaje bonus przy akceptacji, patrz update niżej) — inaczej zgłaszający
-      // mógłby sam sobie przyznać dodatkowe zgłoszenie już na starcie.
+      function field(name, most) {
+        return request.resource.data[name] is string && request.resource.data[name].size() <= most;
+      }
+      // Jedno zgłoszenie dziennie pilnuje sam identyfikator: {uid}_{dzień UTC}. Wczorajszy też
+      // przechodzi, bo zgłoszenie wysłane bez internetu dociera później. Drugi zapis pod tym samym
+      // identyfikatorem to już update, a ten nie zmieni treści.
+      function reportDay(time) {
+        return string(time.year()) + '-' + string(time.month()) + '-' + string(time.day());
+      }
+      function isDailyReport() {
+        return !('bonusOf' in request.resource.data) && (
+          id == request.auth.uid + '_' + reportDay(request.time)
+          || id == request.auth.uid + '_' + reportDay(request.time - duration.value(1, 'd'))
+        );
+      }
+      // Dodatkowe: za własne przyjęte zgłoszenie z bonusem, zużywanym w tym samym zapisie.
+      function bonusReport() {
+        return /databases/$(database)/documents/bugReports/$(request.resource.data.bonusOf);
+      }
+      function isBonusReport() {
+        return field('bonusOf', 200)
+          && id == request.auth.uid + '_bonus_' + request.resource.data.bonusOf
+          && get(bonusReport()).data.reporterUid == request.auth.uid
+          && get(bonusReport()).data.get('bonusGranted', false) == true
+          && get(bonusReport()).data.get('bonusUsed', false) == false
+          && getAfter(bonusReport()).data.bonusUsed == true;
+      }
+      // Tylko te pola i te długości (v2/src/domain/reports.ts). bonusGranted/bonusUsed nie mogą
+      // być ustawiane przy tworzeniu: bonus przyznaje admin przy akceptacji.
       allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['reporterUid', 'reporterName', 'title', 'area', 'description', 'status', 'messages', 'createdAt', 'bonusOf'])
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.status in ['new', 'spam']
-        && !('bonusGranted' in request.resource.data)
-        && !('bonusUsed' in request.resource.data);
+        && field('reporterName', 200) && field('title', 80) && field('area', 40) && field('description', 400)
+        && request.resource.data.messages == []
+        && request.resource.data.createdAt is timestamp
+        && (isDailyReport() || isBonusReport());
       allow read:   if isSignedIn() && (resource.data.reporterUid == request.auth.uid || isBugAdmin());
       allow delete: if isBugAdmin();
       // Admin może zmieniać wszystko (status, bonusGranted itd.). Zgłaszający może
-      // zmienić TYLKO `messages` (odpowiedź w wątku) i `bonusUsed` — a `bonusUsed`
+      // zmienić TYLKO `messages` (jedna nowa odpowiedź, nie jako admin) i `bonusUsed` — a `bonusUsed`
       // wyłącznie na true (zużycie bonusu), nigdy z powrotem na false (nie da się
       // "odnowić" bonusu samemu).
+      function addsOwnMessage() {
+        return request.resource.data.messages.size() == resource.data.messages.size() + 1
+          && request.resource.data.messages.size() <= 200
+          && request.resource.data.messages.hasAll(resource.data.messages)
+          && isOwnMessage(request.resource.data.messages.removeAll(resource.data.messages));
+      }
+      function isOwnMessage(added) {
+        return added.size() == 1
+          && added[0].keys().hasOnly(['text', 'isAdmin', 'at'])
+          && added[0].isAdmin == false
+          && added[0].text is string && added[0].text.size() <= 500
+          && added[0].at is string && added[0].at.size() <= 40;
+      }
       allow update: if isBugAdmin() || (
         isSignedIn()
         && resource.data.reporterUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['messages', 'bonusUsed'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['bonusUsed']) || request.resource.data.bonusUsed == true)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['messages']) || addsOwnMessage())
       );
     }
 

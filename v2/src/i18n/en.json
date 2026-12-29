@@ -1274,7 +1274,7 @@
     "parentVerified": "Parent's e-mail confirmed.",
     "parentVerifiedTo": "Confirmed address: {{email}}",
     "parentChange": "Change address",
-    "parentReverify": "This address was saved before addresses were confirmed with a code. Confirm it so the reports keep coming.",
+    "parentReverify": "This address has not been confirmed with a code yet. Until then your parent cannot see your account and no reports are sent.",
     "weeklyReport": "Weekly report",
     "weeklyReportTo": "Every week to {{email}}.",
     "weeklyReportNoEmail": "Confirm the parent's e-mail first, or the report will not go out.",

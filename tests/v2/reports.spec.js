@@ -101,6 +101,7 @@ test("an accepted report's bonus sends one more today, and is then spent", async
   await expect(page.getByText('Zgłoszenie wysłane. Dzięki!')).toBeVisible();
   await expect.poll(async () => (await db.doc(`bugReports/bonus-${account.uid}`).get()).data().bonusUsed).toBe(true);
   expect((await db.doc(`users/${account.uid}`).get()).data().lastBugReportAt).toBe(sentToday);
+  expect((await reportsOf(account.uid)).map((r) => r.bonusOf).filter(Boolean)).toEqual([`bonus-${account.uid}`]);
   await expect(page.getByRole('button', { name: 'Zgłoś błąd' })).toBeDisabled();
 });
 

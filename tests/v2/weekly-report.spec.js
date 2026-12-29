@@ -31,6 +31,7 @@ test('sendMyReportNow builds the report from Firestore and sends it to the verif
       name: 'Ola',
       autoReport: true,
       parentEmail: 'mama@poczta.pl',
+      verifiedParentEmail: 'mama@poczta.pl',
       parentEmailVerifiedAt: new Date().toISOString(),
       points: { total: 120, earnedAllTime: 620, spentAllTime: 50 },
       pointsRateGeneralZl: 1,

@@ -8,15 +8,17 @@ import { PARENT_ALERT_TEMPLATE_ID } from './config';
 import { createAlertHandlers } from './handlers';
 
 const NOW = new Date('2026-10-25T15:00:00Z');
-const VERIFIED = { parentEmail: 'mama@poczta.pl', parentEmailVerifiedAt: '2026-10-01T10:00:00Z' };
+const VERIFIED = { parentEmail: 'mama@poczta.pl', verifiedParentEmail: 'mama@poczta.pl', parentEmailVerifiedAt: '2026-10-01T10:00:00Z' };
 
 function seed(): Record<string, Record<string, unknown>> {
   return {
     'users/ola': { name: 'Ola', accountMode: 'supervised', ...VERIFIED },
     'users/solo': { name: 'Sam', accountMode: 'solo', ...VERIFIED },
     'users/unverified': { name: 'Ula', accountMode: 'supervised', parentEmail: 'tata@poczta.pl' },
+    // The account wrote the time itself; the server never confirmed the address.
+    'users/self': { name: 'Igor', accountMode: 'supervised', parentEmail: 'ktos@poczta.pl', parentEmailVerifiedAt: '2026-10-01T10:00:00Z' },
     'users/off': { name: 'Olek', accountMode: 'supervised', parentAlerts: false, ...VERIFIED },
-    'users/fails': { name: 'Fred', accountMode: 'supervised', parentEmail: 'fail@poczta.pl', parentEmailVerifiedAt: '2026-10-01T10:00:00Z' },
+    'users/fails': { name: 'Fred', accountMode: 'supervised', parentEmail: 'fail@poczta.pl', verifiedParentEmail: 'fail@poczta.pl', parentEmailVerifiedAt: '2026-10-01T10:00:00Z' },
   };
 }
 
@@ -110,7 +112,7 @@ describe('one day for the parent', () => {
 describe('who gets it', () => {
   it('nobody for a solo account, an unverified address, or alerts turned off', async () => {
     const t = setup();
-    for (const uid of ['solo', 'unverified', 'off', 'nobody']) {
+    for (const uid of ['solo', 'unverified', 'self', 'off', 'nobody']) {
       assert.equal(await t.handlers.gaming(uid, 0, 61), 'noRecipient', uid);
       assert.equal(await t.handlers.purchase(uid, { amount: 1 }), 'noRecipient', uid);
     }

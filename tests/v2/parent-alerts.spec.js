@@ -13,7 +13,7 @@ test.use({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
 const verifiedChild = (tag, profile = {}) =>
   createUser({
     tag,
-    profile: { name: 'Ola', accountMode: 'supervised', parentEmail: 'mama@poczta.pl', parentEmailVerifiedAt: new Date().toISOString(), ...profile },
+    profile: { name: 'Ola', accountMode: 'supervised', parentEmail: 'mama@poczta.pl', verifiedParentEmail: 'mama@poczta.pl', parentEmailVerifiedAt: new Date().toISOString(), ...profile },
   });
 /** The parent's day (Warsaw) at `at`: alerts count one e-mail per kind on it (functions/src/alerts). */
 const warsawDay = (at = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw' }).format(at);
