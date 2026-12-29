@@ -81,6 +81,10 @@ export function setPin(uid: string, pin: StoredPin | null): void {
 
 export const countWrongTry = (uid: string, wrongTries: number, waitUntil: number): void => patch(uid, { wrongTries, waitUntil });
 
+/** What the menu asks Settings → Konto to open (app/AccountMenu); taken once by features/settings/AccountsSection. */
+export type AccountTask = { kind: 'add' } | { kind: 'pin' } | { kind: 'remove'; uid: string };
+export const accountTask = signal<AccountTask | null>(null);
+
 function readUnlocked(): string | null {
   try {
     return sessionStorage.getItem(UNLOCKED_KEY);

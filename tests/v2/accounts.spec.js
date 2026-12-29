@@ -25,6 +25,13 @@ async function openMenu(page) {
   return page.getByRole('dialog', { name: 'Nawigacja' });
 }
 
+/** The menu with the accounts of this device unfolded. */
+async function openAccounts(page) {
+  const menu = await openMenu(page);
+  await menu.getByRole('button', { name: /^Konta na tym urządzeniu/ }).click();
+  return menu;
+}
+
 test('add a second account by signing in, then switch both ways from the menu without a password', async ({ page }) => {
   const ala = await person('Ala', 111);
   const olek = await person('Olek', 222);
@@ -42,9 +49,9 @@ test('add a second account by signing in, then switch both ways from the menu wi
   await expect(page.getByRole('heading', { name: 'Cześć, Olek' })).toBeVisible();
   await expect(page).toHaveURL(/#\/today$/);
 
-  await (await openMenu(page)).getByRole('button', { name: `Przełącz na Ala, ${ala.email}` }).click();
+  await (await openAccounts(page)).getByRole('button', { name: `Przełącz na Ala, ${ala.email}` }).click();
   await expect(points(page)).toHaveText('111', { timeout: 15000 });
-  await (await openMenu(page)).getByRole('button', { name: `Przełącz na Olek, ${olek.email}` }).click();
+  await (await openAccounts(page)).getByRole('button', { name: `Przełącz na Olek, ${olek.email}` }).click();
   await expect(points(page)).toHaveText('222', { timeout: 15000 });
   // The choice lasts: a reload stays with Olek.
   await page.reload();
@@ -76,7 +83,7 @@ test('a PIN: asked on switching and on opening the app; wrong tries slow down; t
 
   await addAccount(page, olek);
   await expect(points(page)).toHaveText('222', { timeout: 15000 });
-  await (await openMenu(page)).getByRole('button', { name: /Przełącz na Ala/ }).click();
+  await (await openAccounts(page)).getByRole('button', { name: /Przełącz na Ala/ }).click();
   await expect(page.getByRole('heading', { name: 'Cześć, Ala' })).toBeVisible({ timeout: 15000 });
   await expect(points(page)).toHaveCount(0);
   await expect(page.locator('.shell')).toHaveCount(0);
@@ -136,11 +143,56 @@ test('an account whose session the server ended asks for the password instead of
   await addAccount(page, olek);
   await expect(points(page)).toHaveText('222', { timeout: 15000 });
   await auth.deleteUser(ala.uid);
-  await (await openMenu(page)).getByRole('button', { name: /Przełącz na Ala/ }).click();
+  await (await openAccounts(page)).getByRole('button', { name: /Przełącz na Ala/ }).click();
   await expect(page.getByRole('heading', { name: 'Zaloguj się' })).toBeVisible({ timeout: 15000 });
   // Its kept session went with it: choosing it asks for the password.
   await page.getByRole('button', { name: /Przełącz na Ala/ }).click();
   await expect(page.getByText('To konto trzeba zalogować ponownie. Podaj hasło.')).toBeVisible();
   await page.getByRole('button', { name: /Przełącz na Olek/ }).click();
   await expect(points(page)).toHaveText('222', { timeout: 15000 });
+});
+
+test('the arrow by the e-mail unfolds the accounts, their options and adding one', async ({ page }) => {
+  const ala = await person('Ala', 111);
+  const olek = await person('Olek', 222);
+  await openSignedIn(page, ala, '#/today');
+  let menu = await openMenu(page);
+  const arrow = menu.getByRole('button', { name: /^Konta na tym urządzeniu/ });
+  await expect(arrow).toContainText(ala.email);
+  await expect(arrow).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu.getByRole('button', { name: 'Dodaj konto' })).toHaveCount(0);
+  await arrow.click();
+  await expect(menu.getByRole('list', { name: 'Przełącz konto' }).getByRole('listitem')).toHaveCount(1);
+  await expect(menu.getByRole('button', { name: 'Wyloguj' })).toBeInViewport();
+
+  // Adding goes straight to the form.
+  await menu.getByRole('button', { name: 'Dodaj konto' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Dodaj konto' });
+  await sheet.getByLabel('E-mail').fill(olek.email);
+  await sheet.getByLabel('Hasło').fill(olek.password);
+  await sheet.getByRole('button', { name: 'Zaloguj się', exact: true }).click();
+  await expect(points(page)).toHaveText('222', { timeout: 15000 });
+
+  // The one in use: its PIN, and logging out.
+  menu = await openAccounts(page);
+  await expect(menu.getByRole('list', { name: 'Przełącz konto' }).getByRole('listitem')).toHaveText([/Olek.*używane/, /Ala/]);
+  await menu.getByRole('button', { name: 'Opcje konta Olek' }).click();
+  const mine = menu.getByRole('group', { name: 'Opcje konta Olek' });
+  await expect(mine.getByRole('button', { name: 'Wyloguj' })).toBeVisible();
+  await mine.getByRole('button', { name: 'Włącz PIN' }).click();
+  await expect(page.getByLabel('Wybierz PIN')).toBeFocused();
+  await expect(page.getByLabel('Wybierz PIN')).toBeInViewport();
+
+  // Another one: switch or take off this device; one set of options at a time.
+  menu = await openAccounts(page);
+  await menu.getByRole('button', { name: 'Opcje konta Ala' }).click();
+  await expect(menu.getByRole('group', { name: 'Opcje konta Olek' })).toHaveCount(0);
+  await expect(menu.getByRole('group', { name: 'Opcje konta Ala' }).getByRole('button', { name: 'Przełącz' })).toBeVisible();
+  await menu.getByRole('button', { name: 'Usuń z urządzenia' }).click();
+  await page.getByRole('alertdialog', { name: 'Usunąć Ala z tego urządzenia?' }).getByRole('button', { name: 'Usuń', exact: true }).click();
+  await expect(list(page).getByRole('listitem')).toHaveCount(1);
+
+  menu = await openAccounts(page);
+  await arrow.click();
+  await expect(menu.getByRole('button', { name: 'Dodaj konto' })).toHaveCount(0);
 });

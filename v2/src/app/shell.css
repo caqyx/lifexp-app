@@ -592,23 +592,14 @@
   background: var(--color-accent-soft);
 }
 
-a.nav__sign-out {
-  text-decoration: none;
-}
-
-/* The other accounts of this device: a tap switches. */
-.nav__others {
-  margin: var(--space-3) calc(-1 * var(--space-3)) 0;
-  padding: 0;
-  list-style: none;
-}
-
-.nav__other {
+/* Who is signed in; the arrow opens the accounts of this device. */
+.nav__me {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  width: 100%;
+  width: calc(100% + 2 * var(--space-3));
   min-height: 52px;
+  margin: 0 calc(-1 * var(--space-3));
   padding: var(--space-1) var(--space-3);
   border: 0;
   border-radius: var(--radius-md);
@@ -619,7 +610,132 @@ a.nav__sign-out {
   cursor: pointer;
 }
 
-.nav__other:hover {
+.nav__me-arrow {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-right: 12px;
+  color: var(--color-text-secondary);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.nav__me[aria-expanded='true'] .nav__me-arrow {
+  transform: rotate(180deg);
+}
+
+.nav__accounts {
+  margin: var(--space-2) calc(-1 * var(--space-3)) 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  animation: nav-accounts-in var(--duration-enter) var(--ease-out);
+}
+
+.nav__accounts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@keyframes nav-accounts-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.nav__other-row {
+  display: flex;
+  align-items: center;
+}
+
+.nav__more {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.nav__more svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nav__options {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-3) var(--space-2) 44px;
+  animation: nav-accounts-in var(--duration-enter) var(--ease-out);
+}
+
+.nav__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav__option svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.nav__option--danger {
+  color: var(--color-negative);
+}
+
+.nav__accounts-full {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* An account in the list: a tap switches. */
+
+.nav__other {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+button.nav__other {
+  cursor: pointer;
+}
+
+button.nav__other:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.nav__me:hover,
+.nav__more:hover,
+.nav__option:hover,
+button.nav__other:hover:not(:disabled) {
   background: var(--color-accent-soft);
 }
 
@@ -634,6 +750,11 @@ a.nav__sign-out {
   color: var(--color-accent-text);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+}
+
+.nav__other-mark svg {
+  width: 18px;
+  height: 18px;
 }
 
 .nav__other-text {

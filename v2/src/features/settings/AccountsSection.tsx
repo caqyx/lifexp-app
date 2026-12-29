@@ -1,12 +1,13 @@
 // Settings → Konta (ac-1): the accounts of this device — switch, add by signing in, lock
-// the one in use with a PIN, take one off the list. The menu switches with one tap too.
+// the one in use with a PIN, take one off the list. The menu (app/AccountMenu) switches too
+// and sends here what needs a form.
 import { Lock, Plus } from 'lucide-preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Profile } from '@/domain/profile';
 import { t } from '@/i18n';
 import { PIN_LENGTH } from '@/lib/pin';
 import { addAccount, addGoogleAccount, choosePin, removeAccount, switchAccount, type AddResult } from '@/services/accounts';
-import { accounts, ACCOUNTS_MAX, setPin, type SavedAccount } from '@/stores/accounts';
+import { accounts, ACCOUNTS_MAX, accountTask, setPin, type SavedAccount } from '@/stores/accounts';
 import { Button } from '@/ui/components/Button';
 import { ConfirmDialog } from '@/ui/components/ConfirmDialog';
 import { TextField } from '@/ui/components/Fields';
@@ -154,6 +155,20 @@ export function AccountsSection({ uid }: { uid: string; profile: Profile }) {
   const [busy, setBusy] = useState<string | null>(null);
   const openSheet = (email = '') => setSheet((s) => ({ open: true, key: s.key + 1, email }));
 
+  // Asked for in the menu.
+  const pinCard = useRef<HTMLDivElement>(null);
+  const task = accountTask.value;
+  useEffect(() => {
+    if (!task) return;
+    accountTask.value = null;
+    if (task.kind === 'add') openSheet();
+    else if (task.kind === 'remove') setRemoving(list.find((a) => a.uid === task.uid) ?? null);
+    else {
+      pinCard.current?.scrollIntoView({ block: 'center' });
+      pinCard.current?.querySelector('input')?.focus({ preventScroll: true });
+    }
+  }, [task]);
+
   const choose = async (account: SavedAccount) => {
     setBusy(account.uid);
     try {
@@ -217,7 +232,11 @@ export function AccountsSection({ uid }: { uid: string; profile: Profile }) {
           </Stack>
         </Card>
       </Section>
-      {mine && <PinCard account={mine} />}
+      {mine && (
+        <div ref={pinCard}>
+          <PinCard account={mine} />
+        </div>
+      )}
       {sheet.key > 0 && <AddSheet key={sheet.key} open={sheet.open} email={sheet.email} onClose={() => setSheet((s) => ({ ...s, open: false }))} />}
       <ConfirmDialog
         open={removing !== null}

@@ -236,19 +236,22 @@ test.describe('on a phone', () => {
     expect(await page.evaluate((k) => localStorage.getItem(k), PENDING_KEY)).toBeNull();
     await page.clock.fastForward('00:40');
 
+    // The session belongs to the day it ends on; midnight may pass while it is being ended.
+    const days = [await pageDay(page)];
     await exitGame(page);
     await expect(page).toHaveURL(/#\/games$/);
     await expect(page.getByText('Zapisano 3 min grania.')).toBeVisible();
 
-    const day = await pageDay(page);
+    days.push(await pageDay(page));
     await expect.poll(async () => (await gamingState(account.uid)).sessions.length).toBe(1);
     const after = await gamingState(account.uid);
     const [session] = after.sessions;
     // 2:50 of play (the 5 hidden minutes do not count) → 3 whole minutes, v1's fields and types.
     expect(Object.keys(session).sort()).toEqual(['date', 'duration', 'game', 'timestamp']);
-    expect(session).toMatchObject({ game: GAME, duration: 3, date: day });
+    expect(session).toMatchObject({ game: GAME, duration: 3 });
+    expect(days).toContain(session.date);
     expect(typeof session.timestamp.toDate).toBe('function');
-    expect(after.days[day]).toEqual({ pointsEarned: 0, gamingMinutes: 3 });
+    expect(after.days[session.date]).toEqual({ pointsEarned: 0, gamingMinutes: 3 });
     expect(after.points).toEqual(before.points);
   });
 
